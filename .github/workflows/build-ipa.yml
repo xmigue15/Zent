@@ -65,30 +65,40 @@ jobs:
       - name: Compilar app sin firma
         run: |
           set -euo pipefail
+          set +e
           xcodebuild \
             -project ios/App/App.xcodeproj \
             -target App \
             -configuration Release \
             -sdk iphoneos \
-            -derivedDataPath build \
+            SYMROOT="$PWD/build" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             MARKETING_VERSION=1.0.0 \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
-            build
+            build > xcodebuild.log 2>&1
+          estado=$?
+          cat xcodebuild.log
+          if [ "$estado" -ne 0 ]; then
+            resumen="$(tail -n 20 xcodebuild.log | tr '\n' ' ' | tr -d '\r' | cut -c1-1200)"
+            echo "::error title=xcodebuild (exit $estado)::$resumen"
+          fi
+          exit "$estado"
 
       - name: Empaquetar IPA sin firmar
         run: |
           set -euo pipefail
-          APP_PATH="build/Build/Products/Release-iphoneos/App.app"
-          if [ ! -d "$APP_PATH" ]; then
-            APP_PATH="$(find build/Build/Products/Release-iphoneos -maxdepth 1 -type d -name '*.app' | head -n 1)"
+          APP_PATH="$(find build -type d -name 'App.app' -path '*iphoneos*' | head -n 1)"
+          if [ -z "$APP_PATH" ]; then
+            echo "No se encontro App.app dentro de build"
+            find build -maxdepth 6 -type d -name '*.app' || true
+            exit 1
           fi
-          test -d "$APP_PATH"
+          echo "Usando $APP_PATH"
           rm -rf Payload Zent-unsigned.ipa
-          mkdir -p Payload
+          mkdir Payload
           cp -R "$APP_PATH" Payload/App.app
           zip -qry Zent-unsigned.ipa Payload
           ls -lh Zent-unsigned.ipa
