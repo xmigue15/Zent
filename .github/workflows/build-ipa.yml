@@ -67,7 +67,7 @@ jobs:
           set -euo pipefail
           xcodebuild \
             -project ios/App/App.xcodeproj \
-            -scheme App \
+            -target App \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
