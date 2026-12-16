@@ -1,0 +1,13 @@
+node_modules/
+www/
+.DS_Store
+xcuserdata/
+*.xcuserstate
+ios/App/App/public/
+ios/App/Pods/
+ios/App/build/
+ios/DerivedData/
+.opencode/
+reference-home/
+build/
+Payload/
