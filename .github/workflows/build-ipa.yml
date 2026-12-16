@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build-ipa:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
