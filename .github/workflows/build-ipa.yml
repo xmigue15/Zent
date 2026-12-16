@@ -55,10 +55,17 @@ jobs:
               encoding='utf-8',
           )
           PY
+          cat > ios/App/App/config.xml <<'XML'
+          <?xml version='1.0' encoding='utf-8'?>
+          <widget version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+            <access origin="*" />
+          </widget>
+          XML
           rm -rf ios/App/App/public
           mkdir -p ios/App/App/public
           cp -R www/. ios/App/App/public/
           test -f ios/App/App/public/index.html
+          test -f ios/App/App/config.xml
           test -f ios/App/App/capacitor.config.json
           test -L ios/App/CapApp-SPM/symlinks/capacitor-ios
 
