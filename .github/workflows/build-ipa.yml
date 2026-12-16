@@ -29,7 +29,26 @@ jobs:
         run: npm run preparar-web
 
       - name: Copiar recursos al proyecto iOS
-        run: npx cap copy ios
+        run: |
+          set -euo pipefail
+          mkdir -p ios/App/CapApp-SPM/symlinks
+          ln -sfn ../../../../node_modules/@capacitor/ios ios/App/CapApp-SPM/symlinks/capacitor-ios
+          python3 - <<'PY'
+          from pathlib import Path
+          ruta = Path('ios/App/CapApp-SPM/Package.swift')
+          texto = ruta.read_text(encoding='utf-8')
+          ruta_anterior = 'path: "../../../node_modules/@capacitor/ios"'
+          ruta_nueva = 'path: "symlinks/capacitor-ios"'
+          if ruta_anterior not in texto:
+              raise SystemExit('No se encontró la ruta de Capacitor en Package.swift')
+          ruta.write_text(texto.replace(ruta_anterior, ruta_nueva), encoding='utf-8')
+          PY
+          rm -rf ios/App/App/public
+          mkdir -p ios/App/App/public
+          cp -R www/. ios/App/App/public/
+          test -f ios/App/App/public/index.html
+          test -f ios/App/App/capacitor.config.json
+          test -L ios/App/CapApp-SPM/symlinks/capacitor-ios
 
       - name: Compilar app sin firma
         run: |
