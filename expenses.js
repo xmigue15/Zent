@@ -11,6 +11,7 @@ import {
   revertirEfectoBanco,
   obtenerSaldoBanco,
 } from './bancos.js';
+import { totalApartadoCentavosBanco } from './metas.js';
 
 const STORAGE_KEY = 'gastos.v1';
 
@@ -90,7 +91,8 @@ function registrarMovimiento(
 
   // Un gasto no puede superar el saldo disponible del banco seleccionado.
   if (tipo === 'gasto') {
-    const saldoDisponibleCentavos = Math.round(obtenerSaldoBanco(bancoValido) * 100);
+    const saldoDisponibleCentavos =
+      Math.round(obtenerSaldoBanco(bancoValido) * 100) - totalApartadoCentavosBanco(bancoValido);
 
     if (montoCentavos > Math.max(0, saldoDisponibleCentavos)) {
       throw new Error(
@@ -222,7 +224,8 @@ export function actualizarMovimiento(id, datos = {}) {
   if (tipo === 'gasto') {
     const montoOriginalCentavos = Math.round(Number(original.monto) * 100);
     const efectoOriginal = original.tipo === 'ingreso' ? 1 : -1;
-    let saldoDisponibleCentavos = Math.round(obtenerSaldoBanco(bancoValido) * 100);
+    let saldoDisponibleCentavos =
+      Math.round(obtenerSaldoBanco(bancoValido) * 100) - totalApartadoCentavosBanco(bancoValido);
 
     if (bancoValido === original.banco) {
       saldoDisponibleCentavos -= efectoOriginal * montoOriginalCentavos;

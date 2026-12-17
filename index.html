@@ -14,15 +14,15 @@
     <section id="vista-inicio" class="vista">
       <section class="panel-principal">
         <div class="panel-superior">
-          <div class="perfil">
-            <span class="avatar" aria-hidden="true">
+          <button type="button" id="abrir-perfil" class="perfil" aria-label="Abrir perfil">
+            <span id="avatar-inicio" class="avatar" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
                 <circle cx="12" cy="8" r="4"></circle>
                 <path d="M4 21a8 8 0 0 1 16 0"></path>
               </svg>
             </span>
-            <p class="saludo">¡Buenos días!</p>
-          </div>
+            <span class="saludo">¡Buenos días!</span>
+          </button>
           <button type="button" id="boton-ajustes" class="boton-ajustes" aria-label="Ajustes" aria-haspopup="dialog" aria-controls="dialogo-ajustes">
             <svg
               viewBox="0 0 24 24"
@@ -119,6 +119,27 @@
         </div>
       </section>
 
+      <section id="presupuestos-inicio" class="presupuestos-inicio" hidden aria-labelledby="presupuestos-inicio-titulo">
+        <div class="presupuestos-inicio-cabecera">
+          <h2 id="presupuestos-inicio-titulo" class="presupuestos-inicio-titulo">Presupuestos del mes</h2>
+          <span id="presupuestos-inicio-resumen" class="presupuestos-inicio-resumen"></span>
+        </div>
+        <div id="presupuestos-inicio-lista" class="presupuestos-inicio-lista"></div>
+        <p id="presupuestos-inicio-mensaje" class="presupuestos-inicio-mensaje" hidden></p>
+      </section>
+
+      <section id="metas-inicio" class="metas-inicio" aria-labelledby="metas-inicio-titulo">
+        <div class="metas-inicio-cabecera">
+          <div class="metas-inicio-titulo-grupo">
+            <h2 id="metas-inicio-titulo" class="metas-inicio-titulo">Metas de ahorro</h2>
+            <span id="metas-inicio-resumen" class="metas-inicio-resumen"></span>
+          </div>
+          <button type="button" id="metas-inicio-nueva" class="metas-inicio-nueva">Nueva meta</button>
+        </div>
+        <div id="metas-inicio-lista" class="metas-inicio-lista"></div>
+        <p id="metas-inicio-vacio" class="metas-inicio-vacio">Aún no tienes metas de ahorro. Crea una para empezar a apartar dinero.</p>
+      </section>
+
       <section class="historial-seccion">
         <div class="historial-encabezado">
           <h2 class="historial-titulo">Historial de movimientos</h2>
@@ -126,6 +147,61 @@
         </div>
         <ul id="historial-reciente" class="historial"></ul>
       </section>
+    </section>
+
+    <section id="vista-perfil" class="vista" hidden aria-labelledby="perfil-titulo">
+      <div class="perfil-cabecera">
+        <button type="button" id="perfil-volver" class="perfil-icono-boton" aria-label="Volver a Inicio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M19 12H5"></path>
+            <path d="m12 19-7-7 7-7"></path>
+          </svg>
+        </button>
+        <h1 id="perfil-titulo" class="perfil-titulo">Perfil</h1>
+      </div>
+
+      <form id="form-perfil" class="perfil-formulario" novalidate>
+        <div class="perfil-hero">
+          <div id="perfil-avatar" class="perfil-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M4 21a8 8 0 0 1 16 0"></path>
+            </svg>
+          </div>
+          <p id="perfil-preview-saludo" class="perfil-preview-saludo">¡Buenos días!</p>
+          <p class="perfil-preview-ayuda">Así se verá tu saludo en Inicio</p>
+          <div class="perfil-foto-acciones">
+            <button type="button" id="perfil-elegir-foto" class="perfil-btn-foto">Elegir foto</button>
+            <button type="button" id="perfil-quitar-foto" class="perfil-btn-quitar-foto" hidden>Quitar foto</button>
+          </div>
+          <input id="perfil-foto-archivo" type="file" accept="image/*" class="perfil-archivo" tabindex="-1" aria-hidden="true">
+          <p class="perfil-privacidad">Tu foto y tu nombre se guardan solo en este dispositivo.</p>
+        </div>
+
+        <div class="perfil-tarjeta">
+          <div class="perfil-campo">
+            <label for="perfil-nombre-input">Nombre</label>
+            <input
+              id="perfil-nombre-input"
+              type="text"
+              maxlength="30"
+              autocomplete="name"
+              autocapitalize="words"
+              spellcheck="false"
+              placeholder="Ej. Juan"
+              aria-describedby="perfil-nombre-ayuda perfil-error"
+            >
+            <p id="perfil-nombre-ayuda" class="perfil-ayuda">Personaliza tu saludo de Inicio. Déjalo vacío para usar el saludo original.</p>
+          </div>
+          <p id="perfil-error" class="error perfil-error" role="alert"></p>
+          <p id="perfil-estado" class="perfil-estado" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="perfil-acciones">
+          <button type="submit" id="perfil-guardar" class="perfil-btn-primario">Guardar cambios</button>
+          <button type="button" id="perfil-restablecer" class="perfil-btn-secundario">Restablecer perfil</button>
+        </div>
+      </form>
     </section>
 
     <section id="vista-cards" class="vista" hidden>
@@ -193,6 +269,71 @@
         </div>
       </article>
 
+      <article id="resumen-mensual" class="stats-tarjeta stats-tarjeta-resumen" aria-labelledby="resumen-mensual-titulo">
+        <div class="resumen-mensual-cabecera">
+          <div class="resumen-mensual-cabecera-texto">
+            <h2 id="resumen-mensual-titulo" class="stats-tarjeta-titulo">Resumen del mes</h2>
+            <p id="resumen-mensual-periodo" class="resumen-mensual-periodo">Mes actual</p>
+          </div>
+          <span id="resumen-mensual-movimientos" class="resumen-mensual-pildora">0 movimientos</span>
+        </div>
+
+        <div id="resumen-mensual-balance-bloque" class="resumen-mensual-balance" data-estado="neutro">
+          <span class="resumen-mensual-balance-etiqueta">Balance del mes</span>
+          <strong id="resumen-mensual-balance-monto" class="resumen-mensual-balance-monto">$0,00</strong>
+          <span id="resumen-mensual-balance-ayuda" class="resumen-mensual-balance-ayuda">Ingresos menos gastos</span>
+        </div>
+
+        <div class="resumen-mensual-totales">
+          <div class="resumen-mensual-total" data-tipo="ingreso">
+            <span class="resumen-mensual-total-etiqueta">Ingresos</span>
+            <strong id="resumen-mensual-ingresos" class="resumen-mensual-total-monto">$0,00</strong>
+            <span id="resumen-mensual-ingresos-variacion" class="resumen-mensual-variacion">Sin comparación</span>
+          </div>
+          <div class="resumen-mensual-total" data-tipo="gasto">
+            <span class="resumen-mensual-total-etiqueta">Gastos</span>
+            <strong id="resumen-mensual-gastos" class="resumen-mensual-total-monto">$0,00</strong>
+            <span id="resumen-mensual-gastos-variacion" class="resumen-mensual-variacion">Sin comparación</span>
+          </div>
+        </div>
+
+        <div class="resumen-mensual-destacados">
+          <div class="resumen-mensual-destacado">
+            <span class="resumen-mensual-destacado-etiqueta">Categoría con más gasto</span>
+            <strong id="resumen-mensual-categoria" class="resumen-mensual-destacado-valor">Sin gastos</strong>
+            <span id="resumen-mensual-categoria-detalle" class="resumen-mensual-destacado-detalle">—</span>
+          </div>
+          <div class="resumen-mensual-destacado">
+            <span class="resumen-mensual-destacado-etiqueta">Día con más gasto</span>
+            <strong id="resumen-mensual-dia-gasto" class="resumen-mensual-destacado-valor">Sin gastos</strong>
+            <span id="resumen-mensual-dia-gasto-detalle" class="resumen-mensual-destacado-detalle">—</span>
+          </div>
+          <div class="resumen-mensual-destacado">
+            <span class="resumen-mensual-destacado-etiqueta">Promedio diario</span>
+            <strong id="resumen-mensual-promedio" class="resumen-mensual-destacado-valor">$0,00</strong>
+            <span id="resumen-mensual-promedio-detalle" class="resumen-mensual-destacado-detalle">—</span>
+          </div>
+          <div class="resumen-mensual-destacado">
+            <span class="resumen-mensual-destacado-etiqueta">Día más activo</span>
+            <strong id="resumen-mensual-dia-activo" class="resumen-mensual-destacado-valor">Sin movimientos</strong>
+            <span id="resumen-mensual-dia-activo-detalle" class="resumen-mensual-destacado-detalle">—</span>
+          </div>
+        </div>
+
+        <div class="resumen-mensual-pie">
+          <div id="resumen-mensual-presupuestos-bloque" class="resumen-mensual-pie-item" data-estado="vacio">
+            <span class="resumen-mensual-pie-etiqueta">Presupuestos</span>
+            <strong id="resumen-mensual-presupuestos" class="resumen-mensual-pie-valor">Sin configurar</strong>
+            <span id="resumen-mensual-presupuestos-detalle" class="resumen-mensual-pie-detalle">Configúralos en Ajustes</span>
+          </div>
+          <div id="resumen-mensual-metas-bloque" class="resumen-mensual-pie-item" data-estado="vacio">
+            <span class="resumen-mensual-pie-etiqueta">Metas de ahorro</span>
+            <strong id="resumen-mensual-metas" class="resumen-mensual-pie-valor">Sin metas</strong>
+            <span id="resumen-mensual-metas-detalle" class="resumen-mensual-pie-detalle">Crea una desde Inicio</span>
+          </div>
+        </div>
+      </article>
+
       <div class="stats-filtros">
         <button type="button" id="stats-tipo" class="stats-tipo" data-tipo="gasto" aria-label="Tipo de movimiento: Gastos. Tocar para cambiar a Ingresos">
           <span class="stats-punto" aria-hidden="true"></span>
@@ -256,6 +397,15 @@
         </div>
         <div id="stats-linea-meses" class="stats-linea-meses" aria-hidden="true"></div>
       </article>
+
+      <article id="presupuestos-stats" class="stats-tarjeta stats-tarjeta-presupuestos" aria-labelledby="stats-presupuestos-titulo">
+        <div class="stats-tarjeta-cabecera">
+          <h2 id="stats-presupuestos-titulo" class="stats-tarjeta-titulo">Presupuestos del mes</h2>
+          <span id="stats-presupuestos-resumen" class="stats-presupuestos-resumen"></span>
+        </div>
+        <ul id="presupuestos-stats-lista" class="presupuestos-stats-lista"></ul>
+        <p id="presupuestos-stats-vacio" class="presupuestos-stats-vacio" hidden>Aún no tienes presupuestos configurados. Créalos en Ajustes.</p>
+      </article>
     </section>
     
     <section id="vista-historial" class="vista" hidden>
@@ -278,47 +428,165 @@
         <h1>Historial de movimientos</h1>
       </div>
 
-      <div id="filtro-banco-historial" class="filtro-banco-historial" hidden>
-        <span id="filtro-banco-texto"></span>
-        <button type="button" id="quitar-filtro-banco" class="filtro-banco-quitar" aria-label="Quitar filtro de banco">×</button>
-      </div>
-
-      <div class="buscador">
+      <div class="buscador historial-buscador">
         <input
           id="busqueda"
           type="search"
-          placeholder="Buscar"
-          aria-label="Buscar por nombre"
+          placeholder="Buscar movimientos"
+          aria-label="Buscar por descripción, categoría, banco, monto o fecha"
           aria-controls="lista"
           autocomplete="off"
           spellcheck="false"
           enterkeyhint="search"
         >
-        <div class="buscador-fecha">
+        <button
+          type="button"
+          id="historial-filtros-toggle"
+          class="boton-filtros-historial"
+          aria-expanded="false"
+          aria-controls="historial-filtros-panel"
+          aria-label="Filtros"
+        >
           <svg
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             stroke-width="2"
             stroke-linecap="round"
-            stroke-linejoin="round"
             aria-hidden="true"
             focusable="false"
           >
-            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <path d="M4 7h9"></path>
+            <circle cx="16" cy="7" r="2.2"></circle>
+            <path d="M20 17h-9"></path>
+            <circle cx="8" cy="17" r="2.2"></circle>
           </svg>
-          <input
-            id="fecha-busqueda"
-            type="date"
-            aria-label="Buscar por fecha"
-            aria-controls="lista"
-            title="Buscar por fecha"
-          >
-        </div>
+          <span id="historial-filtros-contador" class="historial-filtros-contador" hidden></span>
+        </button>
       </div>
+
+      <div
+        id="historial-filtros-panel"
+        class="historial-filtros-panel"
+        role="region"
+        aria-label="Filtros del historial"
+        hidden
+      >
+        <div class="historial-filtros-cabecera">
+          <span class="historial-filtros-titulo">Filtrar movimientos</span>
+          <button type="button" id="historial-filtros-limpiar" class="historial-filtros-limpiar">
+            Limpiar filtros
+          </button>
+        </div>
+
+        <div class="filtro-grupo">
+          <span class="filtro-etiqueta">Tipo</span>
+          <div class="filtro-tipo-grupo" role="group" aria-label="Tipo de movimiento">
+            <button type="button" class="filtro-tipo-boton activo" data-tipo-filtro="" aria-pressed="true">
+              Todos
+            </button>
+            <button type="button" class="filtro-tipo-boton" data-tipo-filtro="gasto" aria-pressed="false">
+              Gastos
+            </button>
+            <button type="button" class="filtro-tipo-boton" data-tipo-filtro="ingreso" aria-pressed="false">
+              Ingresos
+            </button>
+          </div>
+        </div>
+
+        <div class="filtros-historial-grid">
+          <div class="filtro-campo">
+            <label for="filtro-categoria-historial">Categoría</label>
+            <div class="filtro-select-campo">
+              <select id="filtro-categoria-historial">
+                <option value="">Todas las categorías</option>
+              </select>
+              <svg
+                class="filtro-select-flecha"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </div>
+          </div>
+
+          <div class="filtro-campo">
+            <label for="filtro-banco-historial">Banco</label>
+            <div class="filtro-select-campo">
+              <select id="filtro-banco-historial">
+                <option value="">Todos los bancos</option>
+              </select>
+              <svg
+                class="filtro-select-flecha"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="filtros-historial-grid">
+          <div class="filtro-campo">
+            <label for="filtro-fecha-desde">Desde</label>
+            <input id="filtro-fecha-desde" type="date">
+          </div>
+          <div class="filtro-campo">
+            <label for="filtro-fecha-hasta">Hasta</label>
+            <input id="filtro-fecha-hasta" type="date">
+          </div>
+        </div>
+
+        <div class="filtros-historial-grid">
+          <div class="filtro-campo">
+            <label for="filtro-monto-min">Monto mínimo</label>
+            <div class="filtro-monto-campo">
+              <span aria-hidden="true">$</span>
+              <input
+                id="filtro-monto-min"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.01"
+                placeholder="0"
+              >
+            </div>
+          </div>
+          <div class="filtro-campo">
+            <label for="filtro-monto-max">Monto máximo</label>
+            <div class="filtro-monto-campo">
+              <span aria-hidden="true">$</span>
+              <input
+                id="filtro-monto-max"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.01"
+                placeholder="0"
+              >
+            </div>
+          </div>
+        </div>
+
+        <p id="historial-filtros-error" class="error historial-filtros-error" role="alert"></p>
+      </div>
+
+      <div id="historial-filtros-activos" class="historial-filtros-activos" hidden></div>
+      <p id="historial-resumen" class="historial-resumen" role="status" aria-live="polite" hidden></p>
 
       <ul id="lista" class="historial historial-completo"></ul>
     </section>
@@ -355,6 +623,17 @@
             </div>
           </div>
         </section>
+
+        <div class="billetera-resumen-metas">
+          <div class="billetera-resumen-meta">
+            <span class="billetera-resumen-meta-etiqueta">Apartado</span>
+            <strong id="billetera-apartado" class="billetera-resumen-meta-valor">$0,00</strong>
+          </div>
+          <div class="billetera-resumen-meta">
+            <span class="billetera-resumen-meta-etiqueta">Disponible</span>
+            <strong id="billetera-disponible" class="billetera-resumen-meta-valor">$0,00</strong>
+          </div>
+        </div>
 
         <div class="billetera-ilustracion" aria-hidden="true">
           <svg class="billetera-capa billetera-capa-trasera" viewBox="0 0 420 246" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
@@ -516,6 +795,17 @@
           </div>
         </div>
 
+        <section id="billetera-metas" class="billetera-metas" aria-labelledby="billetera-metas-titulo">
+          <div class="billetera-metas-cabecera">
+            <div>
+              <h2 id="billetera-metas-titulo" class="billetera-metas-titulo">Metas de ahorro</h2>
+              <p class="billetera-metas-subtitulo">Dinero apartado desde este banco en tus metas.</p>
+            </div>
+          </div>
+          <div id="billetera-metas-lista" class="billetera-metas-lista"></div>
+          <p id="billetera-metas-vacio" class="billetera-metas-vacio">Aún no tienes dinero apartado en metas desde este banco. Puedes apartar desde Inicio eligiendo este banco.</p>
+        </section>
+
         <section class="billetera-cashflow" aria-label="Cashflow">
       <div class="billetera-cashflow-cabecera">
         <h2 class="billetera-cashflow-titulo">Cashflow</h2>
@@ -580,6 +870,14 @@
       <form id="form-movimiento" novalidate>
         <h2 id="titulo-movimiento">Nuevo gasto</h2>
 
+        <div id="plantillas-movimiento" class="plantillas-movimiento" hidden>
+          <div class="plantillas-movimiento-cabecera">
+            <span class="plantillas-movimiento-titulo">Plantillas</span>
+            <span class="plantillas-movimiento-ayuda">Toca una para completar</span>
+          </div>
+          <div id="plantillas-movimiento-lista" class="plantillas-movimiento-lista" role="group" aria-label="Plantillas de movimientos"></div>
+        </div>
+
         <div class="tipo-slider" data-tipo="gasto" role="group" aria-label="Tipo de movimiento">
           <span class="tipo-slider-indicador" aria-hidden="true"></span>
           <button type="button" class="opcion-tipo activo" data-tipo="gasto" aria-pressed="true">Gasto</button>
@@ -639,12 +937,41 @@
           </svg>
         </button>
 
+        <label for="cuatro-por-mil" id="cuatro-por-mil-campo" class="cuatro-por-mil" hidden>
+          <span class="cuatro-por-mil-texto">
+            <span class="cuatro-por-mil-titulo">4x1000</span>
+            <span class="cuatro-por-mil-detalle">
+              0,4% del gasto ·
+              <span id="cuatro-por-mil-valor" class="cuatro-por-mil-valor">+$0,00</span>
+            </span>
+          </span>
+          <span class="cuatro-por-mil-control">
+            <input
+              id="cuatro-por-mil"
+              name="cuatro-por-mil"
+              type="checkbox"
+              aria-label="Incluir 4x1000 en el gasto"
+              aria-describedby="cuatro-por-mil-valor"
+            >
+            <span class="cuatro-por-mil-switch" aria-hidden="true"></span>
+          </span>
+        </label>
+
           <div class="detalles-movimiento">
-            <label for="fecha">Fecha</label>
+            <label for="fecha" id="fecha-etiqueta">Fecha</label>
             <input id="fecha" name="fecha" type="date">
 
-            <label for="descripcion">Descripción</label>
+            <label for="descripcion" id="descripcion-etiqueta">Descripción</label>
             <input id="descripcion" name="descripcion" type="text" placeholder="Opcional">
+          </div>
+
+          <div id="recurrente-frecuencia-campo" class="recurrente-frecuencia-campo" hidden>
+            <label for="recurrente-frecuencia">Frecuencia</label>
+            <select id="recurrente-frecuencia" name="frecuencia">
+              <option value="mensual">Mensual</option>
+              <option value="quincenal">Cada 15 días</option>
+              <option value="semanal">Semanal</option>
+            </select>
           </div>
 
         <p id="error" class="error" role="alert"></p>
@@ -1001,6 +1328,111 @@
       </form>
     </dialog>
 
+    <dialog id="dialogo-meta" class="dialogo dialogo-meta" aria-labelledby="meta-titulo">
+      <form id="form-meta" novalidate>
+        <h2 id="meta-titulo" tabindex="-1">Nueva meta</h2>
+        <p id="meta-banco-contexto" class="meta-contexto"></p>
+        <div class="campo-meta">
+          <label for="meta-nombre">Nombre de la meta</label>
+          <input id="meta-nombre" name="nombre" type="text" maxlength="30" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Ej. Viaje, Fondo de emergencia" aria-describedby="error-meta">
+        </div>
+        <div class="campo-meta">
+          <span class="meta-campo-etiqueta">Ícono</span>
+          <button type="button" id="meta-icono-boton" class="meta-icono-boton" aria-expanded="false" aria-controls="meta-iconos-panel" aria-label="Elegir ícono de la meta">
+            <span id="meta-icono-preview" class="meta-icono-preview" aria-hidden="true"></span>
+            <span class="meta-icono-info" aria-hidden="true">
+              <span id="meta-icono-nombre" class="meta-icono-nombre"></span>
+              <span id="meta-icono-categoria" class="meta-icono-categoria"></span>
+            </span>
+            <svg class="meta-icono-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </button>
+          <div id="meta-iconos-panel" class="meta-iconos-panel" hidden>
+            <input id="meta-iconos-buscar" class="meta-iconos-buscar" type="search" placeholder="Buscar ícono..." aria-label="Buscar ícono" autocomplete="off" spellcheck="false">
+            <div id="meta-iconos-grid" class="meta-iconos-grid" role="group" aria-label="Íconos disponibles"></div>
+            <p id="meta-iconos-vacio" class="meta-iconos-vacio" hidden>No se encontraron íconos.</p>
+          </div>
+        </div>
+        <div class="campo-meta">
+          <label for="meta-objetivo">Monto objetivo</label>
+          <div class="meta-monto-campo">
+            <span aria-hidden="true">$</span>
+            <input id="meta-objetivo" name="objetivo" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="meta-objetivo-ayuda error-meta">
+          </div>
+          <p id="meta-objetivo-ayuda" class="meta-ayuda">Cuánto quieres reunir en total.</p>
+        </div>
+        <p id="error-meta" class="error" role="alert"></p>
+        <div class="dialogo-acciones">
+          <button type="button" id="cancelar-meta" class="boton-secundario">Cancelar</button>
+          <button type="submit" id="guardar-meta" class="boton-primario">Crear meta</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dialogo-meta-movimiento" class="dialogo dialogo-meta" aria-labelledby="meta-movimiento-titulo">
+      <form id="form-meta-movimiento" novalidate>
+        <h2 id="meta-movimiento-titulo" tabindex="-1">Apartar dinero</h2>
+        <p id="meta-movimiento-detalle" class="meta-contexto"></p>
+        <div class="campo-meta">
+          <label for="meta-movimiento-banco" id="meta-movimiento-banco-etiqueta">Banco de origen</label>
+          <div class="meta-select-campo">
+            <select id="meta-movimiento-banco" name="banco" aria-describedby="meta-movimiento-ayuda error-meta-movimiento"></select>
+            <svg class="meta-select-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="campo-meta">
+          <label for="meta-movimiento-monto" id="meta-movimiento-monto-etiqueta">Monto a apartar</label>
+          <div class="meta-monto-campo">
+            <span aria-hidden="true">$</span>
+            <input id="meta-movimiento-monto" name="monto" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="meta-movimiento-ayuda error-meta-movimiento">
+          </div>
+          <p id="meta-movimiento-ayuda" class="meta-ayuda"></p>
+          <button type="button" id="meta-movimiento-max" class="meta-max-boton">Usar máximo</button>
+        </div>
+        <p id="error-meta-movimiento" class="error" role="alert"></p>
+        <div class="dialogo-acciones">
+          <button type="button" id="cancelar-meta-movimiento" class="boton-secundario">Cancelar</button>
+          <button type="submit" id="confirmar-meta-movimiento" class="boton-primario">Apartar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dialogo-meta-detalle" class="dialogo dialogo-meta dialogo-meta-detalle" aria-labelledby="meta-detalle-titulo">
+      <div class="meta-detalle-contenido">
+        <h2 id="meta-detalle-titulo" tabindex="-1">Detalle de la meta</h2>
+        <div class="meta-detalle-cabecera">
+          <span id="meta-detalle-icono" class="meta-item-icono meta-detalle-icono" aria-hidden="true"></span>
+          <div class="meta-detalle-info">
+            <strong id="meta-detalle-nombre" class="meta-detalle-nombre"></strong>
+            <span id="meta-detalle-porcentaje" class="meta-detalle-porcentaje"></span>
+          </div>
+        </div>
+        <div id="meta-detalle-barra" class="meta-barra" role="progressbar" aria-label="Progreso de la meta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span id="meta-detalle-barra-relleno" class="meta-barra-relleno"></span>
+        </div>
+        <div class="meta-detalle-montos">
+          <span id="meta-detalle-montos"></span>
+          <span id="meta-detalle-resto" class="meta-detalle-resto"></span>
+        </div>
+        <div class="meta-detalle-aportes-bloque">
+          <h3 class="meta-detalle-subtitulo">Aportes por banco</h3>
+          <div id="meta-detalle-aportes" class="meta-detalle-aportes"></div>
+        </div>
+        <div class="meta-detalle-acciones-principales">
+          <button type="button" id="meta-detalle-apartar" class="meta-detalle-btn meta-detalle-btn-primario">Apartar</button>
+          <button type="button" id="meta-detalle-devolver" class="meta-detalle-btn meta-detalle-btn-secundario">Devolver</button>
+        </div>
+        <div class="meta-detalle-acciones-secundarias">
+          <button type="button" id="meta-detalle-editar" class="meta-detalle-btn meta-detalle-btn-secundario">Editar</button>
+          <button type="button" id="meta-detalle-eliminar" class="meta-detalle-btn meta-detalle-btn-peligro">Eliminar</button>
+        </div>
+        <button type="button" id="meta-detalle-cerrar" class="meta-detalle-cerrar">Cerrar</button>
+      </div>
+    </dialog>
+
     <dialog id="dialogo-ajustes" class="dialogo dialogo-ajustes" aria-labelledby="ajustes-titulo">
       <div class="ajustes-cabecera">
         <h2 id="ajustes-titulo" tabindex="-1">Ajustes</h2>
@@ -1025,6 +1457,52 @@
           <button type="button" id="ajustes-nueva-categoria" class="ajustes-btn-primario ajustes-nueva">Nueva categoría</button>
         </section>
 
+        <section class="ajustes-seccion" aria-labelledby="ajustes-presupuestos-titulo">
+          <h3 id="ajustes-presupuestos-titulo" class="ajustes-seccion-titulo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M21 12a9 9 0 1 1-9-9"></path>
+              <path d="M12 3a9 9 0 0 1 9 9h-9Z"></path>
+            </svg>
+            Presupuestos mensuales
+          </h3>
+          <p class="ajustes-seccion-descripcion">Define límites mensuales por categoría de gasto. Se renuevan automáticamente cada mes.</p>
+          <p id="ajustes-presupuestos-resumen" class="ajustes-presupuestos-resumen">Sin presupuestos configurados</p>
+          <button type="button" id="ajustes-presupuestos-configurar" class="ajustes-btn-primario ajustes-nueva">Configurar presupuestos</button>
+          <p id="ajustes-presupuestos-estado" class="ajustes-estado" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="ajustes-seccion" aria-labelledby="ajustes-plantillas-titulo">
+          <h3 id="ajustes-plantillas-titulo" class="ajustes-seccion-titulo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <rect x="8" y="3" width="13" height="15" rx="2"></rect>
+              <path d="M5 7v11a3 3 0 0 0 3 3h9"></path>
+            </svg>
+            Plantillas de movimientos
+          </h3>
+          <p class="ajustes-seccion-descripcion">Guarda movimientos frecuentes para completarlos con un toque al registrar un gasto o ingreso.</p>
+          <p id="ajustes-plantillas-vacio" class="ajustes-vacio">Aún no tienes plantillas. Crea una con el nombre, monto, categoría y banco que uses siempre.</p>
+          <div id="ajustes-plantillas-lista" class="ajustes-categorias-lista" role="list" hidden></div>
+          <button type="button" id="ajustes-nueva-plantilla" class="ajustes-btn-primario ajustes-nueva">Nueva plantilla</button>
+          <p id="ajustes-plantillas-estado" class="ajustes-estado" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="ajustes-seccion" aria-labelledby="ajustes-recurrentes-titulo">
+          <h3 id="ajustes-recurrentes-titulo" class="ajustes-seccion-titulo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M17 2l4 4-4 4"></path>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <path d="M7 22l-4-4 4-4"></path>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            Movimientos recurrentes
+          </h3>
+          <p class="ajustes-seccion-descripcion">Se registran automáticamente al abrir la app en la fecha indicada, según su frecuencia.</p>
+          <p id="ajustes-recurrentes-vacio" class="ajustes-vacio">Aún no tienes movimientos recurrentes. Crea uno para gastos o ingresos que se repiten.</p>
+          <div id="ajustes-recurrentes-lista" class="ajustes-categorias-lista" role="list" hidden></div>
+          <button type="button" id="ajustes-nuevo-recurrente" class="ajustes-btn-primario ajustes-nueva">Nuevo recurrente</button>
+          <p id="ajustes-recurrentes-estado" class="ajustes-estado" role="status" aria-live="polite"></p>
+        </section>
+
         <section class="ajustes-seccion" aria-labelledby="ajustes-respaldo-titulo">
           <h3 id="ajustes-respaldo-titulo" class="ajustes-seccion-titulo">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -1034,13 +1512,78 @@
             </svg>
             Copia de seguridad
           </h3>
-          <p class="ajustes-seccion-descripcion">Guarda o restaura tus bancos, movimientos, saldos y categorías.</p>
+          <p class="ajustes-seccion-descripcion">Guarda o restaura tus bancos, movimientos, saldos, categorías, presupuestos, metas de ahorro, plantillas, movimientos recurrentes y perfil.</p>
           <div class="ajustes-respaldo-acciones">
             <button type="button" id="ajustes-exportar" class="ajustes-btn-secundario">Exportar copia</button>
             <button type="button" id="ajustes-importar" class="ajustes-btn-secundario">Importar copia</button>
           </div>
           <input id="ajustes-importar-archivo" type="file" accept="application/json,.json" class="ajustes-archivo" tabindex="-1" aria-hidden="true">
           <p id="ajustes-respaldo-estado" class="ajustes-estado" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="ajustes-seccion" aria-labelledby="ajustes-excel-titulo">
+          <h3 id="ajustes-excel-titulo" class="ajustes-seccion-titulo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path>
+              <path d="M14 2v6h6"></path>
+              <path d="M8 13h8M8 17h8M8 10h2"></path>
+            </svg>
+            Exportar a Excel
+          </h3>
+          <p class="ajustes-seccion-descripcion">Descarga tus movimientos en un archivo compatible con Excel, Google Sheets y Numbers, con fecha, tipo, monto, categoría, banco y descripción.</p>
+          <button type="button" id="ajustes-exportar-excel" class="ajustes-btn-primario ajustes-nueva">Exportar movimientos</button>
+          <p id="ajustes-excel-estado" class="ajustes-estado" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="ajustes-seccion ajustes-recordatorio" aria-labelledby="ajustes-recordatorio-titulo">
+          <h3 id="ajustes-recordatorio-titulo" class="ajustes-seccion-titulo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+              <path d="M10 21h4"></path>
+            </svg>
+            Recordatorio diario
+          </h3>
+          <p class="ajustes-seccion-descripcion">Recibe un aviso cada día en tu iPhone para recordarte registrar tus gastos.</p>
+          <div class="ajustes-recordatorio-fila">
+            <div class="ajustes-recordatorio-texto">
+              <span class="ajustes-recordatorio-etiqueta" id="ajustes-recordatorio-activo-etiqueta">Recordarme todos los días</span>
+              <span id="ajustes-recordatorio-resumen" class="ajustes-recordatorio-resumen">Desactivado</span>
+            </div>
+            <label class="ajustes-recordatorio-control" for="ajustes-recordatorio-activo">
+              <input id="ajustes-recordatorio-activo" type="checkbox" role="switch" aria-labelledby="ajustes-recordatorio-activo-etiqueta" aria-describedby="ajustes-recordatorio-resumen">
+              <span class="ajustes-recordatorio-switch" aria-hidden="true"></span>
+            </label>
+          </div>
+          <div class="ajustes-recordatorio-hora-fila">
+            <label for="ajustes-recordatorio-hora" class="ajustes-recordatorio-etiqueta">Hora del recordatorio</label>
+            <input id="ajustes-recordatorio-hora" type="time" value="20:00" step="60" aria-label="Hora del recordatorio">
+          </div>
+          <div class="ajustes-recordatorio-acciones">
+            <button type="button" id="ajustes-recordatorio-probar" class="ajustes-btn-secundario">Probar notificación</button>
+            <button type="button" id="ajustes-recordatorio-abrir-ajustes" class="ajustes-btn-secundario" hidden>Abrir Ajustes de iOS</button>
+          </div>
+          <p id="ajustes-recordatorio-mensaje" class="ajustes-estado" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="ajustes-seccion ajustes-faceid" aria-labelledby="ajustes-faceid-titulo">
+          <h3 id="ajustes-faceid-titulo" class="ajustes-seccion-titulo">
+            <svg viewBox="0 0 67.6328125 76.0546875" fill="currentColor" aria-hidden="true" focusable="false">
+              <path fill-rule="nonzero" transform="scale(1,-1) translate(0,-76.0546875)" d="M 8.98046875,47.56640625 Q 8.056640625,47.56640625 7.5625,48.0712890625 Q 7.068359375,48.576171875 7.068359375,49.5 L 7.068359375,56.50390625 Q 7.068359375,60.62890625 9.173828125,62.7021484375 Q 11.279296875,64.775390625 15.42578125,64.775390625 L 22.4296875,64.775390625 Q 23.353515625,64.775390625 23.8583984375,64.28125 Q 24.36328125,63.787109375 24.36328125,62.86328125 Q 24.36328125,61.9609375 23.8583984375,61.466796875 Q 23.353515625,60.97265625 22.4296875,60.97265625 L 15.51171875,60.97265625 Q 13.255859375,60.97265625 12.0634765625,59.791015625 Q 10.87109375,58.609375 10.87109375,56.2890625 L 10.87109375,49.5 Q 10.87109375,48.576171875 10.3876953125,48.0712890625 Q 9.904296875,47.56640625 8.98046875,47.56640625 Z M 58.65234375,47.56640625 Q 57.75,47.56640625 57.255859375,48.0712890625 Q 56.76171875,48.576171875 56.76171875,49.5 L 56.76171875,56.2890625 Q 56.76171875,58.609375 55.5478515625,59.791015625 Q 54.333984375,60.97265625 52.12109375,60.97265625 L 45.203125,60.97265625 Q 44.279296875,60.97265625 43.7744140625,61.466796875 Q 43.26953125,61.9609375 43.26953125,62.86328125 Q 43.26953125,63.787109375 43.7744140625,64.28125 Q 44.279296875,64.775390625 45.203125,64.775390625 L 52.20703125,64.775390625 Q 56.375,64.775390625 58.4697265625,62.69140625 Q 60.564453125,60.607421875 60.564453125,56.50390625 L 60.564453125,49.5 Q 60.564453125,47.56640625 58.65234375,47.56640625 Z M 15.42578125,11.279296875 Q 11.279296875,11.279296875 9.173828125,13.3525390625 Q 7.068359375,15.42578125 7.068359375,19.55078125 L 7.068359375,26.5546875 Q 7.068359375,28.48828125 8.98046875,28.48828125 Q 9.8828125,28.48828125 10.376953125,27.9833984375 Q 10.87109375,27.478515625 10.87109375,26.5546875 L 10.87109375,19.765625 Q 10.87109375,17.4453125 12.0634765625,16.263671875 Q 13.255859375,15.08203125 15.51171875,15.08203125 L 22.4296875,15.08203125 Q 23.353515625,15.08203125 23.8583984375,14.587890625 Q 24.36328125,14.09375 24.36328125,13.19140625 Q 24.36328125,12.267578125 23.8583984375,11.7734375 Q 23.353515625,11.279296875 22.4296875,11.279296875 Z M 45.203125,11.279296875 Q 44.279296875,11.279296875 43.7744140625,11.7734375 Q 43.26953125,12.267578125 43.26953125,13.19140625 Q 43.26953125,14.09375 43.7744140625,14.587890625 Q 44.279296875,15.08203125 45.203125,15.08203125 L 52.12109375,15.08203125 Q 54.333984375,15.08203125 55.5478515625,16.263671875 Q 56.76171875,17.4453125 56.76171875,19.765625 L 56.76171875,26.5546875 Q 56.76171875,27.478515625 57.2451171875,27.9833984375 Q 57.728515625,28.48828125 58.65234375,28.48828125 Q 59.576171875,28.48828125 60.0703125,27.9833984375 Q 60.564453125,27.478515625 60.564453125,26.5546875 L 60.564453125,19.55078125 Q 60.564453125,15.447265625 58.4697265625,13.36328125 Q 56.375,11.279296875 52.20703125,11.279296875 Z M 23.41796875,40.08984375 Q 22.623046875,40.08984375 22.107421875,40.6162109375 Q 21.591796875,41.142578125 21.591796875,41.9375 L 21.591796875,46.041015625 Q 21.591796875,46.8359375 22.107421875,47.3515625 Q 22.623046875,47.8671875 23.41796875,47.8671875 Q 24.212890625,47.8671875 24.728515625,47.3515625 Q 25.244140625,46.8359375 25.244140625,46.041015625 L 25.244140625,41.9375 Q 25.244140625,41.142578125 24.728515625,40.6162109375 Q 24.212890625,40.08984375 23.41796875,40.08984375 Z M 31.560546875,33.6015625 Q 30.615234375,33.6015625 30.1103515625,34.03125 Q 29.60546875,34.4609375 29.60546875,35.255859375 Q 29.60546875,35.900390625 30.0458984375,36.3408203125 Q 30.486328125,36.78125 31.15234375,36.78125 L 32.09765625,36.78125 Q 32.35546875,36.78125 32.548828125,36.953125 Q 32.7421875,37.125 32.7421875,37.42578125 L 32.7421875,46.341796875 Q 32.7421875,47.029296875 33.1826171875,47.4697265625 Q 33.623046875,47.91015625 34.310546875,47.91015625 Q 34.998046875,47.91015625 35.4384765625,47.4697265625 Q 35.87890625,47.029296875 35.87890625,46.341796875 L 35.87890625,37.68359375 Q 35.87890625,35.685546875 34.8369140625,34.6435546875 Q 33.794921875,33.6015625 31.818359375,33.6015625 Q 31.732421875,33.6015625 31.6787109375,33.6015625 Q 31.625,33.6015625 31.560546875,33.6015625 Z M 44.064453125,40.08984375 Q 43.26953125,40.08984375 42.7431640625,40.6162109375 Q 42.216796875,41.142578125 42.216796875,41.9375 L 42.216796875,46.041015625 Q 42.216796875,46.8359375 42.7431640625,47.3515625 Q 43.26953125,47.8671875 44.064453125,47.8671875 Q 44.837890625,47.8671875 45.353515625,47.3515625 Q 45.869140625,46.8359375 45.869140625,46.041015625 L 45.869140625,41.9375 Q 45.869140625,41.142578125 45.353515625,40.6162109375 Q 44.837890625,40.08984375 44.064453125,40.08984375 Z M 33.623046875,24.513671875 Q 31.173828125,24.513671875 28.7783203125,25.48046875 Q 26.3828125,26.447265625 24.70703125,28.294921875 Q 24.470703125,28.552734375 24.341796875,28.8427734375 Q 24.212890625,29.1328125 24.212890625,29.4765625 Q 24.212890625,30.142578125 24.6748046875,30.572265625 Q 25.13671875,31.001953125 25.78125,31.001953125 Q 26.2109375,31.001953125 26.51171875,30.8193359375 Q 26.8125,30.63671875 27.11328125,30.3359375 Q 28.337890625,29.111328125 30.078125,28.3701171875 Q 31.818359375,27.62890625 33.623046875,27.62890625 Q 35.4921875,27.62890625 37.232421875,28.3916015625 Q 38.97265625,29.154296875 40.1328125,30.3359375 Q 40.77734375,31.001953125 41.443359375,31.001953125 Q 42.087890625,31.001953125 42.5390625,30.572265625 Q 42.990234375,30.142578125 42.990234375,29.4765625 Q 42.990234375,29.08984375 42.8720703125,28.7890625 Q 42.75390625,28.48828125 42.5390625,28.2734375 Q 40.77734375,26.51171875 38.4248046875,25.5126953125 Q 36.072265625,24.513671875 33.623046875,24.513671875 Z"></path>
+            </svg>
+            Bloqueo con Face ID
+          </h3>
+          <p class="ajustes-seccion-descripcion">Protege Zent con Face ID cada vez que abras la app o vuelvas a ella. Es opcional y puedes activarlo o desactivarlo cuando quieras.</p>
+          <div class="ajustes-recordatorio-fila">
+            <div class="ajustes-recordatorio-texto">
+              <span class="ajustes-recordatorio-etiqueta" id="ajustes-faceid-activo-etiqueta">Pedir Face ID al abrir Zent</span>
+              <span id="ajustes-faceid-resumen" class="ajustes-recordatorio-resumen">Desactivado</span>
+            </div>
+            <label class="ajustes-recordatorio-control" for="ajustes-faceid-activo">
+              <input id="ajustes-faceid-activo" type="checkbox" role="switch" aria-labelledby="ajustes-faceid-activo-etiqueta" aria-describedby="ajustes-faceid-resumen">
+              <span class="ajustes-recordatorio-switch" aria-hidden="true"></span>
+            </label>
+          </div>
+          <p id="ajustes-faceid-mensaje" class="ajustes-estado" role="status" aria-live="polite"></p>
         </section>
 
         <section class="ajustes-seccion ajustes-acerca" aria-labelledby="ajustes-acerca-titulo">
@@ -1052,7 +1595,7 @@
             </svg>
             Acerca de
           </h3>
-          <p class="ajustes-version-linea"><strong>Gastos</strong><span id="ajustes-version">Versión 1.0.0</span></p>
+          <p class="ajustes-version-linea"><strong>Gastos</strong><span id="ajustes-version">Versión 1.0.2</span></p>
           <p class="ajustes-nota">Tus datos se guardan solo en este dispositivo.</p>
         </section>
       </div>
@@ -1105,6 +1648,26 @@
         <div class="ajustes-acciones-editor">
           <button type="button" id="ajustes-categoria-cancelar" class="ajustes-btn-secundario">Cancelar</button>
           <button type="button" id="ajustes-categoria-guardar" class="ajustes-btn-primario">Guardar categoría</button>
+        </div>
+      </div>
+
+      <div id="ajustes-editor-presupuestos" class="ajustes-vista" hidden>
+        <div class="ajustes-editor-cabecera">
+          <button type="button" id="ajustes-presupuestos-volver" class="ajustes-volver" aria-label="Volver a ajustes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M19 12H5"></path>
+              <path d="m12 19-7-7 7-7"></path>
+            </svg>
+          </button>
+          <h3 id="ajustes-presupuestos-titulo-editor" tabindex="-1">Presupuestos mensuales</h3>
+        </div>
+        <p class="ajustes-presupuestos-ayuda">Escribe cuánto quieres gastar como máximo al mes en cada categoría. Deja el campo vacío para no poner límite. Los límites se renuevan cada mes y el gasto empieza en $0.</p>
+        <p id="ajustes-presupuestos-vacio" class="ajustes-vacio" hidden>Aún no tienes categorías de gasto. Crea primero una categoría de gasto para asignarle un presupuesto.</p>
+        <div id="ajustes-presupuestos-lista" class="ajustes-presupuestos-lista" role="list" hidden></div>
+        <p id="ajustes-presupuestos-error" class="error ajustes-presupuestos-error" role="alert"></p>
+        <div class="ajustes-acciones-editor">
+          <button type="button" id="ajustes-presupuestos-cancelar" class="ajustes-btn-secundario">Cancelar</button>
+          <button type="button" id="ajustes-presupuestos-guardar" class="ajustes-btn-primario">Guardar presupuestos</button>
         </div>
       </div>
     </dialog>
@@ -1194,6 +1757,22 @@
       </button>
     </div>
   </nav>
+
+  <dialog id="dialogo-bloqueo" class="dialogo-bloqueo" aria-labelledby="bloqueo-titulo" aria-describedby="bloqueo-descripcion">
+    <div class="bloqueo-contenido">
+      <div class="bloqueo-icono" aria-hidden="true">
+        <svg viewBox="0 0 67.6328125 76.0546875" fill="currentColor" focusable="false">
+          <path fill-rule="nonzero" transform="scale(1,-1) translate(0,-76.0546875)" d="M 8.98046875,47.56640625 Q 8.056640625,47.56640625 7.5625,48.0712890625 Q 7.068359375,48.576171875 7.068359375,49.5 L 7.068359375,56.50390625 Q 7.068359375,60.62890625 9.173828125,62.7021484375 Q 11.279296875,64.775390625 15.42578125,64.775390625 L 22.4296875,64.775390625 Q 23.353515625,64.775390625 23.8583984375,64.28125 Q 24.36328125,63.787109375 24.36328125,62.86328125 Q 24.36328125,61.9609375 23.8583984375,61.466796875 Q 23.353515625,60.97265625 22.4296875,60.97265625 L 15.51171875,60.97265625 Q 13.255859375,60.97265625 12.0634765625,59.791015625 Q 10.87109375,58.609375 10.87109375,56.2890625 L 10.87109375,49.5 Q 10.87109375,48.576171875 10.3876953125,48.0712890625 Q 9.904296875,47.56640625 8.98046875,47.56640625 Z M 58.65234375,47.56640625 Q 57.75,47.56640625 57.255859375,48.0712890625 Q 56.76171875,48.576171875 56.76171875,49.5 L 56.76171875,56.2890625 Q 56.76171875,58.609375 55.5478515625,59.791015625 Q 54.333984375,60.97265625 52.12109375,60.97265625 L 45.203125,60.97265625 Q 44.279296875,60.97265625 43.7744140625,61.466796875 Q 43.26953125,61.9609375 43.26953125,62.86328125 Q 43.26953125,63.787109375 43.7744140625,64.28125 Q 44.279296875,64.775390625 45.203125,64.775390625 L 52.20703125,64.775390625 Q 56.375,64.775390625 58.4697265625,62.69140625 Q 60.564453125,60.607421875 60.564453125,56.50390625 L 60.564453125,49.5 Q 60.564453125,47.56640625 58.65234375,47.56640625 Z M 15.42578125,11.279296875 Q 11.279296875,11.279296875 9.173828125,13.3525390625 Q 7.068359375,15.42578125 7.068359375,19.55078125 L 7.068359375,26.5546875 Q 7.068359375,28.48828125 8.98046875,28.48828125 Q 9.8828125,28.48828125 10.376953125,27.9833984375 Q 10.87109375,27.478515625 10.87109375,26.5546875 L 10.87109375,19.765625 Q 10.87109375,17.4453125 12.0634765625,16.263671875 Q 13.255859375,15.08203125 15.51171875,15.08203125 L 22.4296875,15.08203125 Q 23.353515625,15.08203125 23.8583984375,14.587890625 Q 24.36328125,14.09375 24.36328125,13.19140625 Q 24.36328125,12.267578125 23.8583984375,11.7734375 Q 23.353515625,11.279296875 22.4296875,11.279296875 Z M 45.203125,11.279296875 Q 44.279296875,11.279296875 43.7744140625,11.7734375 Q 43.26953125,12.267578125 43.26953125,13.19140625 Q 43.26953125,14.09375 43.7744140625,14.587890625 Q 44.279296875,15.08203125 45.203125,15.08203125 L 52.12109375,15.08203125 Q 54.333984375,15.08203125 55.5478515625,16.263671875 Q 56.76171875,17.4453125 56.76171875,19.765625 L 56.76171875,26.5546875 Q 56.76171875,27.478515625 57.2451171875,27.9833984375 Q 57.728515625,28.48828125 58.65234375,28.48828125 Q 59.576171875,28.48828125 60.0703125,27.9833984375 Q 60.564453125,27.478515625 60.564453125,26.5546875 L 60.564453125,19.55078125 Q 60.564453125,15.447265625 58.4697265625,13.36328125 Q 56.375,11.279296875 52.20703125,11.279296875 Z M 23.41796875,40.08984375 Q 22.623046875,40.08984375 22.107421875,40.6162109375 Q 21.591796875,41.142578125 21.591796875,41.9375 L 21.591796875,46.041015625 Q 21.591796875,46.8359375 22.107421875,47.3515625 Q 22.623046875,47.8671875 23.41796875,47.8671875 Q 24.212890625,47.8671875 24.728515625,47.3515625 Q 25.244140625,46.8359375 25.244140625,46.041015625 L 25.244140625,41.9375 Q 25.244140625,41.142578125 24.728515625,40.6162109375 Q 24.212890625,40.08984375 23.41796875,40.08984375 Z M 31.560546875,33.6015625 Q 30.615234375,33.6015625 30.1103515625,34.03125 Q 29.60546875,34.4609375 29.60546875,35.255859375 Q 29.60546875,35.900390625 30.0458984375,36.3408203125 Q 30.486328125,36.78125 31.15234375,36.78125 L 32.09765625,36.78125 Q 32.35546875,36.78125 32.548828125,36.953125 Q 32.7421875,37.125 32.7421875,37.42578125 L 32.7421875,46.341796875 Q 32.7421875,47.029296875 33.1826171875,47.4697265625 Q 33.623046875,47.91015625 34.310546875,47.91015625 Q 34.998046875,47.91015625 35.4384765625,47.4697265625 Q 35.87890625,47.029296875 35.87890625,46.341796875 L 35.87890625,37.68359375 Q 35.87890625,35.685546875 34.8369140625,34.6435546875 Q 33.794921875,33.6015625 31.818359375,33.6015625 Q 31.732421875,33.6015625 31.6787109375,33.6015625 Q 31.625,33.6015625 31.560546875,33.6015625 Z M 44.064453125,40.08984375 Q 43.26953125,40.08984375 42.7431640625,40.6162109375 Q 42.216796875,41.142578125 42.216796875,41.9375 L 42.216796875,46.041015625 Q 42.216796875,46.8359375 42.7431640625,47.3515625 Q 43.26953125,47.8671875 44.064453125,47.8671875 Q 44.837890625,47.8671875 45.353515625,47.3515625 Q 45.869140625,46.8359375 45.869140625,46.041015625 L 45.869140625,41.9375 Q 45.869140625,41.142578125 45.353515625,40.6162109375 Q 44.837890625,40.08984375 44.064453125,40.08984375 Z M 33.623046875,24.513671875 Q 31.173828125,24.513671875 28.7783203125,25.48046875 Q 26.3828125,26.447265625 24.70703125,28.294921875 Q 24.470703125,28.552734375 24.341796875,28.8427734375 Q 24.212890625,29.1328125 24.212890625,29.4765625 Q 24.212890625,30.142578125 24.6748046875,30.572265625 Q 25.13671875,31.001953125 25.78125,31.001953125 Q 26.2109375,31.001953125 26.51171875,30.8193359375 Q 26.8125,30.63671875 27.11328125,30.3359375 Q 28.337890625,29.111328125 30.078125,28.3701171875 Q 31.818359375,27.62890625 33.623046875,27.62890625 Q 35.4921875,27.62890625 37.232421875,28.3916015625 Q 38.97265625,29.154296875 40.1328125,30.3359375 Q 40.77734375,31.001953125 41.443359375,31.001953125 Q 42.087890625,31.001953125 42.5390625,30.572265625 Q 42.990234375,30.142578125 42.990234375,29.4765625 Q 42.990234375,29.08984375 42.8720703125,28.7890625 Q 42.75390625,28.48828125 42.5390625,28.2734375 Q 40.77734375,26.51171875 38.4248046875,25.5126953125 Q 36.072265625,24.513671875 33.623046875,24.513671875 Z"></path>
+        </svg>
+      </div>
+      <p class="bloqueo-marca">Zent</p>
+      <h2 id="bloqueo-titulo" class="bloqueo-titulo" tabindex="-1">Zent está bloqueado</h2>
+      <p id="bloqueo-descripcion" class="bloqueo-descripcion">Usa Face ID para desbloquear la app y ver tus finanzas.</p>
+      <p id="bloqueo-mensaje" class="bloqueo-mensaje" role="alert"></p>
+      <button type="button" id="boton-desbloquear-faceid" class="bloqueo-btn">Desbloquear con Face ID</button>
+      <p class="bloqueo-nota">Tus datos siguen guardados solo en este dispositivo.</p>
+    </div>
+  </dialog>
 
   <script type="module" src="app.js"></script>
 </body>

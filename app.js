@@ -32,6 +32,87 @@ import {
   obtenerColorBanco,
   obtenerNumeroTarjetaBanco,
 } from './bancos.js';
+import {
+  obtenerPerfil,
+  guardarPerfil,
+  restablecerPerfil,
+  crearFotoPerfilDataUrl,
+  inicialesPerfil,
+  obtenerFondoAvatarPerfil,
+} from './perfil.js';
+import {
+  HORA_RECORDATORIO_PREDETERMINADA,
+  validarHoraRecordatorio,
+  obtenerPreferenciasRecordatorio,
+  guardarPreferenciasRecordatorio,
+  notificacionesNativasDisponibles,
+  obtenerEstadoPermisoNotificaciones,
+  solicitarPermisoNotificaciones,
+  programarRecordatorioDiario,
+  cancelarRecordatorioDiario,
+  enviarNotificacionPrueba,
+  abrirAjustesNotificaciones,
+} from './notificaciones.js';
+import {
+  obtenerPreferenciasSeguridad,
+  guardarPreferenciasSeguridad,
+  seguridadNativaDisponible,
+  consultarEstadoBiometria,
+  autenticarConFaceId,
+  esCancelacionFaceId,
+} from './seguridad.js';
+import {
+  LIMITE_MONTO_PRESUPUESTO,
+  claveCategoriaPresupuesto,
+  obtenerPresupuestos,
+  guardarPresupuestos,
+  obtenerLimitePresupuesto,
+  eliminarPresupuestoCategoria,
+  migrarPresupuestoCategoria,
+  calcularPresupuestosDelMes,
+} from './presupuestos.js';
+import {
+  ICONO_META_PREDETERMINADO,
+  LIMITE_MONTO_META,
+  obtenerMetas,
+  obtenerMeta,
+  obtenerMetasBanco,
+  obtenerAporteMetaBanco,
+  totalApartadoCentavosBanco,
+  saldoDisponibleCentavosBanco,
+  porcentajeMeta,
+  crearMeta,
+  actualizarMeta,
+  eliminarMeta,
+  eliminarAportesBanco,
+  agregarApartadoMeta,
+  retirarApartadoMeta,
+  esMetaValidaParaRespaldo,
+} from './metas.js';
+import {
+  obtenerPlantillas,
+  obtenerPlantilla,
+  crearPlantilla,
+  actualizarPlantilla,
+  eliminarPlantilla,
+  esPlantillaValidaParaRespaldo,
+} from './plantillas.js';
+import {
+  obtenerRecurrentes,
+  obtenerRecurrente,
+  crearRecurrente,
+  actualizarRecurrente,
+  eliminarRecurrente,
+  cambiarEstadoRecurrente,
+  avanzarRecurrente,
+  esRecurrenteValidoParaRespaldo,
+} from './recurrentes.js';
+import { calcularResumenMensual } from './resumen-mensual.js';
+import {
+  MIME_EXCEL,
+  crearExcelMovimientos,
+  obtenerNombreArchivoExcelMovimientos,
+} from './excel.js';
 
 const formulario = document.querySelector('#form-movimiento');
 const montoInput = document.querySelector('#monto');
@@ -46,10 +127,20 @@ const totalGastosParrafo = document.querySelector('#total-gastos');
 const lista = document.querySelector('#lista');
 const historialReciente = document.querySelector('#historial-reciente');
 const busquedaInput = document.querySelector('#busqueda');
-const busquedaFechaInput = document.querySelector('#fecha-busqueda');
-const filtroBancoHistorial = document.querySelector('#filtro-banco-historial');
-const filtroBancoTexto = document.querySelector('#filtro-banco-texto');
-const botonQuitarFiltroBanco = document.querySelector('#quitar-filtro-banco');
+const panelFiltrosHistorial = document.querySelector('#historial-filtros-panel');
+const botonFiltrosHistorial = document.querySelector('#historial-filtros-toggle');
+const contadorFiltrosHistorial = document.querySelector('#historial-filtros-contador');
+const botonesTipoFiltroHistorial = document.querySelectorAll('.filtro-tipo-boton');
+const selectCategoriaHistorial = document.querySelector('#filtro-categoria-historial');
+const selectBancoHistorial = document.querySelector('#filtro-banco-historial');
+const fechaDesdeHistorialInput = document.querySelector('#filtro-fecha-desde');
+const fechaHastaHistorialInput = document.querySelector('#filtro-fecha-hasta');
+const montoMinHistorialInput = document.querySelector('#filtro-monto-min');
+const montoMaxHistorialInput = document.querySelector('#filtro-monto-max');
+const errorFiltrosHistorial = document.querySelector('#historial-filtros-error');
+const botonLimpiarFiltrosHistorial = document.querySelector('#historial-filtros-limpiar');
+const filtrosHistorialActivos = document.querySelector('#historial-filtros-activos');
+const resumenFiltrosHistorial = document.querySelector('#historial-resumen');
 const dialogo = document.querySelector('#dialogo-eliminar');
 const dialogoTitulo = document.querySelector('#dialogo-titulo');
 const detalleAvatar = document.querySelector('#detalle-avatar');
@@ -68,6 +159,15 @@ const tipoSlider = document.querySelector('.tipo-slider');
 const botonesTipo = document.querySelectorAll('.opcion-tipo');
 const tituloMovimiento = document.querySelector('#titulo-movimiento');
 const preguntaMonto = document.querySelector('#pregunta-monto');
+const campoCuatroPorMil = document.querySelector('#cuatro-por-mil-campo');
+const cuatroPorMilInput = document.querySelector('#cuatro-por-mil');
+const cuatroPorMilValor = document.querySelector('#cuatro-por-mil-valor');
+const plantillasMovimiento = document.querySelector('#plantillas-movimiento');
+const plantillasMovimientoLista = document.querySelector('#plantillas-movimiento-lista');
+const fechaEtiqueta = document.querySelector('#fecha-etiqueta');
+const descripcionEtiqueta = document.querySelector('#descripcion-etiqueta');
+const recurrenteFrecuenciaCampo = document.querySelector('#recurrente-frecuencia-campo');
+const recurrenteFrecuencia = document.querySelector('#recurrente-frecuencia');
 const vistaInicio = document.querySelector('#vista-inicio');
 const vistaCards = document.querySelector('#vista-cards');
 const vistaStats = document.querySelector('#vista-stats');
@@ -94,6 +194,43 @@ const statsLineaTitulo = document.querySelector('#stats-linea-titulo');
 const statsLinea = document.querySelector('#stats-linea');
 const statsLineaVacio = document.querySelector('#stats-linea-vacio');
 const statsLineaMeses = document.querySelector('#stats-linea-meses');
+const presupuestosInicio = document.querySelector('#presupuestos-inicio');
+const presupuestosInicioResumen = document.querySelector('#presupuestos-inicio-resumen');
+const presupuestosInicioLista = document.querySelector('#presupuestos-inicio-lista');
+const presupuestosInicioMensaje = document.querySelector('#presupuestos-inicio-mensaje');
+const presupuestosStatsLista = document.querySelector('#presupuestos-stats-lista');
+const presupuestosStatsVacio = document.querySelector('#presupuestos-stats-vacio');
+const presupuestosStatsResumen = document.querySelector('#stats-presupuestos-resumen');
+const resumenMensual = document.querySelector('#resumen-mensual');
+const resumenMensualPeriodo = document.querySelector('#resumen-mensual-periodo');
+const resumenMensualMovimientos = document.querySelector('#resumen-mensual-movimientos');
+const resumenMensualBalanceBloque = document.querySelector('#resumen-mensual-balance-bloque');
+const resumenMensualBalanceMonto = document.querySelector('#resumen-mensual-balance-monto');
+const resumenMensualBalanceAyuda = document.querySelector('#resumen-mensual-balance-ayuda');
+const resumenMensualIngresos = document.querySelector('#resumen-mensual-ingresos');
+const resumenMensualIngresosVariacion = document.querySelector(
+  '#resumen-mensual-ingresos-variacion'
+);
+const resumenMensualGastos = document.querySelector('#resumen-mensual-gastos');
+const resumenMensualGastosVariacion = document.querySelector('#resumen-mensual-gastos-variacion');
+const resumenMensualCategoria = document.querySelector('#resumen-mensual-categoria');
+const resumenMensualCategoriaDetalle = document.querySelector('#resumen-mensual-categoria-detalle');
+const resumenMensualDiaGasto = document.querySelector('#resumen-mensual-dia-gasto');
+const resumenMensualDiaGastoDetalle = document.querySelector('#resumen-mensual-dia-gasto-detalle');
+const resumenMensualPromedio = document.querySelector('#resumen-mensual-promedio');
+const resumenMensualPromedioDetalle = document.querySelector('#resumen-mensual-promedio-detalle');
+const resumenMensualDiaActivo = document.querySelector('#resumen-mensual-dia-activo');
+const resumenMensualDiaActivoDetalle = document.querySelector('#resumen-mensual-dia-activo-detalle');
+const resumenMensualPresupuestosBloque = document.querySelector(
+  '#resumen-mensual-presupuestos-bloque'
+);
+const resumenMensualPresupuestos = document.querySelector('#resumen-mensual-presupuestos');
+const resumenMensualPresupuestosDetalle = document.querySelector(
+  '#resumen-mensual-presupuestos-detalle'
+);
+const resumenMensualMetasBloque = document.querySelector('#resumen-mensual-metas-bloque');
+const resumenMensualMetas = document.querySelector('#resumen-mensual-metas');
+const resumenMensualMetasDetalle = document.querySelector('#resumen-mensual-metas-detalle');
 const vistaHistorial = document.querySelector('#vista-historial');
 const vistaBilletera = document.querySelector('#vista-billetera');
 const botonCerrarBilletera = document.querySelector('#cerrar-vista-billetera');
@@ -119,6 +256,20 @@ const billeteraCashflowRayas = document.querySelector('#billetera-cashflow-rayas
 const botonEstadisticasBilletera = document.querySelector('#billetera-ver-estadisticas');
 const barraInferior = document.querySelector('.barra-inferior');
 const botonesNavegacion = document.querySelectorAll('.opcion-navegacion');
+const botonAbrirPerfil = document.querySelector('#abrir-perfil');
+const avatarInicio = document.querySelector('#avatar-inicio');
+const vistaPerfil = document.querySelector('#vista-perfil');
+const perfilVolver = document.querySelector('#perfil-volver');
+const formularioPerfil = document.querySelector('#form-perfil');
+const perfilAvatar = document.querySelector('#perfil-avatar');
+const perfilPreviewSaludo = document.querySelector('#perfil-preview-saludo');
+const perfilNombreInput = document.querySelector('#perfil-nombre-input');
+const perfilElegirFoto = document.querySelector('#perfil-elegir-foto');
+const perfilQuitarFoto = document.querySelector('#perfil-quitar-foto');
+const perfilFotoArchivo = document.querySelector('#perfil-foto-archivo');
+const perfilError = document.querySelector('#perfil-error');
+const perfilEstado = document.querySelector('#perfil-estado');
+const perfilRestablecer = document.querySelector('#perfil-restablecer');
 const botonVerTodo = document.querySelector('#ver-todo');
 const botonVolverInicio = document.querySelector('#volver-inicio');
 const campoIcono = document.querySelector('#abrir-selector-icono');
@@ -197,6 +348,62 @@ const dialogoBancoSaldo = document.querySelector('#dialogo-banco-saldo');
 const dialogoBancoDetalle = document.querySelector('#dialogo-banco-detalle');
 const saludoParrafo = document.querySelector('.saludo');
 
+const metasInicio = document.querySelector('#metas-inicio');
+const metasInicioResumen = document.querySelector('#metas-inicio-resumen');
+const metasInicioLista = document.querySelector('#metas-inicio-lista');
+const metasInicioVacio = document.querySelector('#metas-inicio-vacio');
+const botonNuevaMetaInicio = document.querySelector('#metas-inicio-nueva');
+const billeteraApartado = document.querySelector('#billetera-apartado');
+const billeteraDisponible = document.querySelector('#billetera-disponible');
+const billeteraMetasLista = document.querySelector('#billetera-metas-lista');
+const billeteraMetasVacio = document.querySelector('#billetera-metas-vacio');
+const dialogoMeta = document.querySelector('#dialogo-meta');
+const formMeta = document.querySelector('#form-meta');
+const metaTitulo = document.querySelector('#meta-titulo');
+const metaBancoContexto = document.querySelector('#meta-banco-contexto');
+const metaNombre = document.querySelector('#meta-nombre');
+const metaIconoBoton = document.querySelector('#meta-icono-boton');
+const metaIconoPreview = document.querySelector('#meta-icono-preview');
+const metaIconoNombre = document.querySelector('#meta-icono-nombre');
+const metaIconoCategoria = document.querySelector('#meta-icono-categoria');
+const metaIconosPanel = document.querySelector('#meta-iconos-panel');
+const metaIconosBuscar = document.querySelector('#meta-iconos-buscar');
+const metaIconosGrid = document.querySelector('#meta-iconos-grid');
+const metaIconosVacio = document.querySelector('#meta-iconos-vacio');
+const metaObjetivo = document.querySelector('#meta-objetivo');
+const metaObjetivoAyuda = document.querySelector('#meta-objetivo-ayuda');
+const errorMeta = document.querySelector('#error-meta');
+const botonCancelarMeta = document.querySelector('#cancelar-meta');
+const botonGuardarMeta = document.querySelector('#guardar-meta');
+const dialogoMetaMovimiento = document.querySelector('#dialogo-meta-movimiento');
+const formMetaMovimiento = document.querySelector('#form-meta-movimiento');
+const metaMovimientoTitulo = document.querySelector('#meta-movimiento-titulo');
+const metaMovimientoDetalle = document.querySelector('#meta-movimiento-detalle');
+const metaMovimientoBancoEtiqueta = document.querySelector('#meta-movimiento-banco-etiqueta');
+const metaMovimientoBanco = document.querySelector('#meta-movimiento-banco');
+const metaMovimientoMontoEtiqueta = document.querySelector('#meta-movimiento-monto-etiqueta');
+const metaMovimientoMonto = document.querySelector('#meta-movimiento-monto');
+const metaMovimientoAyuda = document.querySelector('#meta-movimiento-ayuda');
+const metaMovimientoMax = document.querySelector('#meta-movimiento-max');
+const errorMetaMovimiento = document.querySelector('#error-meta-movimiento');
+const botonCancelarMetaMovimiento = document.querySelector('#cancelar-meta-movimiento');
+const botonConfirmarMetaMovimiento = document.querySelector('#confirmar-meta-movimiento');
+const dialogoMetaDetalle = document.querySelector('#dialogo-meta-detalle');
+const metaDetalleTitulo = document.querySelector('#meta-detalle-titulo');
+const metaDetalleIcono = document.querySelector('#meta-detalle-icono');
+const metaDetalleNombre = document.querySelector('#meta-detalle-nombre');
+const metaDetallePorcentaje = document.querySelector('#meta-detalle-porcentaje');
+const metaDetalleBarra = document.querySelector('#meta-detalle-barra');
+const metaDetalleBarraRelleno = document.querySelector('#meta-detalle-barra-relleno');
+const metaDetalleMontos = document.querySelector('#meta-detalle-montos');
+const metaDetalleResto = document.querySelector('#meta-detalle-resto');
+const metaDetalleAportes = document.querySelector('#meta-detalle-aportes');
+const botonMetaDetalleApartar = document.querySelector('#meta-detalle-apartar');
+const botonMetaDetalleDevolver = document.querySelector('#meta-detalle-devolver');
+const botonMetaDetalleEditar = document.querySelector('#meta-detalle-editar');
+const botonMetaDetalleEliminar = document.querySelector('#meta-detalle-eliminar');
+const botonMetaDetalleCerrar = document.querySelector('#meta-detalle-cerrar');
+
 let movimientoAEliminar = null;
 let movimientoEnEdicion = null;
 let categoriaAEliminar = null;
@@ -223,6 +430,26 @@ let panelCategoriaAbierto = false;
 let iconoParaCategoria = '';
 let statsTipo = 'gasto';
 let statsPeriodo = 'mes';
+let perfilActual = obtenerPerfil();
+let perfilBorrador = { ...perfilActual };
+let perfilFotoProcesando = false;
+let perfilFotoProcesoId = 0;
+let metaEditandoId = '';
+let metaMovimientoId = '';
+let metaMovimientoTipo = 'apartar';
+let metaDetalleId = '';
+let metaDetalleBanco = '';
+let metaDetalleOrigen = null;
+let metaIconoSeleccionado = ICONO_META_PREDETERMINADO;
+let metaIconosPanelAbierto = false;
+let modoFormulario = 'movimiento';
+let plantillaEditandoId = '';
+let recurrenteEditandoId = '';
+let plantillaAplicadaId = '';
+let procesandoRecurrentes = false;
+
+const SVG_AVATAR_PERFIL =
+  '<svg viewBox="0 0 24 24" fill="currentColor" focusable="false" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>';
 
 const SVG_ICONO_VACIO =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>';
@@ -301,22 +528,32 @@ function hoyComoInput() {
   return fechaComoInput(new Date());
 }
 
-function saludoSegunHora(fecha = new Date()) {
+function saludoBaseSegunHora(fecha = new Date()) {
   const hora = fecha.getHours();
 
   if (hora >= 5 && hora < 12) {
-    return '¡Buenos días!';
+    return 'Buenos días';
   }
 
   if (hora >= 12 && hora < 19) {
-    return '¡Buenas tardes!';
+    return 'Buenas tardes';
   }
 
-  return '¡Buenas noches!';
+  return 'Buenas noches';
+}
+
+function saludoSegunHora(fecha = new Date()) {
+  return `¡${saludoBaseSegunHora(fecha)}!`;
+}
+
+function saludoConNombre(nombre, fecha = new Date()) {
+  const limpio = typeof nombre === 'string' ? nombre.trim() : '';
+  const base = saludoBaseSegunHora(fecha);
+  return limpio ? `${base}, ${limpio}` : `¡${base}!`;
 }
 
 function actualizarSaludo() {
-  saludoParrafo.textContent = saludoSegunHora();
+  saludoParrafo.textContent = saludoConNombre(perfilActual.nombre);
 }
 
 // Actualiza el saludo al cambiar de minuto; al volver a la pestaña también se recalcula.
@@ -338,13 +575,13 @@ function normalizarTexto(texto) {
 
 function textoBusqueda(movimiento) {
   const fecha = new Date(movimiento.fecha);
-  const anio = fecha.getFullYear();
-  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
-  const dia = String(fecha.getDate()).padStart(2, '0');
+  const textosFecha = [];
 
-  return normalizarTexto(
-    [
-      movimiento.descripcion,
+  if (!Number.isNaN(fecha.getTime())) {
+    const anio = fecha.getFullYear();
+    const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+    const dia = String(fecha.getDate()).padStart(2, '0');
+    textosFecha.push(
       formatearFecha(movimiento.fecha),
       `${dia}/${mes}/${anio}`,
       `${dia}-${mes}-${anio}`,
@@ -353,7 +590,24 @@ function textoBusqueda(movimiento) {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
-      }),
+      })
+    );
+  }
+
+  const categoria = typeof movimiento.categoria === 'string' ? movimiento.categoria.trim() : '';
+  const banco = typeof movimiento.banco === 'string' ? movimiento.banco.trim() : '';
+  const monto = Number(movimiento.monto) || 0;
+
+  return normalizarTexto(
+    [
+      movimiento.descripcion,
+      categoria,
+      banco,
+      banco ? nombreVisibleBanco(banco) : '',
+      movimiento.tipo === 'ingreso' ? 'ingreso' : 'gasto',
+      formatearMonto(monto),
+      String(monto),
+      ...textosFecha,
     ].join(' ')
   );
 }
@@ -696,12 +950,12 @@ function renderizarListaCompleta(movimientosVisibles, hayMovimientos) {
   if (movimientosVisibles.length === 0) {
     const vacio = document.createElement('li');
     vacio.className = 'historial-vacio';
-    if (filtroBancoActivo) {
+    if (!hayMovimientos) {
+      vacio.textContent = 'Todavía no hay transacciones.';
+    } else if (soloFiltroBancoHistorialActivo()) {
       vacio.textContent = 'No hay movimientos de este banco.';
     } else {
-      vacio.textContent = hayMovimientos
-        ? 'No hay transacciones que coincidan con la búsqueda.'
-        : 'Todavía no hay transacciones.';
+      vacio.textContent = 'No hay transacciones que coincidan con la búsqueda o los filtros.';
     }
     lista.append(vacio);
     return;
@@ -712,11 +966,53 @@ function renderizarListaCompleta(movimientosVisibles, hayMovimientos) {
   }
 }
 
+function obtenerMontoCentavosActual() {
+  const texto = montoInput.value.trim();
+
+  if (!texto) {
+    return 0;
+  }
+
+  const numero = Number(texto.replace(/\./g, '').replace(',', '.'));
+  return Number.isFinite(numero) ? Math.round(numero * 100) : 0;
+}
+
+function calcularCuatroPorMilCentavos(montoCentavos) {
+  return Math.max(0, Math.round(montoCentavos * 0.004));
+}
+
+function actualizarValorCuatroPorMil() {
+  if (!cuatroPorMilValor) {
+    return;
+  }
+
+  const montoCentavos = obtenerMontoCentavosActual();
+  const valorCentavos = calcularCuatroPorMilCentavos(montoCentavos);
+  cuatroPorMilValor.textContent = `+${formatearMonto(valorCentavos / 100)}`;
+}
+
+function actualizarOpcionCuatroPorMil() {
+  if (!campoCuatroPorMil || !cuatroPorMilInput) {
+    return;
+  }
+
+  const visible = modoFormulario === 'movimiento' && !movimientoEnEdicion && tipoSeleccionado === 'gasto';
+  campoCuatroPorMil.hidden = !visible;
+
+  if (!visible) {
+    cuatroPorMilInput.checked = false;
+  }
+
+  campoCuatroPorMil.classList.toggle('activo', visible && cuatroPorMilInput.checked);
+  actualizarValorCuatroPorMil();
+}
+
 function actualizarMontoDisplay() {
   const valor = montoInput.value;
 
   if (!valor) {
     montoDisplay.textContent = '0,00';
+    actualizarValorCuatroPorMil();
     return;
   }
 
@@ -724,6 +1020,7 @@ function actualizarMontoDisplay() {
   montoDisplay.textContent = Number.isFinite(numero)
     ? formatoNumero.format(numero)
     : '0,00';
+  actualizarValorCuatroPorMil();
 }
 
 function formatearMontoEditable(valor) {
@@ -769,6 +1066,38 @@ function manejarEntradaMonto() {
   ajustarAnchoMonto();
 }
 
+function formatearEntradaMontoInput(input) {
+  const posicion = input.selectionStart ?? input.value.length;
+  const alFinal = posicion === input.value.length;
+  const digitosAntes = input.value
+    .slice(0, posicion)
+    .replace(/\D/g, '').length;
+  const formateado = formatearMontoEditable(input.value);
+
+  input.value = formateado;
+
+  let nuevaPosicion = formateado.length;
+
+  if (!alFinal && digitosAntes > 0) {
+    let contador = 0;
+
+    for (let i = 0; i < formateado.length; i += 1) {
+      if (/\d/.test(formateado[i])) {
+        contador += 1;
+      }
+
+      if (contador >= digitosAntes) {
+        nuevaPosicion = i + 1;
+        break;
+      }
+    }
+  }
+
+  if (document.activeElement === input) {
+    input.setSelectionRange(nuevaPosicion, nuevaPosicion);
+  }
+}
+
 function ajustarTamanoMonto() {
   const longitud = Math.max(1, montoInput.value.length);
   const tamano = Math.max(24, Math.min(46, (46 * 9) / Math.max(9, longitud)));
@@ -786,10 +1115,7 @@ function ajustarAnchoMonto() {
 function seleccionarTipo(tipo) {
   const tipoAnterior = tipoSeleccionado;
   tipoSeleccionado = tipo;
-  const accion = movimientoEnEdicion ? 'Editar' : 'Nuevo';
-  tituloMovimiento.textContent = `${accion} ${tipo === 'gasto' ? 'gasto' : 'ingreso'}`;
-  preguntaMonto.textContent =
-    tipo === 'gasto' ? '¿De cuánto fue el gasto?' : '¿De cuánto fue el ingreso?';
+  actualizarTextosFormularioMovimiento();
   errorParrafo.textContent = '';
   tipoSlider.dataset.tipo = tipo;
 
@@ -802,6 +1128,8 @@ function seleccionarTipo(tipo) {
   if (tipoAnterior !== tipo) {
     limpiarSeleccionAlCambiarTipo();
   }
+
+  actualizarOpcionCuatroPorMil();
 }
 
 // Al cambiar de tipo se quita la categoría/ícono del otro tipo. La descripción no se modifica.
@@ -1270,11 +1598,19 @@ function eliminarCategoriaConfirmada() {
 
   const eliminada = eliminarCategoria(categoria.id);
 
+  if (eliminada && categoria.tipo === 'gasto') {
+    try {
+      eliminarPresupuestoCategoria(categoria.nombre);
+    } catch (error) {}
+  }
+
   if (eliminada && categoriaSeleccionadaId === categoria.id) {
     fijarIconoSeleccionado('');
   }
 
   renderizarCategoriasPropias();
+  renderizarResumenPresupuestosAjustes();
+  renderizarPresupuestosInicio();
 
   if (selectorAbierto && vistaSelector === 'categorias') {
     const primerChip = listaCategorias.querySelector('.chip-propia');
@@ -1385,7 +1721,17 @@ function crearItemBancoVista(banco) {
   botonEliminar.innerHTML = SVG_ELIMINAR;
 
   acciones.append(botonEditar, botonMovimientos, botonEliminar);
-  item.append(brillo, digital, numero, saldoEl, acciones);
+
+  const totalApartado = totalApartadoCentavosBanco(banco);
+  let apartadoEl = null;
+  if (totalApartado > 0) {
+    item.classList.add('con-apartado');
+    apartadoEl = document.createElement('span');
+    apartadoEl.className = 'banco-apartado-tarjeta';
+    apartadoEl.textContent = `Apartado ${formatearMonto(totalApartado / 100)}`;
+  }
+
+  item.append(brillo, digital, numero, saldoEl, ...(apartadoEl ? [apartadoEl] : []), acciones);
   return item;
 }
 
@@ -1430,8 +1776,13 @@ function abrirDialogoEliminarBanco(banco) {
   dialogoBancoNombre.textContent = nombreVisible;
   dialogoBancoSaldo.textContent = `Saldo actual: ${formatearMonto(saldo)}`;
   dialogoBancoSaldo.classList.toggle('negativo', saldo < 0);
-  dialogoBancoDetalle.textContent =
+  let detalleEliminarBanco =
     `«${nombreVisible}» dejará de aparecer en Mis Bancos y su saldo ya no se sumará al saldo total de Inicio. Los movimientos ya guardados no se modifican.`;
+  const apartadoBanco = totalApartadoCentavosBanco(banco);
+  if (apartadoBanco > 0) {
+    detalleEliminarBanco += ` También se liberarán ${formatearMonto(apartadoBanco / 100)} que tienes apartados desde este banco en tus metas de ahorro. Las metas se conservan.`;
+  }
+  dialogoBancoDetalle.textContent = detalleEliminarBanco;
   dialogoEliminarBanco.returnValue = '';
   dialogoEliminarBanco.classList.remove('cerrando');
   dialogoEliminarBanco.showModal();
@@ -1446,6 +1797,10 @@ function eliminarBancoConfirmado() {
   }
 
   const eliminado = eliminarBanco(banco);
+
+  if (eliminado) {
+    eliminarAportesBanco(banco);
+  }
 
   if (eliminado && bancoSeleccionado === banco) {
     bancoSeleccionado = '';
@@ -1687,6 +2042,14 @@ function confirmarSaldoBanco() {
 
     const monto = Number(texto.replace(/\./g, '').replace(',', '.'));
 
+    const apartadoCentavos = totalApartadoCentavosBanco(banco);
+    if (apartadoCentavos > 0 && Math.round(monto * 100) < apartadoCentavos) {
+      campoEnfocar = saldoMontoInput;
+      throw new Error(
+        `El saldo no puede ser menor que lo que tienes apartado en metas (${formatearMonto(apartadoCentavos / 100)}).`
+      );
+    }
+
     campoEnfocar = saldoBancoNombreInput;
     const nombre = validarNombreBancoPersonalizado(banco, saldoBancoNombreInput.value);
 
@@ -1823,7 +2186,13 @@ function confirmarNuevoBanco() {
 }
 
 function reiniciarFormulario() {
-  botonAgregar.textContent = movimientoEnEdicion ? 'Guardar cambios' : 'Siguiente';
+  plantillaAplicadaId = '';
+  if (recurrenteFrecuencia) {
+    recurrenteFrecuencia.value = 'mensual';
+  }
+  if (cuatroPorMilInput) {
+    cuatroPorMilInput.checked = false;
+  }
   seleccionarTipo('gasto');
   montoInput.value = '';
   montoInput.style.width = '';
@@ -1841,6 +2210,7 @@ function reiniciarFormulario() {
   actualizarBotonQuitarIcono();
   cerrarSelectorBanco(false);
   cerrarSelectorIconos(false);
+  aplicarModoFormulario();
 }
 
 function precargarCategoriaMovimiento(movimiento) {
@@ -1864,6 +2234,10 @@ function precargarCategoriaMovimiento(movimiento) {
 }
 
 function abrirEdicionMovimiento(movimiento) {
+  modoFormulario = 'movimiento';
+  plantillaEditandoId = '';
+  recurrenteEditandoId = '';
+  plantillaAplicadaId = '';
   movimientoEnEdicion = movimiento;
   cerrandoMovimiento = false;
   dialogoMovimiento.classList.remove('cerrando');
@@ -2355,14 +2729,193 @@ function actualizarControlesStats() {
   }
 }
 
+function formatearDiaResumenMensual(dia, mes) {
+  return `${dia} ${MESES_CORTOS[mes].toLowerCase()}`;
+}
+
+function actualizarVariacionResumenMensual(elemento, porcentaje, tipo, actualCentavos, anteriorCentavos) {
+  elemento.classList.remove('resumen-variacion-favorable', 'resumen-variacion-desfavorable');
+
+  if (porcentaje === null) {
+    elemento.textContent =
+      anteriorCentavos === 0 && actualCentavos > 0
+        ? `Sin ${tipo === 'gasto' ? 'gastos' : 'ingresos'} el mes anterior`
+        : 'Sin comparación del mes anterior';
+    return;
+  }
+
+  if (porcentaje === 0) {
+    elemento.textContent = 'Igual que el mes anterior';
+    return;
+  }
+
+  const signo = porcentaje > 0 ? '+' : '';
+  elemento.textContent = `${signo}${porcentaje} % vs. mes anterior`;
+  const favorable = tipo === 'ingreso' ? porcentaje > 0 : porcentaje < 0;
+  elemento.classList.add(favorable ? 'resumen-variacion-favorable' : 'resumen-variacion-desfavorable');
+}
+
+function renderizarResumenMensual(movimientos, ahora) {
+  if (!resumenMensual) {
+    return;
+  }
+
+  const resumen = calcularResumenMensual(movimientos, ahora);
+  const { totales, anterior, comparacion } = resumen;
+
+  resumenMensualPeriodo.textContent = `${MESES_LARGOS[resumen.mes]} ${resumen.anio}`;
+  resumenMensualMovimientos.textContent = `${totales.movimientos} ${
+    totales.movimientos === 1 ? 'movimiento' : 'movimientos'
+  }`;
+
+  resumenMensualBalanceMonto.textContent = formatearMonto(totales.balanceCentavos / 100);
+  const estadoBalance =
+    totales.balanceCentavos > 0 ? 'positivo' : totales.balanceCentavos < 0 ? 'negativo' : 'neutro';
+  resumenMensualBalanceBloque.dataset.estado = estadoBalance;
+
+  if (estadoBalance === 'negativo') {
+    resumenMensualBalanceAyuda.textContent = 'Déficit del mes';
+  } else if (totales.movimientos === 0) {
+    resumenMensualBalanceAyuda.textContent = 'Aún no hay movimientos este mes';
+  } else if (estadoBalance === 'positivo') {
+    resumenMensualBalanceAyuda.textContent =
+      totales.ingresosCentavos > 0 ? 'Ahorro del mes' : 'Ingresos menos gastos';
+  } else {
+    resumenMensualBalanceAyuda.textContent = 'Ingresos y gastos equilibrados';
+  }
+
+  resumenMensualIngresos.textContent = formatearMonto(totales.ingresosCentavos / 100);
+  resumenMensualGastos.textContent = formatearMonto(totales.gastosCentavos / 100);
+  actualizarVariacionResumenMensual(
+    resumenMensualIngresosVariacion,
+    comparacion.ingresosPorcentaje,
+    'ingreso',
+    totales.ingresosCentavos,
+    anterior.ingresosCentavos
+  );
+  actualizarVariacionResumenMensual(
+    resumenMensualGastosVariacion,
+    comparacion.gastosPorcentaje,
+    'gasto',
+    totales.gastosCentavos,
+    anterior.gastosCentavos
+  );
+
+  if (resumen.categoriaMayorGasto) {
+    resumenMensualCategoria.textContent = resumen.categoriaMayorGasto.nombre;
+    resumenMensualCategoria.title = resumen.categoriaMayorGasto.nombre;
+    resumenMensualCategoriaDetalle.textContent = `${formatearMonto(
+      resumen.categoriaMayorGasto.centavos / 100
+    )} · ${resumen.categoriaMayorGasto.porcentaje} % de los gastos`;
+  } else {
+    resumenMensualCategoria.textContent = 'Sin gastos';
+    resumenMensualCategoria.removeAttribute('title');
+    resumenMensualCategoriaDetalle.textContent = '—';
+  }
+
+  if (resumen.diaMayorGasto) {
+    resumenMensualDiaGasto.textContent = formatearDiaResumenMensual(
+      resumen.diaMayorGasto.dia,
+      resumen.mes
+    );
+    resumenMensualDiaGastoDetalle.textContent = formatearMonto(
+      resumen.diaMayorGasto.centavos / 100
+    );
+  } else {
+    resumenMensualDiaGasto.textContent = 'Sin gastos';
+    resumenMensualDiaGastoDetalle.textContent = '—';
+  }
+
+  resumenMensualPromedio.textContent = formatearMonto(
+    resumen.promedioDiarioGastosCentavos / 100
+  );
+  resumenMensualPromedioDetalle.textContent = `${resumen.diasTranscurridos} ${
+    resumen.diasTranscurridos === 1 ? 'día transcurrido' : 'días transcurridos'
+  }`;
+
+  if (resumen.diaMayorActividad) {
+    resumenMensualDiaActivo.textContent = formatearDiaResumenMensual(
+      resumen.diaMayorActividad.dia,
+      resumen.mes
+    );
+    const cantidad = resumen.diaMayorActividad.movimientos;
+    resumenMensualDiaActivoDetalle.textContent = `${cantidad} ${
+      cantidad === 1 ? 'movimiento' : 'movimientos'
+    }`;
+  } else {
+    resumenMensualDiaActivo.textContent = 'Sin movimientos';
+    resumenMensualDiaActivoDetalle.textContent = '—';
+  }
+
+  const presupuestos = calcularPresupuestosDelMes(
+    movimientos,
+    obtenerCategorias('gasto'),
+    ahora,
+    obtenerPresupuestos()
+  );
+  if (presupuestos.length === 0) {
+    resumenMensualPresupuestosBloque.dataset.estado = 'vacio';
+    resumenMensualPresupuestos.textContent = 'Sin configurar';
+    resumenMensualPresupuestosDetalle.textContent = 'Configúralos en Ajustes';
+  } else {
+    const excedidos = presupuestos.filter((entrada) => entrada.estado === 'excedido').length;
+    const enRiesgo = presupuestos.filter((entrada) => entrada.estado === 'riesgo').length;
+    const cantidadCategorias = `${presupuestos.length} ${
+      presupuestos.length === 1 ? 'categoría' : 'categorías'
+    } con límite`;
+
+    if (excedidos > 0) {
+      resumenMensualPresupuestosBloque.dataset.estado = 'excedido';
+      resumenMensualPresupuestos.textContent = `${excedidos} ${
+        excedidos === 1 ? 'excedido' : 'excedidos'
+      }`;
+      resumenMensualPresupuestosDetalle.textContent =
+        enRiesgo > 0
+          ? `${enRiesgo} en riesgo · ${cantidadCategorias}`
+          : cantidadCategorias;
+    } else if (enRiesgo > 0) {
+      resumenMensualPresupuestosBloque.dataset.estado = 'alerta';
+      resumenMensualPresupuestos.textContent = `${enRiesgo} en alerta`;
+      resumenMensualPresupuestosDetalle.textContent = cantidadCategorias;
+    } else {
+      resumenMensualPresupuestosBloque.dataset.estado = 'normal';
+      resumenMensualPresupuestos.textContent = 'Al día';
+      resumenMensualPresupuestosDetalle.textContent = cantidadCategorias;
+    }
+  }
+
+  const metas = obtenerMetas();
+  if (metas.length === 0) {
+    resumenMensualMetasBloque.dataset.estado = 'vacio';
+    resumenMensualMetas.textContent = 'Sin metas';
+    resumenMensualMetasDetalle.textContent = 'Crea una desde Inicio';
+  } else {
+    const totalApartado = metas.reduce(
+      (suma, meta) => suma + Math.max(0, Math.round(Number(meta.apartadoCentavos) || 0)),
+      0
+    );
+    const completadas = metas.filter(
+      (meta) =>
+        Number(meta.objetivoCentavos) > 0 && Number(meta.apartadoCentavos) >= Number(meta.objetivoCentavos)
+    ).length;
+    resumenMensualMetasBloque.dataset.estado = 'normal';
+    resumenMensualMetas.textContent = `${formatearMonto(totalApartado / 100)} apartados`;
+    resumenMensualMetasDetalle.textContent = `${metas.length} ${
+      metas.length === 1 ? 'meta' : 'metas'
+    } · ${completadas} ${completadas === 1 ? 'completada' : 'completadas'}`;
+  }
+}
+
 function renderizarEstadisticas() {
   const movimientos = obtenerMovimientos();
   const ahora = new Date();
   actualizarControlesStats();
   renderizarBancoStats(movimientos);
+  renderizarResumenMensual(movimientos, ahora);
   renderizarDonaStats(movimientos, ahora);
   renderizarPeriodoStats(movimientos, ahora);
   renderizarLineaStats(movimientos, ahora);
+  renderizarPresupuestosStats(movimientos, ahora);
 }
 
 function actualizarNavegacion(nombre) {
@@ -2408,6 +2961,7 @@ function mostrarVista(nombre) {
   vistaCards.hidden = nombre !== 'cards';
   vistaStats.hidden = nombre !== 'stats';
   vistaHistorial.hidden = true;
+  vistaPerfil.hidden = true;
   barraInferior.hidden = false;
   actualizarNavegacion(nombre);
 
@@ -2422,7 +2976,18 @@ function mostrarVista(nombre) {
   window.scrollTo(0, 0);
 }
 
-let filtroBancoActivo = '';
+const FILTROS_HISTORIAL_POR_DEFECTO = Object.freeze({
+  tipo: '',
+  categoria: '',
+  categoriaNombre: '',
+  banco: '',
+  fechaDesde: '',
+  fechaHasta: '',
+  montoMin: '',
+  montoMax: '',
+});
+let filtrosHistorial = { ...FILTROS_HISTORIAL_POR_DEFECTO };
+let firmaOpcionesFiltrosHistorial = '';
 let origenHistorial = 'inicio';
 let scrollTarjetasHistorial = 0;
 let vistaBilleteraAbierta = false;
@@ -2988,6 +3553,7 @@ function abrirVistaBilletera(banco) {
   actualizarResumenBilletera(banco);
   actualizarCashflowBilletera(banco);
   actualizarTendenciaBalanceBilletera(banco);
+  renderizarMetasBilletera(banco);
   scrollBilletera = window.scrollY;
   bancoBilleteraAbierta = banco;
   vistaBilleteraAbierta = true;
@@ -3250,29 +3816,485 @@ function solicitarCierreVistaBilletera() {
   cerrarVistaBilleteraConSalida();
 }
 
-function actualizarFiltroBancoHistorial() {
-  const activo = Boolean(filtroBancoActivo);
-  filtroBancoHistorial.hidden = !activo;
-  filtroBancoTexto.textContent = activo
-    ? `Banco: ${nombreVisibleBanco(filtroBancoActivo)}`
-    : '';
+function abrirPanelFiltrosHistorial() {
+  if (!panelFiltrosHistorial) {
+    return;
+  }
+
+  panelFiltrosHistorial.hidden = false;
+  botonFiltrosHistorial.setAttribute('aria-expanded', 'true');
+  botonFiltrosHistorial.classList.add('abierto');
+}
+
+function cerrarPanelFiltrosHistorial() {
+  if (!panelFiltrosHistorial) {
+    return;
+  }
+
+  panelFiltrosHistorial.hidden = true;
+  botonFiltrosHistorial.setAttribute('aria-expanded', 'false');
+  botonFiltrosHistorial.classList.remove('abierto');
+}
+
+function alternarPanelFiltrosHistorial() {
+  if (panelFiltrosHistorial.hidden) {
+    abrirPanelFiltrosHistorial();
+  } else {
+    cerrarPanelFiltrosHistorial();
+  }
+}
+
+function sincronizarControlesFiltrosHistorial() {
+  if (!selectCategoriaHistorial) {
+    return;
+  }
+
+  selectCategoriaHistorial.value = filtrosHistorial.categoria;
+  selectBancoHistorial.value = filtrosHistorial.banco;
+  fechaDesdeHistorialInput.value = filtrosHistorial.fechaDesde;
+  fechaHastaHistorialInput.value = filtrosHistorial.fechaHasta;
+  montoMinHistorialInput.value = filtrosHistorial.montoMin;
+  montoMaxHistorialInput.value = filtrosHistorial.montoMax;
+
+  for (const boton of botonesTipoFiltroHistorial) {
+    const activo = (boton.dataset.tipoFiltro || '') === filtrosHistorial.tipo;
+    boton.classList.toggle('activo', activo);
+    boton.setAttribute('aria-pressed', activo ? 'true' : 'false');
+  }
+}
+
+function obtenerMontoCentavosFiltroHistorial(valor) {
+  const texto = String(valor ?? '')
+    .trim()
+    .replace(',', '.');
+
+  if (!texto) {
+    return null;
+  }
+
+  const numero = Number(texto);
+  return Number.isFinite(numero) ? Math.round(numero * 100) : null;
+}
+
+function contarFiltrosHistorialActivos() {
+  return [
+    filtrosHistorial.tipo,
+    filtrosHistorial.categoria,
+    filtrosHistorial.banco,
+    filtrosHistorial.fechaDesde,
+    filtrosHistorial.fechaHasta,
+    filtrosHistorial.montoMin,
+    filtrosHistorial.montoMax,
+  ].filter((valor) => valor !== '').length;
+}
+
+function soloFiltroBancoHistorialActivo() {
+  const consulta = normalizarTexto(busquedaInput.value.trim());
+  return (
+    !consulta &&
+    contarFiltrosHistorialActivos() === 1 &&
+    Boolean(filtrosHistorial.banco)
+  );
+}
+
+function obtenerErrorFiltrosHistorial() {
+  if (
+    filtrosHistorial.fechaDesde &&
+    filtrosHistorial.fechaHasta &&
+    filtrosHistorial.fechaDesde > filtrosHistorial.fechaHasta
+  ) {
+    return 'La fecha "Desde" no puede ser posterior a la fecha "Hasta".';
+  }
+
+  const minimo = obtenerMontoCentavosFiltroHistorial(filtrosHistorial.montoMin);
+  const maximo = obtenerMontoCentavosFiltroHistorial(filtrosHistorial.montoMax);
+
+  if ((minimo !== null && minimo < 0) || (maximo !== null && maximo < 0)) {
+    return 'El monto no puede ser negativo.';
+  }
+
+  if (minimo !== null && maximo !== null && minimo > maximo) {
+    return 'El monto mínimo no puede ser mayor que el monto máximo.';
+  }
+
+  return '';
+}
+
+function formatearFechaFiltroHistorial(valor) {
+  const [anio, mes, dia] = String(valor || '').split('-');
+  return anio && mes && dia ? `${dia}/${mes}/${anio}` : String(valor || '');
+}
+
+function restablecerFiltrosHistorial({ limpiarBusqueda = false, cerrarPanel = false } = {}) {
+  filtrosHistorial = { ...FILTROS_HISTORIAL_POR_DEFECTO };
+
+  if (limpiarBusqueda) {
+    busquedaInput.value = '';
+  }
+
+  if (cerrarPanel) {
+    cerrarPanelFiltrosHistorial();
+  }
+
+  sincronizarControlesFiltrosHistorial();
+}
+
+function crearOpcionFiltroHistorial(valor, texto) {
+  const opcion = document.createElement('option');
+  opcion.value = valor;
+  opcion.textContent = texto;
+  return opcion;
+}
+
+function actualizarOpcionesFiltrosHistorial(movimientos) {
+  if (!selectCategoriaHistorial) {
+    return;
+  }
+
+  const categorias = new Map();
+
+  for (const categoria of obtenerCategorias()) {
+    const nombre = typeof categoria.nombre === 'string' ? categoria.nombre.trim() : '';
+    const clave = normalizarTexto(nombre);
+
+    if (nombre && clave && !categorias.has(clave)) {
+      categorias.set(clave, nombre);
+    }
+  }
+
+  let haySinCategoria = false;
+  const bancos = new Map();
+
+  for (const movimiento of movimientos) {
+    const categoria =
+      typeof movimiento.categoria === 'string' ? movimiento.categoria.trim() : '';
+    const claveCategoria = normalizarTexto(categoria);
+
+    if (claveCategoria) {
+      if (!categorias.has(claveCategoria)) {
+        categorias.set(claveCategoria, categoria);
+      }
+    } else {
+      haySinCategoria = true;
+    }
+
+    const banco = typeof movimiento.banco === 'string' ? movimiento.banco.trim() : '';
+
+    if (banco && !bancos.has(banco)) {
+      bancos.set(banco, nombreVisibleBanco(banco));
+    }
+  }
+
+  if (
+    filtrosHistorial.categoria &&
+    filtrosHistorial.categoria !== '__sin_categoria__' &&
+    !categorias.has(filtrosHistorial.categoria)
+  ) {
+    categorias.set(
+      filtrosHistorial.categoria,
+      filtrosHistorial.categoriaNombre || filtrosHistorial.categoria
+    );
+  }
+
+  if (filtrosHistorial.categoria === '__sin_categoria__') {
+    haySinCategoria = true;
+  }
+
+  if (filtrosHistorial.banco && !bancos.has(filtrosHistorial.banco)) {
+    bancos.set(filtrosHistorial.banco, nombreVisibleBanco(filtrosHistorial.banco));
+  }
+
+  const categoriasOrdenadas = [...categorias.entries()].sort((a, b) =>
+    a[1].localeCompare(b[1], 'es', { sensitivity: 'base' })
+  );
+  const bancosOrdenados = [...bancos.entries()].sort((a, b) =>
+    a[1].localeCompare(b[1], 'es', { sensitivity: 'base' })
+  );
+  const firma = JSON.stringify([
+    categoriasOrdenadas,
+    haySinCategoria,
+    bancosOrdenados,
+    filtrosHistorial.categoria,
+    filtrosHistorial.banco,
+  ]);
+
+  if (firma === firmaOpcionesFiltrosHistorial) {
+    selectCategoriaHistorial.value = filtrosHistorial.categoria;
+    selectBancoHistorial.value = filtrosHistorial.banco;
+    return;
+  }
+
+  firmaOpcionesFiltrosHistorial = firma;
+
+  const opcionesCategoria = [crearOpcionFiltroHistorial('', 'Todas las categorías')];
+
+  for (const [clave, nombre] of categoriasOrdenadas) {
+    opcionesCategoria.push(crearOpcionFiltroHistorial(clave, nombre));
+  }
+
+  if (haySinCategoria) {
+    opcionesCategoria.push(
+      crearOpcionFiltroHistorial('__sin_categoria__', 'Sin categoría')
+    );
+  }
+
+  const opcionesBanco = [crearOpcionFiltroHistorial('', 'Todos los bancos')];
+
+  for (const [banco, nombre] of bancosOrdenados) {
+    opcionesBanco.push(crearOpcionFiltroHistorial(banco, nombre));
+  }
+
+  selectCategoriaHistorial.replaceChildren(...opcionesCategoria);
+  selectBancoHistorial.replaceChildren(...opcionesBanco);
+  selectCategoriaHistorial.value = filtrosHistorial.categoria;
+  selectBancoHistorial.value = filtrosHistorial.banco;
+}
+
+function crearChipFiltroHistorial(clave, texto) {
+  const boton = document.createElement('button');
+  boton.type = 'button';
+  boton.className = 'historial-filtro-chip';
+  boton.dataset.quitarFiltro = clave;
+  boton.setAttribute('aria-label', `Quitar filtro: ${texto}`);
+
+  const etiqueta = document.createElement('span');
+  etiqueta.textContent = texto;
+
+  const cerrar = document.createElement('span');
+  cerrar.className = 'historial-filtro-chip-x';
+  cerrar.setAttribute('aria-hidden', 'true');
+  cerrar.textContent = '×';
+
+  boton.append(etiqueta, cerrar);
+  return boton;
+}
+
+function actualizarFiltrosActivosHistorial(total, visibles) {
+  if (!filtrosHistorialActivos) {
+    return;
+  }
+
+  const activos = contarFiltrosHistorialActivos();
+  const error = obtenerErrorFiltrosHistorial();
+  const consulta = normalizarTexto(busquedaInput.value.trim());
+
+  errorFiltrosHistorial.textContent = error;
+
+  contadorFiltrosHistorial.textContent = activos > 0 ? String(activos) : '';
+  contadorFiltrosHistorial.hidden = activos === 0;
+  botonFiltrosHistorial.classList.toggle('activo', activos > 0);
+  botonFiltrosHistorial.setAttribute(
+    'aria-label',
+    activos > 0
+      ? `Filtros, ${activos} ${activos === 1 ? 'activo' : 'activos'}`
+      : 'Filtros'
+  );
+
+  if (error) {
+    resumenFiltrosHistorial.hidden = false;
+    resumenFiltrosHistorial.textContent = error;
+    resumenFiltrosHistorial.classList.add('historial-resumen-error');
+  } else if (consulta || activos > 0) {
+    resumenFiltrosHistorial.hidden = false;
+    resumenFiltrosHistorial.textContent =
+      total === 1
+        ? `${visibles} de 1 movimiento`
+        : `${visibles} de ${total} movimientos`;
+    resumenFiltrosHistorial.classList.remove('historial-resumen-error');
+  } else {
+    resumenFiltrosHistorial.hidden = true;
+    resumenFiltrosHistorial.textContent = '';
+    resumenFiltrosHistorial.classList.remove('historial-resumen-error');
+  }
+
+  if (activos === 0) {
+    filtrosHistorialActivos.replaceChildren();
+    filtrosHistorialActivos.hidden = true;
+    return;
+  }
+
+  const chips = [];
+
+  if (filtrosHistorial.tipo) {
+    chips.push(
+      crearChipFiltroHistorial(
+        'tipo',
+        `Tipo: ${filtrosHistorial.tipo === 'gasto' ? 'Gastos' : 'Ingresos'}`
+      )
+    );
+  }
+
+  if (filtrosHistorial.categoria) {
+    const nombre =
+      filtrosHistorial.categoria === '__sin_categoria__'
+        ? 'Sin categoría'
+        : filtrosHistorial.categoriaNombre || filtrosHistorial.categoria;
+    chips.push(crearChipFiltroHistorial('categoria', `Categoría: ${nombre}`));
+  }
+
+  if (filtrosHistorial.banco) {
+    chips.push(
+      crearChipFiltroHistorial(
+        'banco',
+        `Banco: ${nombreVisibleBanco(filtrosHistorial.banco)}`
+      )
+    );
+  }
+
+  if (filtrosHistorial.fechaDesde) {
+    chips.push(
+      crearChipFiltroHistorial(
+        'fechaDesde',
+        `Desde: ${formatearFechaFiltroHistorial(filtrosHistorial.fechaDesde)}`
+      )
+    );
+  }
+
+  if (filtrosHistorial.fechaHasta) {
+    chips.push(
+      crearChipFiltroHistorial(
+        'fechaHasta',
+        `Hasta: ${formatearFechaFiltroHistorial(filtrosHistorial.fechaHasta)}`
+      )
+    );
+  }
+
+  if (filtrosHistorial.montoMin) {
+    const centavos = obtenerMontoCentavosFiltroHistorial(filtrosHistorial.montoMin);
+    const texto =
+      centavos === null
+        ? filtrosHistorial.montoMin
+        : formatearMonto(centavos / 100);
+    chips.push(crearChipFiltroHistorial('montoMin', `Mín: ${texto}`));
+  }
+
+  if (filtrosHistorial.montoMax) {
+    const centavos = obtenerMontoCentavosFiltroHistorial(filtrosHistorial.montoMax);
+    const texto =
+      centavos === null
+        ? filtrosHistorial.montoMax
+        : formatearMonto(centavos / 100);
+    chips.push(crearChipFiltroHistorial('montoMax', `Máx: ${texto}`));
+  }
+
+  const limpiar = document.createElement('button');
+  limpiar.type = 'button';
+  limpiar.className = 'historial-filtro-chip-limpiar';
+  limpiar.dataset.limpiarFiltros = 'true';
+  limpiar.textContent = 'Limpiar todo';
+
+  filtrosHistorialActivos.replaceChildren(...chips, limpiar);
+  filtrosHistorialActivos.hidden = false;
+}
+
+function quitarFiltroHistorial(clave) {
+  if (!(clave in filtrosHistorial) || clave === 'categoriaNombre') {
+    return;
+  }
+
+  filtrosHistorial[clave] = '';
+
+  if (clave === 'categoria') {
+    filtrosHistorial.categoriaNombre = '';
+  }
+
+  sincronizarControlesFiltrosHistorial();
+  renderizar();
+}
+
+function limpiarFiltrosHistorial() {
+  restablecerFiltrosHistorial({ cerrarPanel: false, limpiarBusqueda: false });
+  renderizar();
+}
+
+function filtrarMovimientosHistorial(movimientos) {
+  if (obtenerErrorFiltrosHistorial()) {
+    return [];
+  }
+
+  const consulta = normalizarTexto(busquedaInput.value.trim());
+  const minimo = obtenerMontoCentavosFiltroHistorial(filtrosHistorial.montoMin);
+  const maximo = obtenerMontoCentavosFiltroHistorial(filtrosHistorial.montoMax);
+  const filtros = filtrosHistorial;
+
+  return movimientos.filter((movimiento) => {
+    if (consulta && !textoBusqueda(movimiento).includes(consulta)) {
+      return false;
+    }
+
+    if (filtros.tipo && movimiento.tipo !== filtros.tipo) {
+      return false;
+    }
+
+    if (filtros.categoria) {
+      const categoria =
+        typeof movimiento.categoria === 'string' ? movimiento.categoria.trim() : '';
+      const claveCategoria = normalizarTexto(categoria);
+
+      if (filtros.categoria === '__sin_categoria__') {
+        if (claveCategoria) {
+          return false;
+        }
+      } else if (claveCategoria !== filtros.categoria) {
+        return false;
+      }
+    }
+
+    if (filtros.banco) {
+      const banco = typeof movimiento.banco === 'string' ? movimiento.banco.trim() : '';
+
+      if (banco !== filtros.banco) {
+        return false;
+      }
+    }
+
+    if (filtros.fechaDesde || filtros.fechaHasta) {
+      const fecha = new Date(movimiento.fecha);
+
+      if (Number.isNaN(fecha.getTime())) {
+        return false;
+      }
+
+      const claveFecha = fechaComoInput(fecha);
+
+      if (filtros.fechaDesde && claveFecha < filtros.fechaDesde) {
+        return false;
+      }
+
+      if (filtros.fechaHasta && claveFecha > filtros.fechaHasta) {
+        return false;
+      }
+    }
+
+    if (minimo !== null || maximo !== null) {
+      const centavos = Math.round((Number(movimiento.monto) || 0) * 100);
+
+      if (minimo !== null && centavos < minimo) {
+        return false;
+      }
+
+      if (maximo !== null && centavos > maximo) {
+        return false;
+      }
+    }
+
+    return true;
+  });
 }
 
 function mostrarHistorial(banco = '') {
-  filtroBancoActivo = typeof banco === 'string' ? banco : '';
-  origenHistorial = filtroBancoActivo ? 'cards' : 'inicio';
-
-  if (filtroBancoActivo) {
-    busquedaInput.value = '';
-    busquedaFechaInput.value = '';
-  }
+  const bancoInicial = typeof banco === 'string' ? banco.trim() : '';
+  filtrosHistorial = { ...FILTROS_HISTORIAL_POR_DEFECTO, banco: bancoInicial };
+  origenHistorial = bancoInicial ? 'cards' : 'inicio';
+  busquedaInput.value = '';
+  cerrarPanelFiltrosHistorial();
+  sincronizarControlesFiltrosHistorial();
 
   vistaInicio.hidden = true;
   vistaCards.hidden = true;
   vistaStats.hidden = true;
   vistaHistorial.hidden = false;
   barraInferior.hidden = true;
-  actualizarFiltroBancoHistorial();
   renderizar();
   window.scrollTo(0, 0);
 }
@@ -3291,8 +4313,7 @@ function abrirHistorialDesdeBilletera(banco) {
 }
 
 function volverAVistaBilletera() {
-  filtroBancoActivo = '';
-  actualizarFiltroBancoHistorial();
+  restablecerFiltrosHistorial({ limpiarBusqueda: true, cerrarPanel: true });
   origenHistorial = 'inicio';
   scrollTarjetasHistorial = 0;
   vistaHistorial.hidden = true;
@@ -3394,31 +4415,161 @@ function renderizarSaldoTotal(valor) {
   totalParrafo.append(decimales);
 }
 
+function crearItemPresupuesto(entrada, etiqueta = 'div') {
+  const item = document.createElement(etiqueta);
+  item.className = 'presupuesto-item';
+  item.dataset.estado = entrada.estado;
+
+  const cabecera = document.createElement('div');
+  cabecera.className = 'presupuesto-item-cabecera';
+
+  const iconoContenedor = document.createElement('span');
+  iconoContenedor.className = 'presupuesto-item-icono';
+  iconoContenedor.setAttribute('aria-hidden', 'true');
+  const icono = obtenerIcono(entrada.icono);
+  iconoContenedor.innerHTML = icono ? icono.svg : '';
+
+  const nombre = document.createElement('span');
+  nombre.className = 'presupuesto-item-nombre';
+  nombre.textContent = entrada.nombre;
+
+  const porcentaje = document.createElement('span');
+  porcentaje.className = 'presupuesto-item-porcentaje';
+  porcentaje.textContent = `${entrada.porcentaje}%`;
+
+  cabecera.append(iconoContenedor, nombre, porcentaje);
+
+  const barra = document.createElement('div');
+  barra.className = 'presupuesto-barra';
+  barra.setAttribute('role', 'progressbar');
+  barra.setAttribute('aria-label', `Uso del presupuesto de ${entrada.nombre}`);
+  barra.setAttribute('aria-valuemin', '0');
+  barra.setAttribute('aria-valuemax', '100');
+  barra.setAttribute('aria-valuenow', String(Math.min(100, Math.max(0, entrada.porcentaje))));
+  barra.setAttribute('aria-valuetext', `${entrada.porcentaje}% usado`);
+
+  const relleno = document.createElement('span');
+  relleno.className = 'presupuesto-barra-relleno';
+  relleno.style.width = `${Math.min(100, Math.max(0, entrada.porcentajeExacto))}%`;
+  barra.append(relleno);
+
+  const pie = document.createElement('div');
+  pie.className = 'presupuesto-item-pie';
+
+  const montos = document.createElement('span');
+  montos.className = 'presupuesto-item-montos';
+  montos.textContent = `${formatearMonto(entrada.gastadoCentavos / 100)} / ${formatearMonto(entrada.limiteCentavos / 100)}`;
+
+  const resto = document.createElement('span');
+  resto.className = 'presupuesto-item-resto';
+  if (entrada.estado === 'excedido') {
+    resto.textContent =
+      entrada.excesoCentavos > 0
+        ? `Excedido por ${formatearMonto(entrada.excesoCentavos / 100)}`
+        : 'Límite alcanzado';
+  } else {
+    resto.textContent = `Restante ${formatearMonto(entrada.restanteCentavos / 100)}`;
+  }
+
+  pie.append(montos, resto);
+  item.append(cabecera, barra, pie);
+
+  return item;
+}
+
+function renderizarPresupuestosInicio(movimientos = obtenerMovimientos(), fecha = new Date()) {
+  if (!presupuestosInicio) {
+    return;
+  }
+
+  const entradas = calcularPresupuestosDelMes(
+    movimientos,
+    obtenerCategorias('gasto'),
+    fecha,
+    obtenerPresupuestos()
+  );
+
+  presupuestosInicioLista.innerHTML = '';
+  presupuestosInicioMensaje.hidden = true;
+  presupuestosInicioMensaje.textContent = '';
+  presupuestosInicio.hidden = entradas.length === 0;
+
+  if (entradas.length === 0) {
+    delete presupuestosInicio.dataset.estado;
+    presupuestosInicioResumen.textContent = '';
+    presupuestosInicioLista.hidden = true;
+    return;
+  }
+
+  const enRiesgo = entradas.filter((entrada) => entrada.estado !== 'normal');
+  presupuestosInicio.dataset.estado = enRiesgo.length > 0 ? 'alerta' : 'normal';
+  presupuestosInicioResumen.textContent =
+    enRiesgo.length > 0 ? `${enRiesgo.length} en alerta` : 'Al día';
+
+  if (enRiesgo.length === 0) {
+    presupuestosInicioLista.hidden = true;
+    presupuestosInicioMensaje.hidden = false;
+    presupuestosInicioMensaje.textContent =
+      'Todo bajo control: ningún presupuesto ha llegado al 80 % este mes.';
+    return;
+  }
+
+  presupuestosInicioLista.hidden = false;
+  for (const entrada of enRiesgo) {
+    presupuestosInicioLista.append(crearItemPresupuesto(entrada));
+  }
+}
+
+function renderizarPresupuestosStats(movimientos = obtenerMovimientos(), fecha = new Date()) {
+  if (!presupuestosStatsLista) {
+    return;
+  }
+
+  const entradas = calcularPresupuestosDelMes(
+    movimientos,
+    obtenerCategorias('gasto'),
+    fecha,
+    obtenerPresupuestos()
+  );
+
+  presupuestosStatsLista.innerHTML = '';
+  const hayPresupuestos = entradas.length > 0;
+  presupuestosStatsLista.hidden = !hayPresupuestos;
+  presupuestosStatsVacio.hidden = hayPresupuestos;
+  presupuestosStatsResumen.textContent = hayPresupuestos
+    ? `${entradas.length} ${entradas.length === 1 ? 'categoría' : 'categorías'}`
+    : '';
+
+  for (const entrada of entradas) {
+    presupuestosStatsLista.append(crearItemPresupuesto(entrada, 'li'));
+  }
+}
+
 function renderizar() {
   const movimientos = obtenerMovimientos();
   const totales = calcularTotales(movimientos);
-  const consulta = normalizarTexto(busquedaInput.value.trim());
-  const movimientosFiltrados = filtroBancoActivo
-    ? movimientos.filter((movimiento) => movimiento.banco === filtroBancoActivo)
-    : movimientos;
-  const movimientosVisibles = consulta
-    ? movimientosFiltrados.filter((movimiento) =>
-        textoBusqueda(movimiento).includes(consulta)
-      )
-    : movimientosFiltrados;
+  const movimientosVisibles = filtrarMovimientosHistorial(movimientos);
 
   renderizarSaldoTotal(obtenerTotalBancos());
   totalIngresosParrafo.textContent = formatearMonto(totales.ingresos);
   totalGastosParrafo.textContent = formatearMonto(totales.gastos);
 
   renderizarHistorialReciente(movimientos);
+
+  if (!vistaHistorial.hidden) {
+    actualizarOpcionesFiltrosHistorial(movimientos);
+    actualizarFiltrosActivosHistorial(movimientos.length, movimientosVisibles.length);
+  }
+
   renderizarListaCompleta(movimientosVisibles, movimientos.length > 0);
+  renderizarPresupuestosInicio(movimientos);
+  renderizarMetasInicio();
 }
 
 const CIERRE_ANIMADO_MS = 320;
 
-// Cierre animado reutilizable: espera dialogo-bajar (con respaldo) y cierra una sola vez.
-function cerrarDialogoAnimado(dialogo, { valorRetorno, alCerrar } = {}) {
+// Cierre animado reutilizable: espera la animación de salida (con respaldo) y cierra una sola vez.
+function cerrarDialogoAnimado(dialogo, { valorRetorno, alCerrar, nombreAnimacion = 'dialogo-bajar' } = {}) {
   if (!dialogo.open || dialogo.classList.contains('cerrando')) {
     return false;
   }
@@ -3450,7 +4601,7 @@ function cerrarDialogoAnimado(dialogo, { valorRetorno, alCerrar } = {}) {
   let respaldo = 0;
 
   function alTerminarAnimacion(evento) {
-    if (evento.target === dialogo && evento.animationName === 'dialogo-bajar') {
+    if (evento.target === dialogo && evento.animationName === nombreAnimacion) {
       cerrarUnaVez();
     }
   }
@@ -3546,9 +4697,21 @@ dialogoMovimiento.addEventListener('close', () => {
   dialogoMovimiento.classList.remove('cerrando');
   dialogoMovimiento.classList.remove('selector-abierto');
   selectorIconos.hidden = true;
+  modoFormulario = 'movimiento';
+  plantillaEditandoId = '';
+  recurrenteEditandoId = '';
+  plantillaAplicadaId = '';
+  if (recurrenteFrecuencia) {
+    recurrenteFrecuencia.value = 'mensual';
+  }
+  aplicarModoFormulario();
 });
 
 botonAbrirFormulario.addEventListener('click', () => {
+  modoFormulario = 'movimiento';
+  plantillaEditandoId = '';
+  recurrenteEditandoId = '';
+  plantillaAplicadaId = '';
   movimientoEnEdicion = null;
   cerrandoMovimiento = false;
   dialogoMovimiento.classList.remove('cerrando');
@@ -3895,10 +5058,9 @@ window.addEventListener('popstate', () => {
 
   if (!vistaHistorial.hidden && origenHistorial === 'billetera') {
     const scrollRestaurado = scrollBilletera;
-    filtroBancoActivo = '';
+    restablecerFiltrosHistorial({ limpiarBusqueda: true, cerrarPanel: true });
     origenHistorial = 'inicio';
     scrollTarjetasHistorial = 0;
-    actualizarFiltroBancoHistorial();
     vistaBilleteraAbierta = false;
     bancoBilleteraAbierta = '';
     scrollBilletera = 0;
@@ -3917,6 +5079,17 @@ window.addEventListener('popstate', () => {
 
 document.addEventListener('keydown', (evento) => {
   if (evento.key !== 'Escape') {
+    return;
+  }
+
+  if (
+    !vistaHistorial.hidden &&
+    panelFiltrosHistorial &&
+    !panelFiltrosHistorial.hidden &&
+    !document.querySelector('dialog[open]')
+  ) {
+    evento.preventDefault();
+    cerrarPanelFiltrosHistorial();
     return;
   }
 
@@ -4127,6 +5300,8 @@ montoInput.addEventListener('blur', () => {
   actualizarMontoDisplay();
 });
 
+cuatroPorMilInput.addEventListener('change', actualizarOpcionCuatroPorMil);
+
 formulario.addEventListener('submit', (evento) => {
   evento.preventDefault();
   if (!tipoSeleccionado) {
@@ -4142,6 +5317,56 @@ formulario.addEventListener('submit', (evento) => {
     const descripcion = descripcionInput.value;
     const monto = Number(montoInput.value.replace(/\./g, '').replace(',', '.'));
     const nombreCategoria = categoriaSeleccionadaNombre;
+
+    if (modoFormulario === 'plantilla') {
+      const datosPlantilla = {
+        nombre: descripcion,
+        tipo: tipoSeleccionado,
+        monto,
+        icono: iconoSeleccionado,
+        categoria: nombreCategoria,
+        banco: bancoSeleccionado,
+      };
+
+      if (plantillaEditandoId) {
+        actualizarPlantilla(plantillaEditandoId, datosPlantilla);
+      } else {
+        crearPlantilla(datosPlantilla);
+      }
+
+      cerrarDialogoMovimiento();
+      renderizarPlantillasAjustes();
+      renderizarPlantillasMovimiento();
+      mostrarEstadoPlantillasAjustes('Plantilla guardada.');
+      return;
+    }
+
+    if (modoFormulario === 'recurrente') {
+      const datosRecurrente = {
+        nombre: descripcion,
+        tipo: tipoSeleccionado,
+        monto,
+        icono: iconoSeleccionado,
+        categoria: nombreCategoria,
+        banco: bancoSeleccionado,
+        frecuencia: recurrenteFrecuencia.value,
+        proximaFecha: fechaInput.value,
+      };
+
+      if (recurrenteEditandoId) {
+        actualizarRecurrente(recurrenteEditandoId, datosRecurrente);
+      } else {
+        crearRecurrente(datosRecurrente);
+      }
+
+      cerrarDialogoMovimiento();
+      const creados = procesarRecurrentesPendientes();
+      renderizarRecurrentesAjustes();
+      mostrarEstadoRecurrentesAjustes(
+        creados > 0 ? 'Recurrente guardado. Se registró un movimiento.' : 'Recurrente guardado.'
+      );
+      return;
+    }
 
     if (movimientoEnEdicion) {
       actualizarMovimiento(movimientoEnEdicion.id, {
@@ -4163,8 +5388,13 @@ formulario.addEventListener('submit', (evento) => {
         bancoSeleccionado
       );
     } else {
+      const montoCentavos = Number.isFinite(monto) ? Math.round(monto * 100) : 0;
+      const montoConCuatroPorMil =
+        cuatroPorMilInput.checked && tipoSeleccionado === 'gasto'
+          ? (montoCentavos + calcularCuatroPorMilCentavos(montoCentavos)) / 100
+          : monto;
       registrarGasto(
-        monto,
+        montoConCuatroPorMil,
         fecha,
         descripcion,
         iconoSeleccionado,
@@ -4176,6 +5406,7 @@ formulario.addEventListener('submit', (evento) => {
     montoInput.value = '';
     montoInput.style.width = '';
     descripcionInput.value = '';
+    cuatroPorMilInput.checked = false;
     iconoSeleccionado = '';
     categoriaSeleccionadaId = '';
     categoriaSeleccionadaNombre = '';
@@ -4185,6 +5416,7 @@ formulario.addEventListener('submit', (evento) => {
     actualizarCategoriasActivas();
     actualizarBotonQuitarIcono();
     actualizarMontoDisplay();
+    actualizarOpcionCuatroPorMil();
     cerrarDialogoMovimiento();
     renderizar();
     renderizarBancos();
@@ -4195,16 +5427,81 @@ formulario.addEventListener('submit', (evento) => {
 
 busquedaInput.addEventListener('input', renderizar);
 
-busquedaFechaInput.addEventListener('change', () => {
-  if (!busquedaFechaInput.value) {
-    return;
-  }
+if (botonFiltrosHistorial) {
+  botonFiltrosHistorial.addEventListener('click', alternarPanelFiltrosHistorial);
+}
 
-  const fecha = fechaLocalDesdeInput(busquedaFechaInput.value);
-  busquedaInput.value = formatearFecha(fecha.toISOString());
-  busquedaFechaInput.value = '';
-  renderizar();
-});
+if (botonLimpiarFiltrosHistorial) {
+  botonLimpiarFiltrosHistorial.addEventListener('click', limpiarFiltrosHistorial);
+}
+
+if (filtrosHistorialActivos) {
+  filtrosHistorialActivos.addEventListener('click', (evento) => {
+    const quitar = evento.target.closest('[data-quitar-filtro]');
+
+    if (quitar) {
+      quitarFiltroHistorial(quitar.dataset.quitarFiltro);
+      return;
+    }
+
+    if (evento.target.closest('[data-limpiar-filtros]')) {
+      limpiarFiltrosHistorial();
+    }
+  });
+}
+
+for (const boton of botonesTipoFiltroHistorial) {
+  boton.addEventListener('click', () => {
+    filtrosHistorial.tipo = boton.dataset.tipoFiltro || '';
+    sincronizarControlesFiltrosHistorial();
+    renderizar();
+  });
+}
+
+if (selectCategoriaHistorial) {
+  selectCategoriaHistorial.addEventListener('change', () => {
+    filtrosHistorial.categoria = selectCategoriaHistorial.value;
+    filtrosHistorial.categoriaNombre = filtrosHistorial.categoria
+      ? selectCategoriaHistorial.selectedOptions[0]?.textContent || ''
+      : '';
+    renderizar();
+  });
+}
+
+if (selectBancoHistorial) {
+  selectBancoHistorial.addEventListener('change', () => {
+    filtrosHistorial.banco = selectBancoHistorial.value;
+    renderizar();
+  });
+}
+
+if (fechaDesdeHistorialInput) {
+  fechaDesdeHistorialInput.addEventListener('change', () => {
+    filtrosHistorial.fechaDesde = fechaDesdeHistorialInput.value;
+    renderizar();
+  });
+}
+
+if (fechaHastaHistorialInput) {
+  fechaHastaHistorialInput.addEventListener('change', () => {
+    filtrosHistorial.fechaHasta = fechaHastaHistorialInput.value;
+    renderizar();
+  });
+}
+
+if (montoMinHistorialInput) {
+  montoMinHistorialInput.addEventListener('input', () => {
+    filtrosHistorial.montoMin = montoMinHistorialInput.value;
+    renderizar();
+  });
+}
+
+if (montoMaxHistorialInput) {
+  montoMaxHistorialInput.addEventListener('input', () => {
+    filtrosHistorial.montoMax = montoMaxHistorialInput.value;
+    renderizar();
+  });
+}
 
 document.addEventListener(
   'gesturestart',
@@ -4282,23 +5579,1072 @@ botonVolverInicio.addEventListener('click', () => {
   const scrollRestaurado = scrollTarjetasHistorial;
   origenHistorial = 'inicio';
   scrollTarjetasHistorial = 0;
-  filtroBancoActivo = '';
-  actualizarFiltroBancoHistorial();
+  restablecerFiltrosHistorial({ limpiarBusqueda: true, cerrarPanel: true });
   mostrarVista(destino);
 
   if (destino === 'cards') {
     window.scrollTo(0, scrollRestaurado);
   }
 });
-botonQuitarFiltroBanco.addEventListener('click', () => {
-  filtroBancoActivo = '';
-  actualizarFiltroBancoHistorial();
-  renderizar();
-});
-
 for (const boton of botonesNavegacion) {
   boton.addEventListener('click', () => {
     mostrarVista(boton.dataset.vista);
+  });
+}
+
+
+/* ============================================================
+   Metas de ahorro / apartados (globales con aportes por banco)
+   ============================================================ */
+
+const SVG_META_OBJETIVO =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"></circle></svg>';
+
+function actualizarResumenMetasBilletera(banco) {
+  if (!banco) {
+    return;
+  }
+
+  if (billeteraApartado) {
+    billeteraApartado.textContent = formatearMonto(totalApartadoCentavosBanco(banco) / 100);
+  }
+
+  if (billeteraDisponible) {
+    billeteraDisponible.textContent = formatearMonto(saldoDisponibleCentavosBanco(banco) / 100);
+  }
+}
+
+function actualizarIconoSeleccionadoMeta() {
+  const icono =
+    obtenerIcono(metaIconoSeleccionado) ||
+    obtenerIcono(ICONO_META_PREDETERMINADO) ||
+    ICONOS[0];
+
+  if (!icono) {
+    return;
+  }
+
+  metaIconoSeleccionado = icono.id;
+
+  if (metaIconoPreview) {
+    metaIconoPreview.innerHTML = icono.svg;
+  }
+  if (metaIconoNombre) {
+    metaIconoNombre.textContent = icono.nombre;
+  }
+  if (metaIconoCategoria) {
+    metaIconoCategoria.textContent = icono.categoria;
+  }
+  if (metaIconoBoton) {
+    metaIconoBoton.setAttribute('aria-label', `Ícono seleccionado: ${icono.nombre}. Cambiar ícono`);
+  }
+}
+
+function renderizarIconosMeta(consulta = '') {
+  if (!metaIconosGrid) {
+    return;
+  }
+
+  const consultaNormalizada = normalizarTexto(consulta);
+  const filtrados = ICONOS.filter(
+    (icono) =>
+      !consultaNormalizada ||
+      normalizarTexto(`${icono.nombre} ${icono.categoria}`).includes(consultaNormalizada)
+  );
+
+  metaIconosGrid.innerHTML = '';
+  const fragmento = document.createDocumentFragment();
+
+  for (const icono of filtrados) {
+    const boton = document.createElement('button');
+    const seleccionado = icono.id === metaIconoSeleccionado;
+    boton.type = 'button';
+    boton.className = 'meta-icono-opcion';
+    boton.classList.toggle('seleccionado', seleccionado);
+    boton.dataset.iconoId = icono.id;
+    boton.title = `${icono.nombre} · ${icono.categoria}`;
+    boton.setAttribute('aria-label', `Elegir ícono ${icono.nombre}`);
+    boton.setAttribute('aria-pressed', String(seleccionado));
+    boton.innerHTML = icono.svg;
+    fragmento.append(boton);
+  }
+
+  metaIconosGrid.append(fragmento);
+  metaIconosGrid.hidden = filtrados.length === 0;
+  if (metaIconosVacio) {
+    metaIconosVacio.hidden = filtrados.length > 0;
+  }
+  metaIconosGrid.scrollTop = 4;
+}
+
+function posicionarIconoSeleccionadoMeta() {
+  if (!metaIconosGrid) {
+    return;
+  }
+
+  const seleccionado = metaIconosGrid.querySelector('.meta-icono-opcion.seleccionado');
+  if (!seleccionado) {
+    return;
+  }
+
+  const centro = Math.max(0, (metaIconosGrid.clientHeight - seleccionado.offsetHeight) / 2);
+  metaIconosGrid.scrollTop = Math.max(0, seleccionado.offsetTop - centro);
+}
+
+function abrirPanelIconosMeta() {
+  if (!metaIconosPanel || !metaIconoBoton) {
+    return;
+  }
+
+  metaIconosPanelAbierto = true;
+  metaIconosPanel.hidden = false;
+  metaIconoBoton.setAttribute('aria-expanded', 'true');
+
+  if (metaIconosBuscar) {
+    metaIconosBuscar.value = '';
+  }
+
+  renderizarIconosMeta('');
+  posicionarIconoSeleccionadoMeta();
+}
+
+function cerrarPanelIconosMeta({ enfocarBoton = true } = {}) {
+  if (!metaIconosPanel || !metaIconoBoton) {
+    return;
+  }
+
+  metaIconosPanelAbierto = false;
+  metaIconosPanel.hidden = true;
+  metaIconoBoton.setAttribute('aria-expanded', 'false');
+
+  if (enfocarBoton) {
+    metaIconoBoton.focus({ preventScroll: true });
+  }
+}
+
+function alternarPanelIconosMeta() {
+  if (metaIconosPanelAbierto) {
+    cerrarPanelIconosMeta();
+  } else {
+    abrirPanelIconosMeta();
+  }
+}
+
+function seleccionarIconoMeta(iconoId) {
+  const icono = obtenerIcono(iconoId);
+  if (!icono) {
+    return;
+  }
+
+  metaIconoSeleccionado = icono.id;
+  actualizarIconoSeleccionadoMeta();
+  renderizarIconosMeta(metaIconosBuscar ? metaIconosBuscar.value : '');
+  cerrarPanelIconosMeta();
+}
+
+function crearItemMeta(
+  meta,
+  { etiqueta = 'div', contextoBanco = '', mostrarDesglose = false, acciones = false } = {}
+) {
+  const porcentaje = porcentajeMeta(meta);
+  const apartado = meta.apartadoCentavos || 0;
+  const completada = apartado >= meta.objetivoCentavos;
+  const faltanteCentavos = Math.max(0, meta.objetivoCentavos - apartado);
+
+  const item = document.createElement(etiqueta);
+  item.className = 'meta-item';
+  item.dataset.metaId = meta.id;
+  if (completada) {
+    item.dataset.completada = 'true';
+  }
+
+  const cabecera = document.createElement('div');
+  cabecera.className = 'meta-item-cabecera';
+
+  const icono = document.createElement('span');
+  icono.className = 'meta-item-icono';
+  icono.setAttribute('aria-hidden', 'true');
+  const iconoMeta = obtenerIcono(meta.icono) || obtenerIcono(ICONO_META_PREDETERMINADO);
+  icono.innerHTML = iconoMeta ? iconoMeta.svg : SVG_META_OBJETIVO;
+
+  const info = document.createElement('div');
+  info.className = 'meta-item-info';
+
+  const nombre = document.createElement('span');
+  nombre.className = 'meta-item-nombre';
+  nombre.textContent = meta.nombre;
+  info.append(nombre);
+
+  if (contextoBanco) {
+    const contexto = document.createElement('span');
+    contexto.className = 'meta-item-contexto-banco';
+    contexto.textContent = `Aporte desde este banco: ${formatearMonto(
+      obtenerAporteMetaBanco(meta, contextoBanco) / 100
+    )}`;
+    info.append(contexto);
+  }
+
+  const porcentajeEl = document.createElement('span');
+  porcentajeEl.className = 'meta-item-porcentaje';
+  porcentajeEl.textContent = `${porcentaje}%`;
+  cabecera.append(icono, info, porcentajeEl);
+
+  const barra = document.createElement('div');
+  barra.className = 'meta-barra';
+  barra.setAttribute('role', 'progressbar');
+  barra.setAttribute('aria-label', `Progreso de la meta ${meta.nombre}`);
+  barra.setAttribute('aria-valuemin', '0');
+  barra.setAttribute('aria-valuemax', '100');
+  barra.setAttribute('aria-valuenow', String(porcentaje));
+
+  const relleno = document.createElement('span');
+  relleno.className = 'meta-barra-relleno';
+  relleno.style.width = `${Math.max(0, Math.min(100, porcentaje))}%`;
+  barra.append(relleno);
+
+  const pie = document.createElement('div');
+  pie.className = 'meta-item-pie';
+
+  const montos = document.createElement('span');
+  montos.className = 'meta-item-montos';
+  montos.textContent = `${formatearMonto(apartado / 100)} / ${formatearMonto(meta.objetivoCentavos / 100)}`;
+
+  const resto = document.createElement('span');
+  resto.className = 'meta-item-resto';
+  resto.textContent = completada ? 'Meta completada' : `Faltan ${formatearMonto(faltanteCentavos / 100)}`;
+  pie.append(montos, resto);
+
+  item.append(cabecera, barra, pie);
+
+  if (mostrarDesglose) {
+    const desglose = document.createElement('div');
+    desglose.className = 'meta-item-desglose';
+    const aportes = Array.isArray(meta.aportes)
+      ? meta.aportes.filter((aporte) => aporte.montoCentavos > 0)
+      : [];
+
+    if (!aportes.length) {
+      const vacio = document.createElement('span');
+      vacio.className = 'meta-sin-aportes';
+      vacio.textContent = 'Aún no has apartado dinero en esta meta.';
+      desglose.append(vacio);
+    } else {
+      for (const aporte of aportes) {
+        const chip = document.createElement('span');
+        chip.className = 'meta-desglose-aporte';
+        const banco = document.createElement('span');
+        banco.className = 'meta-desglose-banco';
+        banco.textContent = nombreVisibleBanco(aporte.banco);
+        const monto = document.createElement('strong');
+        monto.className = 'meta-desglose-monto';
+        monto.textContent = formatearMonto(aporte.montoCentavos / 100);
+        chip.append(banco, monto);
+        desglose.append(chip);
+      }
+    }
+    item.append(desglose);
+  }
+
+  if (acciones) {
+    let puedeApartar;
+    if (contextoBanco) {
+      puedeApartar = faltanteCentavos > 0 && saldoDisponibleCentavosBanco(contextoBanco) > 0;
+    } else {
+      puedeApartar =
+        faltanteCentavos > 0 &&
+        obtenerBancosActivos().some((banco) => saldoDisponibleCentavosBanco(banco) > 0);
+    }
+    const aporteContexto = contextoBanco ? obtenerAporteMetaBanco(meta, contextoBanco) : apartado;
+
+    const contenedorAcciones = document.createElement('div');
+    contenedorAcciones.className = 'meta-item-acciones';
+
+    const botonApartar = document.createElement('button');
+    botonApartar.type = 'button';
+    botonApartar.className = 'meta-btn-accion meta-btn-apartar';
+    botonApartar.dataset.accionMeta = 'apartar';
+    botonApartar.dataset.metaId = meta.id;
+    botonApartar.textContent = 'Apartar';
+    botonApartar.disabled = !puedeApartar;
+
+    const botonDevolver = document.createElement('button');
+    botonDevolver.type = 'button';
+    botonDevolver.className = 'meta-btn-accion meta-btn-devolver';
+    botonDevolver.dataset.accionMeta = 'devolver';
+    botonDevolver.dataset.metaId = meta.id;
+    botonDevolver.textContent = 'Devolver';
+    botonDevolver.disabled = aporteContexto <= 0;
+
+    const botonDetalle = document.createElement('button');
+    botonDetalle.type = 'button';
+    botonDetalle.className = 'meta-btn-accion meta-btn-detalle';
+    botonDetalle.dataset.accionMeta = 'detalle';
+    botonDetalle.dataset.metaId = meta.id;
+    botonDetalle.textContent = 'Detalle';
+
+    contenedorAcciones.append(botonApartar, botonDevolver, botonDetalle);
+    item.append(contenedorAcciones);
+  }
+
+  return item;
+}
+
+function renderizarMetasInicio() {
+  if (!metasInicio) {
+    return;
+  }
+
+  const metas = obtenerMetas();
+  const hayMetas = metas.length > 0;
+
+  metasInicio.hidden = false;
+  metasInicioLista.innerHTML = '';
+  metasInicioLista.hidden = !hayMetas;
+  if (metasInicioVacio) {
+    metasInicioVacio.hidden = hayMetas;
+  }
+
+  if (!hayMetas) {
+    metasInicioResumen.textContent = '';
+    return;
+  }
+
+  metasInicioResumen.textContent = `${metas.length} ${metas.length === 1 ? 'meta' : 'metas'}`;
+
+  for (const meta of metas) {
+    metasInicioLista.append(crearItemMeta(meta, { mostrarDesglose: true, acciones: true }));
+  }
+}
+
+function refrescarInterfazMetas() {
+  renderizarBancos();
+  renderizar();
+
+  if (vistaBilleteraAbierta && bancoBilleteraAbierta) {
+    renderizarMetasBilletera(bancoBilleteraAbierta);
+  }
+}
+
+function renderizarMetasBilletera(banco) {
+  if (!billeteraMetasLista) {
+    return;
+  }
+
+  actualizarResumenMetasBilletera(banco);
+
+  const metas = obtenerMetasBanco(banco);
+  const hayMetas = metas.length > 0;
+  billeteraMetasLista.innerHTML = '';
+  billeteraMetasLista.hidden = !hayMetas;
+  billeteraMetasVacio.hidden = hayMetas;
+
+  for (const meta of metas) {
+    billeteraMetasLista.append(crearItemMeta(meta, { contextoBanco: banco, acciones: true }));
+  }
+}
+
+function enfocarMetaDespuesDeCambio(metaId, selectorPreferido = '[data-accion-meta="detalle"]') {
+  const contenedor = vistaBilleteraAbierta ? billeteraMetasLista : metasInicioLista;
+  if (contenedor && metaId) {
+    const item = contenedor.querySelector(`.meta-item[data-meta-id="${CSS.escape(metaId)}"]`);
+    const boton = item ? item.querySelector(selectorPreferido) : null;
+    if (boton && !boton.disabled) {
+      boton.focus({ preventScroll: true });
+      return;
+    }
+    const detalle = item ? item.querySelector('[data-accion-meta="detalle"]') : null;
+    if (detalle) {
+      detalle.focus({ preventScroll: true });
+      return;
+    }
+  }
+
+  if (vistaBilleteraAbierta) {
+    if (botonCerrarBilletera) {
+      botonCerrarBilletera.focus({ preventScroll: true });
+    }
+  } else if (botonNuevaMetaInicio) {
+    botonNuevaMetaInicio.focus({ preventScroll: true });
+  }
+}
+
+function abrirDialogoMeta(metaId = '') {
+  const meta = metaId ? obtenerMeta(metaId) : null;
+  if (metaId && !meta) {
+    refrescarInterfazMetas();
+    return;
+  }
+
+  metaEditandoId = meta ? meta.id : '';
+  metaTitulo.textContent = meta ? 'Editar meta' : 'Nueva meta';
+  botonGuardarMeta.textContent = meta ? 'Guardar cambios' : 'Crear meta';
+  metaBancoContexto.textContent = meta
+    ? 'Ajusta el nombre, el ícono o el monto objetivo. Los aportes por banco se conservan.'
+    : 'Define tu meta y luego aparta dinero desde cualquier banco.';
+  metaNombre.value = meta ? meta.nombre : '';
+  metaObjetivo.value = meta ? formatearMontoEditable(String(meta.objetivoCentavos)) : '';
+  metaObjetivoAyuda.textContent = meta && meta.apartadoCentavos > 0
+    ? `Ya tienes apartado ${formatearMonto(meta.apartadoCentavos / 100)}. El objetivo no puede ser menor que ese monto.`
+    : 'Escribe el monto total que quieres reunir.';
+  errorMeta.textContent = '';
+  metaIconoSeleccionado =
+    meta && obtenerIcono(meta.icono) ? meta.icono : ICONO_META_PREDETERMINADO;
+  actualizarIconoSeleccionadoMeta();
+  cerrarPanelIconosMeta({ enfocarBoton: false });
+  if (metaIconosBuscar) {
+    metaIconosBuscar.value = '';
+  }
+  renderizarIconosMeta('');
+
+  dialogoMeta.classList.remove('cerrando');
+  dialogoMeta.showModal();
+  metaNombre.focus({ preventScroll: true });
+}
+
+function cerrarDialogoMeta() {
+  cerrarDialogoAnimado(dialogoMeta);
+}
+
+function confirmarMeta() {
+  if (dialogoMeta.classList.contains('cerrando')) {
+    return;
+  }
+
+  errorMeta.textContent = '';
+  let campoEnfocar = metaNombre;
+
+  try {
+    const textoObjetivo = metaObjetivo.value.trim();
+    if (!textoObjetivo) {
+      campoEnfocar = metaObjetivo;
+      throw new Error('Escribe el monto objetivo de la meta.');
+    }
+
+    const monto = Number(textoObjetivo.replace(/\./g, '').replace(',', '.'));
+    const objetivoCentavos = Number.isFinite(monto) ? Math.round(monto * 100) : 0;
+
+    if (objetivoCentavos <= 0) {
+      campoEnfocar = metaObjetivo;
+      throw new Error('El monto objetivo debe ser mayor que cero.');
+    }
+
+    if (objetivoCentavos > LIMITE_MONTO_META * 100) {
+      campoEnfocar = metaObjetivo;
+      throw new Error('El monto objetivo no puede superar 900.000.000.');
+    }
+
+    campoEnfocar = metaNombre;
+    let metaGuardada = null;
+    if (metaEditandoId) {
+      metaGuardada = actualizarMeta(metaEditandoId, {
+        nombre: metaNombre.value,
+        objetivoCentavos,
+        icono: metaIconoSeleccionado,
+      });
+    } else {
+      metaGuardada = crearMeta({
+        nombre: metaNombre.value,
+        objetivoCentavos,
+        icono: metaIconoSeleccionado,
+      });
+    }
+
+    const metaIdFinal = metaGuardada ? metaGuardada.id : '';
+
+    cerrarDialogoAnimado(dialogoMeta, {
+      alCerrar: () => {
+        refrescarInterfazMetas();
+        enfocarMetaDespuesDeCambio(metaIdFinal);
+      },
+    });
+  } catch (error) {
+    errorMeta.textContent = error.message;
+    if (campoEnfocar) {
+      campoEnfocar.focus({ preventScroll: true });
+    }
+  }
+}
+
+function obtenerMaximoMetaMovimiento() {
+  const meta = metaMovimientoId ? obtenerMeta(metaMovimientoId) : null;
+  const banco = metaMovimientoBanco ? metaMovimientoBanco.value : '';
+  if (!meta || !banco) {
+    return 0;
+  }
+
+  if (metaMovimientoTipo === 'devolver') {
+    return obtenerAporteMetaBanco(meta, banco);
+  }
+
+  const faltante = Math.max(0, meta.objetivoCentavos - meta.apartadoCentavos);
+  return Math.max(0, Math.min(faltante, saldoDisponibleCentavosBanco(banco)));
+}
+
+function actualizarResumenMovimientoMeta() {
+  const meta = metaMovimientoId ? obtenerMeta(metaMovimientoId) : null;
+  const banco = metaMovimientoBanco ? metaMovimientoBanco.value : '';
+  if (!meta || !banco) {
+    return;
+  }
+
+  const esDevolver = metaMovimientoTipo === 'devolver';
+  const nombreBanco = nombreVisibleBanco(banco);
+  const aporteBanco = obtenerAporteMetaBanco(meta, banco);
+  const disponible = saldoDisponibleCentavosBanco(banco);
+  const faltante = Math.max(0, meta.objetivoCentavos - meta.apartadoCentavos);
+  const maximo = esDevolver ? aporteBanco : Math.max(0, Math.min(faltante, disponible));
+
+  metaMovimientoBancoEtiqueta.textContent = esDevolver ? 'Banco a devolver' : 'Banco de origen';
+  metaMovimientoDetalle.textContent = esDevolver
+    ? `Meta "${meta.nombre}": tienes ${formatearMonto(meta.apartadoCentavos / 100)} apartados. Desde ${nombreBanco} tienes ${formatearMonto(aporteBanco / 100)}.`
+    : `Meta "${meta.nombre}": faltan ${formatearMonto(faltante / 100)}. En ${nombreBanco} tienes ${formatearMonto(disponible / 100)} disponibles.`;
+  metaMovimientoAyuda.textContent = esDevolver
+    ? `Máximo a devolver: ${formatearMonto(maximo / 100)}. El dinero volverá al saldo disponible de ${nombreBanco}.`
+    : `Máximo a apartar: ${formatearMonto(maximo / 100)}.`;
+}
+
+function abrirDialogoMetaMovimiento(metaId, tipo = 'apartar', bancoPreferido = '') {
+  const meta = obtenerMeta(metaId);
+  if (!meta || !metaMovimientoBanco) {
+    return;
+  }
+
+  const esDevolver = tipo === 'devolver';
+  const opciones = [];
+
+  if (esDevolver) {
+    for (const aporte of meta.aportes) {
+      if (aporte.montoCentavos > 0) {
+        opciones.push({ banco: aporte.banco, monto: aporte.montoCentavos });
+      }
+    }
+    opciones.sort((a, b) => b.monto - a.monto);
+  } else {
+    const faltante = Math.max(0, meta.objetivoCentavos - meta.apartadoCentavos);
+    if (faltante <= 0) {
+      return;
+    }
+    for (const banco of obtenerBancosActivos()) {
+      const disponible = saldoDisponibleCentavosBanco(banco);
+      if (disponible > 0) {
+        opciones.push({ banco, monto: disponible });
+      }
+    }
+    opciones.sort((a, b) => b.monto - a.monto);
+  }
+
+  if (!opciones.length) {
+    return;
+  }
+
+  metaMovimientoId = meta.id;
+  metaMovimientoTipo = esDevolver ? 'devolver' : 'apartar';
+  metaMovimientoBanco.innerHTML = '';
+  for (const opcion of opciones) {
+    const option = document.createElement('option');
+    option.value = opcion.banco;
+    option.textContent = esDevolver
+      ? `${nombreVisibleBanco(opcion.banco)} · Apartado ${formatearMonto(opcion.monto / 100)}`
+      : `${nombreVisibleBanco(opcion.banco)} · Disponible ${formatearMonto(opcion.monto / 100)}`;
+    metaMovimientoBanco.append(option);
+  }
+
+  const preferido = opciones.some((opcion) => opcion.banco === bancoPreferido)
+    ? bancoPreferido
+    : opciones[0].banco;
+  metaMovimientoBanco.value = preferido;
+  metaMovimientoTitulo.textContent = esDevolver ? 'Devolver dinero' : 'Apartar dinero';
+  metaMovimientoMontoEtiqueta.textContent = esDevolver ? 'Monto a devolver' : 'Monto a apartar';
+  botonConfirmarMetaMovimiento.textContent = esDevolver ? 'Devolver' : 'Apartar';
+  metaMovimientoMonto.value = '';
+  errorMetaMovimiento.textContent = '';
+  actualizarResumenMovimientoMeta();
+
+  dialogoMetaMovimiento.classList.remove('cerrando');
+  dialogoMetaMovimiento.showModal();
+  metaMovimientoMonto.focus({ preventScroll: true });
+}
+
+function cerrarDialogoMetaMovimiento() {
+  cerrarDialogoAnimado(dialogoMetaMovimiento);
+}
+
+function usarMaximoMetaMovimiento() {
+  const maximo = obtenerMaximoMetaMovimiento();
+  if (maximo <= 0) {
+    return;
+  }
+
+  metaMovimientoMonto.value = formatearMontoEditable(String(maximo));
+  errorMetaMovimiento.textContent = '';
+  metaMovimientoMonto.focus({ preventScroll: true });
+}
+
+function confirmarMetaMovimiento() {
+  if (dialogoMetaMovimiento.classList.contains('cerrando')) {
+    return;
+  }
+
+  errorMetaMovimiento.textContent = '';
+  let campoEnfocar = metaMovimientoMonto;
+
+  try {
+    const texto = metaMovimientoMonto.value.trim();
+    if (!texto) {
+      throw new Error('Escribe un monto mayor que cero.');
+    }
+
+    const monto = Number(texto.replace(/\./g, '').replace(',', '.'));
+    const montoCentavos = Number.isFinite(monto) ? Math.round(monto * 100) : 0;
+    if (montoCentavos <= 0) {
+      throw new Error('Escribe un monto mayor que cero.');
+    }
+
+    const meta = obtenerMeta(metaMovimientoId);
+    if (!meta) {
+      throw new Error('La meta ya no existe.');
+    }
+
+    const banco = metaMovimientoBanco ? metaMovimientoBanco.value : '';
+    if (!banco) {
+      campoEnfocar = metaMovimientoBanco;
+      throw new Error('Selecciona un banco.');
+    }
+    const tipo = metaMovimientoTipo;
+    const id = meta.id;
+
+    if (tipo === 'devolver') {
+      retirarApartadoMeta(id, banco, montoCentavos);
+    } else {
+      agregarApartadoMeta(id, banco, montoCentavos);
+    }
+
+    cerrarDialogoAnimado(dialogoMetaMovimiento, {
+      alCerrar: () => {
+        refrescarInterfazMetas();
+        enfocarMetaDespuesDeCambio(id, tipo === 'devolver' ? '.meta-btn-devolver' : '.meta-btn-apartar');
+      },
+    });
+  } catch (error) {
+    errorMetaMovimiento.textContent = error.message;
+    if (campoEnfocar) {
+      campoEnfocar.focus({ preventScroll: true });
+    }
+  }
+}
+
+function confirmarEliminarMeta(metaId, { bancoContexto = '', reabrirDetalle = false } = {}) {
+  const meta = obtenerMeta(metaId);
+  if (!meta) {
+    return;
+  }
+
+  const tieneApartado = meta.apartadoCentavos > 0;
+  const mensaje = tieneApartado
+    ? `“${meta.nombre}” se eliminará. El dinero apartado (${formatearMonto(meta.apartadoCentavos / 100)}) volverá a estar disponible en los bancos de origen.`
+    : `“${meta.nombre}” se eliminará.`;
+
+  abrirConfirmacionAjustes({
+    titulo: '¿Eliminar meta?',
+    mensaje,
+    textoConfirmar: 'Eliminar',
+    claseConfirmar: 'boton-peligro',
+    alConfirmar: () => {
+      const eliminada = eliminarMeta(meta.id);
+      if (!eliminada) {
+        return;
+      }
+      refrescarInterfazMetas();
+      enfocarMetaDespuesDeCambio('');
+    },
+    alCancelar: () => {
+      if (reabrirDetalle && obtenerMeta(meta.id)) {
+        abrirDialogoMetaDetalle(meta.id, bancoContexto);
+      }
+    },
+  });
+}
+
+function renderizarDetalleMeta(meta) {
+  if (!meta || !dialogoMetaDetalle) {
+    return;
+  }
+
+  const porcentaje = porcentajeMeta(meta);
+  const apartado = meta.apartadoCentavos || 0;
+  const completada = apartado >= meta.objetivoCentavos;
+  const faltante = Math.max(0, meta.objetivoCentavos - apartado);
+
+  if (metaDetalleIcono) {
+    const icono = obtenerIcono(meta.icono) || obtenerIcono(ICONO_META_PREDETERMINADO);
+    metaDetalleIcono.innerHTML = icono ? icono.svg : SVG_META_OBJETIVO;
+  }
+  if (metaDetalleNombre) {
+    metaDetalleNombre.textContent = meta.nombre;
+  }
+  if (metaDetallePorcentaje) {
+    metaDetallePorcentaje.textContent = `${porcentaje}%`;
+  }
+  if (metaDetalleBarra) {
+    metaDetalleBarra.setAttribute('aria-label', `Progreso de la meta ${meta.nombre}`);
+    metaDetalleBarra.setAttribute('aria-valuenow', String(porcentaje));
+  }
+  if (metaDetalleBarraRelleno) {
+    metaDetalleBarraRelleno.style.width = `${Math.max(0, Math.min(100, porcentaje))}%`;
+  }
+  if (metaDetalleMontos) {
+    metaDetalleMontos.textContent = `${formatearMonto(apartado / 100)} / ${formatearMonto(meta.objetivoCentavos / 100)}`;
+  }
+  if (metaDetalleResto) {
+    metaDetalleResto.textContent = completada
+      ? 'Meta completada'
+      : `Faltan ${formatearMonto(faltante / 100)}`;
+  }
+  if (metaDetalleAportes) {
+    metaDetalleAportes.innerHTML = '';
+    const aportes = Array.isArray(meta.aportes)
+      ? meta.aportes.filter((aporte) => aporte.montoCentavos > 0)
+      : [];
+    if (!aportes.length) {
+      const vacio = document.createElement('p');
+      vacio.className = 'meta-detalle-sin-aportes';
+      vacio.textContent = 'Todavía no has apartado dinero en esta meta.';
+      metaDetalleAportes.append(vacio);
+    } else {
+      for (const aporte of aportes) {
+        const fila = document.createElement('div');
+        fila.className = 'meta-detalle-aporte';
+        const banco = document.createElement('span');
+        banco.className = 'meta-detalle-aporte-banco';
+        banco.textContent = nombreVisibleBanco(aporte.banco);
+        const monto = document.createElement('strong');
+        monto.className = 'meta-detalle-aporte-monto';
+        monto.textContent = formatearMonto(aporte.montoCentavos / 100);
+        fila.append(banco, monto);
+        metaDetalleAportes.append(fila);
+      }
+    }
+  }
+
+  const bancoContexto = metaDetalleBanco;
+  const puedeApartar =
+    faltante > 0 &&
+    (bancoContexto
+      ? saldoDisponibleCentavosBanco(bancoContexto) > 0
+      : obtenerBancosActivos().some((banco) => saldoDisponibleCentavosBanco(banco) > 0));
+  const puedeDevolver = bancoContexto
+    ? obtenerAporteMetaBanco(meta, bancoContexto) > 0
+    : apartado > 0;
+
+  if (botonMetaDetalleApartar) {
+    botonMetaDetalleApartar.disabled = !puedeApartar;
+  }
+  if (botonMetaDetalleDevolver) {
+    botonMetaDetalleDevolver.disabled = !puedeDevolver;
+  }
+}
+
+function abrirDialogoMetaDetalle(metaId, bancoContexto = '') {
+  if (!dialogoMetaDetalle) {
+    return;
+  }
+  const meta = obtenerMeta(metaId);
+  if (!meta) {
+    refrescarInterfazMetas();
+    return;
+  }
+
+  metaDetalleId = meta.id;
+  metaDetalleBanco = bancoContexto || '';
+  const activo = document.activeElement;
+  metaDetalleOrigen =
+    activo && activo instanceof HTMLElement && activo !== document.body ? activo : null;
+
+  renderizarDetalleMeta(meta);
+  dialogoMetaDetalle.classList.remove('cerrando');
+  dialogoMetaDetalle.showModal();
+  if (metaDetalleTitulo) {
+    metaDetalleTitulo.focus({ preventScroll: true });
+  }
+}
+
+function cerrarDialogoMetaDetalle(alCerrar = null) {
+  if (!dialogoMetaDetalle) {
+    return;
+  }
+  if (!dialogoMetaDetalle.open) {
+    if (typeof alCerrar === 'function') {
+      alCerrar();
+    }
+    return;
+  }
+
+  cerrarDialogoAnimado(dialogoMetaDetalle, {
+    alCerrar: () => {
+      const origen = metaDetalleOrigen;
+      metaDetalleOrigen = null;
+      if (origen && document.contains(origen) && typeof origen.focus === 'function') {
+        origen.focus({ preventScroll: true });
+      }
+      if (typeof alCerrar === 'function') {
+        alCerrar();
+      }
+    },
+  });
+}
+
+function manejarClickAccionMeta(evento) {
+  const boton = evento.target.closest('button[data-accion-meta]');
+  if (!boton || boton.disabled) {
+    return;
+  }
+  const lista = evento.currentTarget;
+  if (!lista || !lista.contains(boton)) {
+    return;
+  }
+
+  const metaId = boton.dataset.metaId || boton.closest('.meta-item')?.dataset.metaId;
+  if (!metaId) {
+    return;
+  }
+
+  const esBilletera = lista === billeteraMetasLista;
+  const bancoContexto = esBilletera ? bancoBilleteraAbierta : '';
+  const accion = boton.dataset.accionMeta;
+  if (accion === 'apartar' || accion === 'devolver') {
+    abrirDialogoMetaMovimiento(metaId, accion, bancoContexto);
+  } else if (accion === 'detalle') {
+    abrirDialogoMetaDetalle(metaId, bancoContexto);
+  }
+}
+
+if (metasInicioLista) {
+  metasInicioLista.addEventListener('click', manejarClickAccionMeta);
+}
+
+if (billeteraMetasLista) {
+  billeteraMetasLista.addEventListener('click', manejarClickAccionMeta);
+}
+
+if (botonNuevaMetaInicio) {
+  botonNuevaMetaInicio.addEventListener('click', () => {
+    abrirDialogoMeta();
+  });
+}
+
+if (formMeta) {
+  formMeta.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    confirmarMeta();
+  });
+}
+
+if (botonCancelarMeta) {
+  botonCancelarMeta.addEventListener('click', cerrarDialogoMeta);
+}
+
+if (dialogoMeta) {
+  dialogoMeta.addEventListener('cancel', (evento) => {
+    evento.preventDefault();
+    if (metaIconosPanelAbierto) {
+      cerrarPanelIconosMeta();
+      return;
+    }
+    cerrarDialogoMeta();
+  });
+  dialogoMeta.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape') {
+      evento.preventDefault();
+      if (metaIconosPanelAbierto) {
+        cerrarPanelIconosMeta();
+        return;
+      }
+      cerrarDialogoMeta();
+    }
+  });
+  dialogoMeta.addEventListener('close', () => {
+    dialogoMeta.classList.remove('cerrando');
+    if (dialogoMeta.open) {
+      return;
+    }
+    metaEditandoId = '';
+    errorMeta.textContent = '';
+    metaIconoSeleccionado = ICONO_META_PREDETERMINADO;
+    cerrarPanelIconosMeta({ enfocarBoton: false });
+    if (metaIconosBuscar) {
+      metaIconosBuscar.value = '';
+    }
+  });
+}
+
+if (metaNombre) {
+  metaNombre.addEventListener('input', () => {
+    errorMeta.textContent = '';
+  });
+}
+
+if (metaObjetivo) {
+  metaObjetivo.addEventListener('input', () => {
+    formatearEntradaMontoEditable(metaObjetivo);
+    errorMeta.textContent = '';
+  });
+}
+
+if (metaIconoBoton) {
+  metaIconoBoton.addEventListener('click', alternarPanelIconosMeta);
+}
+
+if (metaIconosPanel) {
+  metaIconosPanel.addEventListener('click', (evento) => {
+    const boton =
+      evento.target && typeof evento.target.closest === 'function'
+        ? evento.target.closest('.meta-icono-opcion')
+        : null;
+    if (boton && metaIconosPanel.contains(boton) && boton.dataset.iconoId) {
+      seleccionarIconoMeta(boton.dataset.iconoId);
+    }
+  });
+}
+
+if (metaIconosBuscar) {
+  metaIconosBuscar.addEventListener('input', () => {
+    renderizarIconosMeta(metaIconosBuscar.value);
+    errorMeta.textContent = '';
+  });
+  metaIconosBuscar.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Enter') {
+      evento.preventDefault();
+    }
+  });
+}
+
+if (formMetaMovimiento) {
+  formMetaMovimiento.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    confirmarMetaMovimiento();
+  });
+}
+
+if (botonCancelarMetaMovimiento) {
+  botonCancelarMetaMovimiento.addEventListener('click', cerrarDialogoMetaMovimiento);
+}
+
+if (metaMovimientoBanco) {
+  metaMovimientoBanco.addEventListener('change', () => {
+    errorMetaMovimiento.textContent = '';
+    actualizarResumenMovimientoMeta();
+  });
+}
+
+if (metaMovimientoMonto) {
+  metaMovimientoMonto.addEventListener('input', () => {
+    formatearEntradaMontoEditable(metaMovimientoMonto);
+    errorMetaMovimiento.textContent = '';
+  });
+}
+
+if (metaMovimientoMax) {
+  metaMovimientoMax.addEventListener('click', usarMaximoMetaMovimiento);
+}
+
+if (dialogoMetaMovimiento) {
+  dialogoMetaMovimiento.addEventListener('cancel', (evento) => {
+    evento.preventDefault();
+    cerrarDialogoMetaMovimiento();
+  });
+  dialogoMetaMovimiento.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape') {
+      evento.preventDefault();
+      cerrarDialogoMetaMovimiento();
+    }
+  });
+  dialogoMetaMovimiento.addEventListener('close', () => {
+    dialogoMetaMovimiento.classList.remove('cerrando');
+    if (dialogoMetaMovimiento.open) {
+      return;
+    }
+    metaMovimientoId = '';
+    metaMovimientoTipo = 'apartar';
+    errorMetaMovimiento.textContent = '';
+    if (metaMovimientoBanco) {
+      metaMovimientoBanco.innerHTML = '';
+    }
+  });
+}
+
+if (botonMetaDetalleCerrar) {
+  botonMetaDetalleCerrar.addEventListener('click', () => cerrarDialogoMetaDetalle());
+}
+
+if (botonMetaDetalleApartar) {
+  botonMetaDetalleApartar.addEventListener('click', () => {
+    if (botonMetaDetalleApartar.disabled) {
+      return;
+    }
+    const id = metaDetalleId;
+    const banco = metaDetalleBanco;
+    if (!id) {
+      return;
+    }
+    cerrarDialogoMetaDetalle(() => abrirDialogoMetaMovimiento(id, 'apartar', banco));
+  });
+}
+
+if (botonMetaDetalleDevolver) {
+  botonMetaDetalleDevolver.addEventListener('click', () => {
+    if (botonMetaDetalleDevolver.disabled) {
+      return;
+    }
+    const id = metaDetalleId;
+    const banco = metaDetalleBanco;
+    if (!id) {
+      return;
+    }
+    cerrarDialogoMetaDetalle(() => abrirDialogoMetaMovimiento(id, 'devolver', banco));
+  });
+}
+
+if (botonMetaDetalleEditar) {
+  botonMetaDetalleEditar.addEventListener('click', () => {
+    const id = metaDetalleId;
+    if (!id) {
+      return;
+    }
+    cerrarDialogoMetaDetalle(() => abrirDialogoMeta(id));
+  });
+}
+
+if (botonMetaDetalleEliminar) {
+  botonMetaDetalleEliminar.addEventListener('click', () => {
+    const id = metaDetalleId;
+    const banco = metaDetalleBanco;
+    if (!id) {
+      return;
+    }
+    cerrarDialogoMetaDetalle(() =>
+      confirmarEliminarMeta(id, { bancoContexto: banco, reabrirDetalle: true })
+    );
+  });
+}
+
+if (dialogoMetaDetalle) {
+  dialogoMetaDetalle.addEventListener('cancel', (evento) => {
+    evento.preventDefault();
+    cerrarDialogoMetaDetalle();
+  });
+  dialogoMetaDetalle.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape') {
+      evento.preventDefault();
+      cerrarDialogoMetaDetalle();
+    }
+  });
+  dialogoMetaDetalle.addEventListener('close', () => {
+    dialogoMetaDetalle.classList.remove('cerrando');
+    if (dialogoMetaDetalle.open) {
+      return;
+    }
+    metaDetalleId = '';
+    metaDetalleBanco = '';
   });
 }
 
@@ -4306,6 +6652,7 @@ programarActualizacionSaludo();
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
     actualizarSaludo();
+    procesarRecurrentesPendientes();
   }
 });
 
@@ -4315,6 +6662,7 @@ actualizarCampoBanco();
 renderizarCategoriasPropias();
 renderizarBancos();
 renderizar();
+procesarRecurrentesPendientes();
 
 /* ============================================================
    Ajustes (botón de tuerca de Inicio)
@@ -4327,13 +6675,28 @@ const CLAVES_RESPALDO_AJUSTES = [
   'bancos.eliminados.v1',
   'bancos.personalizaciones.v1',
   'bancos.personalizados.v1',
+  'perfil.v1',
+  'presupuestos.v1',
+  'metas.v1',
+  'plantillas.v1',
+  'recurrentes.v1',
 ];
+const CLAVES_RESPALDO_OBLIGATORIAS_AJUSTES = CLAVES_RESPALDO_AJUSTES.filter(
+  (clave) =>
+    clave !== 'perfil.v1' &&
+    clave !== 'presupuestos.v1' &&
+    clave !== 'metas.v1' &&
+    clave !== 'plantillas.v1' &&
+    clave !== 'recurrentes.v1'
+);
 const VERSION_RESPALDO_AJUSTES = 1;
-const VERSION_APLICACION_AJUSTES = '1.0.0';
+const VERSION_APLICACION_AJUSTES = '1.0.2';
 
 const SVG_AJUSTES_LAPIZ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>';
 const SVG_AJUSTES_ELIMINAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6M14 11v6"></path></svg>';
 const SVG_AJUSTES_FLECHA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>';
+const SVG_AJUSTES_PAUSA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5v14"></path><path d="M15 5v14"></path></svg>';
+const SVG_AJUSTES_REPRODUCIR = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7Z"></path></svg>';
 
 const botonAjustes = document.querySelector('#boton-ajustes');
 const dialogoAjustes = document.querySelector('#dialogo-ajustes');
@@ -4348,6 +6711,8 @@ const botonExportarAjustes = document.querySelector('#ajustes-exportar');
 const botonImportarAjustes = document.querySelector('#ajustes-importar');
 const ajustesImportarArchivo = document.querySelector('#ajustes-importar-archivo');
 const ajustesRespaldoEstado = document.querySelector('#ajustes-respaldo-estado');
+const botonExportarExcelAjustes = document.querySelector('#ajustes-exportar-excel');
+const ajustesExcelEstado = document.querySelector('#ajustes-excel-estado');
 const ajustesVersion = document.querySelector('#ajustes-version');
 const botonVolverEditorAjustes = document.querySelector('#ajustes-editor-volver');
 const ajustesEditorTitulo = document.querySelector('#ajustes-editor-titulo');
@@ -4367,6 +6732,31 @@ const dialogoAjustesConfirmar = document.querySelector('#dialogo-ajustes-confirm
 const ajustesConfirmarTitulo = document.querySelector('#ajustes-confirmar-titulo');
 const ajustesConfirmarMensaje = document.querySelector('#ajustes-confirmar-mensaje');
 const ajustesConfirmarAccion = document.querySelector('#ajustes-confirmar-accion');
+const ajustesRecordatorioActivo = document.querySelector('#ajustes-recordatorio-activo');
+const ajustesRecordatorioHora = document.querySelector('#ajustes-recordatorio-hora');
+const ajustesRecordatorioResumen = document.querySelector('#ajustes-recordatorio-resumen');
+const botonProbarRecordatorio = document.querySelector('#ajustes-recordatorio-probar');
+const botonAbrirAjustesNotificaciones = document.querySelector('#ajustes-recordatorio-abrir-ajustes');
+const ajustesRecordatorioMensaje = document.querySelector('#ajustes-recordatorio-mensaje');
+const ajustesEditorPresupuestos = document.querySelector('#ajustes-editor-presupuestos');
+const ajustesPresupuestosLista = document.querySelector('#ajustes-presupuestos-lista');
+const ajustesPresupuestosVacio = document.querySelector('#ajustes-presupuestos-vacio');
+const ajustesPresupuestosResumen = document.querySelector('#ajustes-presupuestos-resumen');
+const botonConfigurarPresupuestos = document.querySelector('#ajustes-presupuestos-configurar');
+const ajustesPresupuestosEstado = document.querySelector('#ajustes-presupuestos-estado');
+const ajustesPresupuestosError = document.querySelector('#ajustes-presupuestos-error');
+const ajustesPresupuestosTituloEditor = document.querySelector('#ajustes-presupuestos-titulo-editor');
+const botonVolverEditorPresupuestos = document.querySelector('#ajustes-presupuestos-volver');
+const botonCancelarPresupuestos = document.querySelector('#ajustes-presupuestos-cancelar');
+const botonGuardarPresupuestos = document.querySelector('#ajustes-presupuestos-guardar');
+const ajustesPlantillasLista = document.querySelector('#ajustes-plantillas-lista');
+const ajustesPlantillasVacio = document.querySelector('#ajustes-plantillas-vacio');
+const ajustesPlantillasEstado = document.querySelector('#ajustes-plantillas-estado');
+const botonNuevaPlantillaAjustes = document.querySelector('#ajustes-nueva-plantilla');
+const ajustesRecurrentesLista = document.querySelector('#ajustes-recurrentes-lista');
+const ajustesRecurrentesVacio = document.querySelector('#ajustes-recurrentes-vacio');
+const ajustesRecurrentesEstado = document.querySelector('#ajustes-recurrentes-estado');
+const botonNuevoRecurrenteAjustes = document.querySelector('#ajustes-nuevo-recurrente');
 
 let ajustesCategoriaEditandoId = '';
 let ajustesCategoriaTipo = 'gasto';
@@ -4374,6 +6764,9 @@ let ajustesCategoriaIcono = 'utensils';
 let ajustesIconosCategoriaActiva = 'Todos';
 let ajustesIconosConsulta = '';
 let ajustesConfirmacionPendiente = null;
+let ajustesRecordatorioPreferencias = obtenerPreferenciasRecordatorio();
+let ajustesRecordatorioProcesando = false;
+let ajustesRecordatorioPermiso = 'unsupported';
 
 function normalizarTextoAjustes(texto) {
   return String(texto)
@@ -4494,6 +6887,513 @@ function renderizarCategoriasAjustes() {
   }
 }
 
+/* ---------- Plantillas de movimientos ---------- */
+
+function actualizarTextosFormularioMovimiento() {
+  const esGasto = tipoSeleccionado === 'gasto';
+
+  if (modoFormulario === 'plantilla') {
+    tituloMovimiento.textContent = plantillaEditandoId ? 'Editar plantilla' : 'Nueva plantilla';
+    botonAgregar.textContent = plantillaEditandoId ? 'Guardar cambios' : 'Crear plantilla';
+  } else if (modoFormulario === 'recurrente') {
+    tituloMovimiento.textContent = recurrenteEditandoId ? 'Editar recurrente' : 'Nuevo recurrente';
+    botonAgregar.textContent = recurrenteEditandoId ? 'Guardar cambios' : 'Crear recurrente';
+  } else {
+    const accion = movimientoEnEdicion ? 'Editar' : 'Nuevo';
+    tituloMovimiento.textContent = `${accion} ${esGasto ? 'gasto' : 'ingreso'}`;
+    botonAgregar.textContent = movimientoEnEdicion ? 'Guardar cambios' : 'Siguiente';
+  }
+
+  preguntaMonto.textContent = esGasto
+    ? '¿De cuánto fue el gasto?'
+    : '¿De cuánto fue el ingreso?';
+}
+
+function aplicarModoFormulario() {
+  const esPlantilla = modoFormulario === 'plantilla';
+  const esRecurrente = modoFormulario === 'recurrente';
+
+  dialogoMovimiento.classList.toggle('modo-plantilla', esPlantilla);
+  dialogoMovimiento.classList.toggle('modo-recurrente', esRecurrente);
+
+  if (fechaEtiqueta) {
+    fechaEtiqueta.textContent = esRecurrente ? 'Próximo movimiento' : 'Fecha';
+  }
+
+  if (descripcionEtiqueta) {
+    descripcionEtiqueta.textContent = esPlantilla ? 'Nombre de la plantilla' : 'Descripción';
+  }
+
+  if (descripcionInput) {
+    descripcionInput.placeholder = esPlantilla ? 'Ej. Pago de internet o Mercado' : 'Opcional';
+  }
+
+  if (recurrenteFrecuenciaCampo) {
+    recurrenteFrecuenciaCampo.hidden = !esRecurrente;
+  }
+
+  actualizarTextosFormularioMovimiento();
+  actualizarOpcionCuatroPorMil();
+  renderizarPlantillasMovimiento();
+}
+
+function renderizarPlantillasMovimiento() {
+  if (!plantillasMovimiento || !plantillasMovimientoLista) {
+    return;
+  }
+
+  const plantillas =
+    modoFormulario === 'movimiento' && !movimientoEnEdicion ? obtenerPlantillas() : [];
+
+  plantillasMovimientoLista.innerHTML = '';
+  plantillasMovimiento.hidden = plantillas.length === 0;
+
+  for (const plantilla of plantillas) {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'plantilla-chip';
+    boton.dataset.plantillaId = plantilla.id;
+    if (plantilla.id === plantillaAplicadaId) {
+      boton.classList.add('activa');
+    }
+    boton.setAttribute('aria-label', `Aplicar plantilla ${plantilla.nombre}`);
+
+    const icono = obtenerIcono(plantilla.icono);
+    const iconoContenedor = document.createElement('span');
+    iconoContenedor.className = 'plantilla-chip-icono';
+    iconoContenedor.setAttribute('aria-hidden', 'true');
+    iconoContenedor.innerHTML = icono ? icono.svg : SVG_ICONO_VACIO;
+
+    const texto = document.createElement('span');
+    texto.className = 'plantilla-chip-texto';
+
+    const nombre = document.createElement('span');
+    nombre.className = 'plantilla-chip-nombre';
+    nombre.textContent = plantilla.nombre;
+
+    const meta = document.createElement('span');
+    meta.className = 'plantilla-chip-meta';
+    meta.textContent = `${plantilla.tipo === 'ingreso' ? 'Ingreso' : 'Gasto'} · ${formatearMonto(plantilla.monto)}`;
+
+    texto.append(nombre, meta);
+    boton.append(iconoContenedor, texto);
+    plantillasMovimientoLista.append(boton);
+  }
+}
+
+function aplicarPlantillaMovimiento(id) {
+  if (modoFormulario !== 'movimiento' || movimientoEnEdicion) {
+    return;
+  }
+
+  const plantilla = obtenerPlantilla(id);
+  if (!plantilla) {
+    return;
+  }
+
+  seleccionarTipo(plantilla.tipo === 'ingreso' ? 'ingreso' : 'gasto');
+  const montoCentavos = Number.isFinite(Number(plantilla.monto))
+    ? Math.max(0, Math.round(Number(plantilla.monto) * 100))
+    : 0;
+  montoInput.value = formatearMontoEditable(String(montoCentavos));
+  montoInput.style.width = '';
+  descripcionInput.value = plantilla.nombre;
+  precargarCategoriaMovimiento(plantilla);
+  bancoSeleccionado =
+    esBancoValido(plantilla.banco) && obtenerBancosActivos().includes(plantilla.banco)
+      ? plantilla.banco
+      : '';
+  actualizarCampoBanco();
+  if (cuatroPorMilInput) {
+    cuatroPorMilInput.checked = false;
+  }
+  plantillaAplicadaId = plantilla.id;
+  actualizarMontoDisplay();
+  ajustarTamanoMonto();
+  actualizarOpcionCuatroPorMil();
+  renderizarPlantillasMovimiento();
+  errorParrafo.textContent = '';
+}
+
+function mostrarEstadoPlantillasAjustes(texto = '', esError = false) {
+  if (!ajustesPlantillasEstado) {
+    return;
+  }
+  ajustesPlantillasEstado.textContent = texto;
+  ajustesPlantillasEstado.classList.toggle('ajustes-estado-error', Boolean(esError && texto));
+}
+
+function mostrarEstadoRecurrentesAjustes(texto = '', esError = false) {
+  if (!ajustesRecurrentesEstado) {
+    return;
+  }
+  ajustesRecurrentesEstado.textContent = texto;
+  ajustesRecurrentesEstado.classList.toggle('ajustes-estado-error', Boolean(esError && texto));
+}
+
+function renderizarPlantillasAjustes() {
+  if (!ajustesPlantillasLista || !ajustesPlantillasVacio) {
+    return;
+  }
+
+  const plantillas = obtenerPlantillas();
+  ajustesPlantillasLista.innerHTML = '';
+  const hayPlantillas = plantillas.length > 0;
+  ajustesPlantillasLista.hidden = !hayPlantillas;
+  ajustesPlantillasVacio.hidden = hayPlantillas;
+
+  for (const plantilla of plantillas) {
+    const icono = obtenerIcono(plantilla.icono);
+    const item = document.createElement('div');
+    item.className = 'ajustes-categoria ajustes-plantilla';
+    item.dataset.plantillaId = plantilla.id;
+    item.setAttribute('role', 'listitem');
+
+    const iconoContenedor = document.createElement('span');
+    iconoContenedor.className = 'ajustes-categoria-icono';
+    iconoContenedor.setAttribute('aria-hidden', 'true');
+    iconoContenedor.innerHTML = icono ? icono.svg : SVG_ICONO_VACIO;
+
+    const info = document.createElement('div');
+    info.className = 'ajustes-categoria-info';
+
+    const nombre = document.createElement('span');
+    nombre.className = 'ajustes-categoria-nombre';
+    nombre.textContent = plantilla.nombre;
+
+    const meta = document.createElement('span');
+    meta.className = 'ajustes-item-meta';
+    const partesMeta = [
+      plantilla.tipo === 'ingreso' ? 'Ingreso' : 'Gasto',
+      formatearMonto(plantilla.monto),
+      nombreVisibleBanco(plantilla.banco),
+    ];
+    if (plantilla.categoria) {
+      partesMeta.push(plantilla.categoria);
+    }
+    meta.textContent = partesMeta.join(' · ');
+
+    info.append(nombre, meta);
+
+    const acciones = document.createElement('div');
+    acciones.className = 'ajustes-categoria-acciones';
+
+    const botonEditar = document.createElement('button');
+    botonEditar.type = 'button';
+    botonEditar.className = 'ajustes-btn-icono';
+    botonEditar.dataset.accionPlantilla = 'editar';
+    botonEditar.dataset.plantillaId = plantilla.id;
+    botonEditar.setAttribute('aria-label', `Editar plantilla ${plantilla.nombre}`);
+    botonEditar.title = 'Editar';
+    botonEditar.innerHTML = SVG_AJUSTES_LAPIZ;
+
+    const botonEliminar = document.createElement('button');
+    botonEliminar.type = 'button';
+    botonEliminar.className = 'ajustes-btn-icono ajustes-btn-eliminar';
+    botonEliminar.dataset.accionPlantilla = 'eliminar';
+    botonEliminar.dataset.plantillaId = plantilla.id;
+    botonEliminar.setAttribute('aria-label', `Eliminar plantilla ${plantilla.nombre}`);
+    botonEliminar.title = 'Eliminar';
+    botonEliminar.innerHTML = SVG_AJUSTES_ELIMINAR;
+
+    acciones.append(botonEditar, botonEliminar);
+    item.append(iconoContenedor, info, acciones);
+    ajustesPlantillasLista.append(item);
+  }
+}
+
+function abrirEditorPlantilla(id = '') {
+  const plantilla = id ? obtenerPlantilla(id) : null;
+  if (id && !plantilla) {
+    mostrarEstadoPlantillasAjustes('La plantilla ya no existe.', true);
+    renderizarPlantillasAjustes();
+    return;
+  }
+
+  modoFormulario = 'plantilla';
+  plantillaEditandoId = plantilla ? plantilla.id : '';
+  recurrenteEditandoId = '';
+  plantillaAplicadaId = '';
+  movimientoEnEdicion = null;
+  cerrandoMovimiento = false;
+  dialogoMovimiento.classList.remove('cerrando');
+  reiniciarFormulario();
+
+  if (plantilla) {
+    seleccionarTipo(plantilla.tipo === 'ingreso' ? 'ingreso' : 'gasto');
+    const montoCentavos = Number.isFinite(Number(plantilla.monto))
+      ? Math.max(0, Math.round(Number(plantilla.monto) * 100))
+      : 0;
+    montoInput.value = formatearMontoEditable(String(montoCentavos));
+    montoInput.style.width = '';
+    actualizarMontoDisplay();
+    ajustarTamanoMonto();
+    descripcionInput.value = plantilla.nombre;
+    precargarCategoriaMovimiento(plantilla);
+    bancoSeleccionado = esBancoValido(plantilla.banco) ? plantilla.banco : '';
+    actualizarCampoBanco();
+  }
+
+  aplicarModoFormulario();
+  errorParrafo.textContent = '';
+  dialogoMovimiento.scrollTop = 0;
+  dialogoMovimiento.showModal();
+}
+
+function nombreVisibleRecurrente(regla) {
+  const nombre = typeof regla.nombre === 'string' ? regla.nombre.trim() : '';
+  if (nombre) {
+    return nombre;
+  }
+  const categoria = typeof regla.categoria === 'string' ? regla.categoria.trim() : '';
+  if (categoria) {
+    return categoria;
+  }
+  return regla.tipo === 'ingreso' ? 'Ingreso recurrente' : 'Gasto recurrente';
+}
+
+function frecuenciaTextoRecurrente(frecuencia) {
+  if (frecuencia === 'semanal') {
+    return 'Semanal';
+  }
+  if (frecuencia === 'quincenal') {
+    return 'Quincenal';
+  }
+  return 'Mensual';
+}
+
+function formatearFechaCortaRecurrente(fechaISO) {
+  const partes = String(fechaISO || '').split('-');
+  if (partes.length !== 3) {
+    return fechaISO || '';
+  }
+  return `${partes[2]}/${partes[1]}/${partes[0]}`;
+}
+
+function estadoRecurrente(regla) {
+  if (!regla.activo) {
+    return 'pausado';
+  }
+  return regla.proximaFecha <= hoyComoInput() ? 'pendiente' : 'activo';
+}
+
+function renderizarRecurrentesAjustes() {
+  if (!ajustesRecurrentesLista || !ajustesRecurrentesVacio) {
+    return;
+  }
+
+  const reglas = obtenerRecurrentes();
+  ajustesRecurrentesLista.innerHTML = '';
+  const hayReglas = reglas.length > 0;
+  ajustesRecurrentesLista.hidden = !hayReglas;
+  ajustesRecurrentesVacio.hidden = hayReglas;
+
+  for (const regla of reglas) {
+    const nombreRegla = nombreVisibleRecurrente(regla);
+    const estado = estadoRecurrente(regla);
+    const icono = obtenerIcono(regla.icono);
+
+    const item = document.createElement('div');
+    item.className = 'ajustes-categoria ajustes-recurrente';
+    item.dataset.recurrenteId = regla.id;
+    item.dataset.estado = estado;
+    item.setAttribute('role', 'listitem');
+
+    const iconoContenedor = document.createElement('span');
+    iconoContenedor.className = 'ajustes-categoria-icono';
+    iconoContenedor.setAttribute('aria-hidden', 'true');
+    iconoContenedor.innerHTML = icono ? icono.svg : SVG_ICONO_VACIO;
+
+    const info = document.createElement('div');
+    info.className = 'ajustes-categoria-info';
+
+    const nombre = document.createElement('span');
+    nombre.className = 'ajustes-categoria-nombre';
+    nombre.textContent = nombreRegla;
+
+    const meta = document.createElement('span');
+    meta.className = 'ajustes-item-meta ajustes-recurrente-meta';
+    meta.dataset.estado = estado;
+
+    const linea1 = document.createElement('span');
+    linea1.className = 'ajustes-recurrente-linea';
+    linea1.textContent = `${regla.tipo === 'ingreso' ? 'Ingreso' : 'Gasto'} · ${formatearMonto(regla.monto)}`;
+
+    const linea2 = document.createElement('span');
+    linea2.className = 'ajustes-recurrente-linea';
+    let estadoTexto = 'Pausado';
+    if (estado === 'pendiente') {
+      estadoTexto = 'Pendiente';
+    } else if (estado === 'activo') {
+      estadoTexto = formatearFechaCortaRecurrente(regla.proximaFecha);
+    }
+    linea2.textContent = `${frecuenciaTextoRecurrente(regla.frecuencia)} · ${estadoTexto}`;
+
+    meta.append(linea1, linea2);
+
+    info.append(nombre, meta);
+
+    const acciones = document.createElement('div');
+    acciones.className = 'ajustes-categoria-acciones';
+
+    const botonEstado = document.createElement('button');
+    botonEstado.type = 'button';
+    botonEstado.className = 'ajustes-btn-icono';
+    botonEstado.dataset.accionRecurrente = 'estado';
+    botonEstado.dataset.recurrenteId = regla.id;
+    botonEstado.setAttribute(
+      'aria-label',
+      regla.activo ? `Pausar recurrente ${nombreRegla}` : `Reanudar recurrente ${nombreRegla}`
+    );
+    botonEstado.title = regla.activo ? 'Pausar' : 'Reanudar';
+    botonEstado.innerHTML = regla.activo ? SVG_AJUSTES_PAUSA : SVG_AJUSTES_REPRODUCIR;
+
+    const botonEditar = document.createElement('button');
+    botonEditar.type = 'button';
+    botonEditar.className = 'ajustes-btn-icono';
+    botonEditar.dataset.accionRecurrente = 'editar';
+    botonEditar.dataset.recurrenteId = regla.id;
+    botonEditar.setAttribute('aria-label', `Editar recurrente ${nombreRegla}`);
+    botonEditar.title = 'Editar';
+    botonEditar.innerHTML = SVG_AJUSTES_LAPIZ;
+
+    const botonEliminar = document.createElement('button');
+    botonEliminar.type = 'button';
+    botonEliminar.className = 'ajustes-btn-icono ajustes-btn-eliminar';
+    botonEliminar.dataset.accionRecurrente = 'eliminar';
+    botonEliminar.dataset.recurrenteId = regla.id;
+    botonEliminar.setAttribute('aria-label', `Eliminar recurrente ${nombreRegla}`);
+    botonEliminar.title = 'Eliminar';
+    botonEliminar.innerHTML = SVG_AJUSTES_ELIMINAR;
+
+    acciones.append(botonEstado, botonEditar, botonEliminar);
+    item.append(iconoContenedor, info, acciones);
+    ajustesRecurrentesLista.append(item);
+  }
+}
+
+function abrirEditorRecurrente(id = '') {
+  const regla = id ? obtenerRecurrente(id) : null;
+  if (id && !regla) {
+    mostrarEstadoRecurrentesAjustes('El movimiento recurrente ya no existe.', true);
+    renderizarRecurrentesAjustes();
+    return;
+  }
+
+  modoFormulario = 'recurrente';
+  recurrenteEditandoId = regla ? regla.id : '';
+  plantillaEditandoId = '';
+  plantillaAplicadaId = '';
+  movimientoEnEdicion = null;
+  cerrandoMovimiento = false;
+  dialogoMovimiento.classList.remove('cerrando');
+  reiniciarFormulario();
+
+  if (regla) {
+    seleccionarTipo(regla.tipo === 'ingreso' ? 'ingreso' : 'gasto');
+    const montoCentavos = Number.isFinite(Number(regla.monto))
+      ? Math.max(0, Math.round(Number(regla.monto) * 100))
+      : 0;
+    montoInput.value = formatearMontoEditable(String(montoCentavos));
+    montoInput.style.width = '';
+    actualizarMontoDisplay();
+    ajustarTamanoMonto();
+    descripcionInput.value = regla.nombre || '';
+    precargarCategoriaMovimiento(regla);
+    bancoSeleccionado = esBancoValido(regla.banco) ? regla.banco : '';
+    actualizarCampoBanco();
+    fechaInput.value = regla.proximaFecha || hoyComoInput();
+    if (recurrenteFrecuencia) {
+      recurrenteFrecuencia.value = regla.frecuencia || 'mensual';
+    }
+  }
+
+  aplicarModoFormulario();
+  errorParrafo.textContent = '';
+  dialogoMovimiento.scrollTop = 0;
+  dialogoMovimiento.showModal();
+}
+
+function procesarRecurrentesPendientes() {
+  if (procesandoRecurrentes) {
+    return 0;
+  }
+
+  procesandoRecurrentes = true;
+  let creados = 0;
+
+  try {
+    const hoy = hoyComoInput();
+    const reglas = obtenerRecurrentes();
+    const bancosActivos = obtenerBancosActivos();
+
+    for (const reglaInicial of reglas) {
+      let regla = reglaInicial;
+      let vueltas = 0;
+
+      while (
+        regla &&
+        regla.activo &&
+        regla.proximaFecha <= hoy &&
+        vueltas < 60
+      ) {
+        if (!bancosActivos.includes(regla.banco)) {
+          break;
+        }
+
+        vueltas += 1;
+
+        try {
+          const fecha = fechaLocalDesdeInput(regla.proximaFecha);
+          if (regla.tipo === 'ingreso') {
+            registrarIngreso(
+              regla.monto,
+              fecha,
+              regla.nombre,
+              regla.icono,
+              regla.categoria,
+              regla.banco
+            );
+          } else {
+            registrarGasto(
+              regla.monto,
+              fecha,
+              regla.nombre,
+              regla.icono,
+              regla.categoria,
+              regla.banco
+            );
+          }
+        } catch (error) {
+          break;
+        }
+
+        try {
+          const actualizada = avanzarRecurrente(regla.id);
+          if (!actualizada) {
+            break;
+          }
+          regla = actualizada;
+          creados += 1;
+        } catch (error) {
+          break;
+        }
+      }
+    }
+
+    if (creados > 0) {
+      renderizarBancos();
+      renderizar();
+    }
+  } catch (error) {
+    // No se interrumpe la app si una regla no se puede procesar.
+  } finally {
+    procesandoRecurrentes = false;
+  }
+
+  return creados;
+}
+
 function actualizarTipoCategoriaAjustes() {
   for (const boton of botonesTipoCategoriaAjustes) {
     const activo = boton.dataset.tipo === ajustesCategoriaTipo;
@@ -4596,12 +7496,24 @@ function guardarCategoriaAjustes() {
   ajustesCategoriaError.textContent = '';
 
   try {
+    const categoriaAnterior = ajustesCategoriaEditandoId
+      ? obtenerCategoria(ajustesCategoriaEditandoId)
+      : null;
+
     if (ajustesCategoriaEditandoId) {
-      actualizarCategoria(ajustesCategoriaEditandoId, {
+      const actualizada = actualizarCategoria(ajustesCategoriaEditandoId, {
         nombre: ajustesCategoriaNombre.value,
         icono: ajustesCategoriaIcono,
         tipo: ajustesCategoriaTipo,
       });
+
+      if (categoriaAnterior && categoriaAnterior.tipo === 'gasto') {
+        if (actualizada.tipo === 'gasto') {
+          migrarPresupuestoCategoria(categoriaAnterior.nombre, actualizada.nombre);
+        } else {
+          eliminarPresupuestoCategoria(categoriaAnterior.nombre);
+        }
+      }
     } else {
       guardarCategoria({
         nombre: ajustesCategoriaNombre.value,
@@ -4616,6 +7528,9 @@ function guardarCategoriaAjustes() {
     if (typeof renderizarCategoriasPropias === 'function') {
       renderizarCategoriasPropias();
     }
+
+    renderizarResumenPresupuestosAjustes();
+    renderizarPresupuestosInicio();
   } catch (error) {
     ajustesCategoriaError.textContent = error.message;
     ajustesCategoriaNombre.focus({ preventScroll: true });
@@ -4636,13 +7551,200 @@ function confirmarEliminarCategoriaAjustes(id) {
     textoConfirmar: 'Eliminar',
     claseConfirmar: 'boton-peligro',
     alConfirmar: () => {
-      eliminarCategoria(id);
+      const eliminada = eliminarCategoria(id);
+      if (eliminada && categoria.tipo === 'gasto') {
+        try {
+          eliminarPresupuestoCategoria(categoria.nombre);
+        } catch (error) {}
+      }
       renderizarCategoriasAjustes();
       if (typeof renderizarCategoriasPropias === 'function') {
         renderizarCategoriasPropias();
       }
+      renderizarResumenPresupuestosAjustes();
+      renderizarPresupuestosInicio();
     },
   });
+}
+
+/* ---------- Presupuestos mensuales ---------- */
+
+function mostrarEstadoPresupuestosAjustes(texto = '', esError = false) {
+  if (!ajustesPresupuestosEstado) {
+    return;
+  }
+
+  ajustesPresupuestosEstado.textContent = texto;
+  ajustesPresupuestosEstado.classList.toggle(
+    'ajustes-estado-error',
+    Boolean(esError) && Boolean(texto)
+  );
+}
+
+function renderizarResumenPresupuestosAjustes() {
+  if (!ajustesPresupuestosResumen) {
+    return;
+  }
+
+  const presupuestos = obtenerPresupuestos();
+  const activos = obtenerCategorias('gasto').filter(
+    (categoria) => obtenerLimitePresupuesto(categoria.nombre, presupuestos) > 0
+  ).length;
+
+  ajustesPresupuestosResumen.textContent =
+    activos === 0
+      ? 'Sin presupuestos configurados'
+      : `${activos} ${activos === 1 ? 'categoría' : 'categorías'} con límite`;
+}
+
+function renderizarEditorPresupuestosAjustes() {
+  const categorias = obtenerCategorias('gasto');
+  const presupuestos = obtenerPresupuestos();
+  ajustesPresupuestosLista.innerHTML = '';
+
+  const hayCategorias = categorias.length > 0;
+  ajustesPresupuestosLista.hidden = !hayCategorias;
+  ajustesPresupuestosVacio.hidden = hayCategorias;
+
+  for (const categoria of categorias) {
+    const item = document.createElement('div');
+    item.className = 'ajustes-presupuesto';
+    item.dataset.categoriaId = categoria.id;
+    item.setAttribute('role', 'listitem');
+
+    const icono = obtenerIcono(categoria.icono);
+    const iconoContenedor = document.createElement('span');
+    iconoContenedor.className = 'ajustes-categoria-icono';
+    iconoContenedor.setAttribute('aria-hidden', 'true');
+    iconoContenedor.innerHTML = icono ? icono.svg : '';
+
+    const info = document.createElement('div');
+    info.className = 'ajustes-presupuesto-info';
+
+    const nombre = document.createElement('span');
+    nombre.className = 'ajustes-presupuesto-nombre';
+    nombre.textContent = categoria.nombre;
+
+    const ayuda = document.createElement('span');
+    ayuda.className = 'ajustes-presupuesto-hint';
+    ayuda.textContent = 'Límite mensual';
+
+    info.append(nombre, ayuda);
+
+    const campo = document.createElement('div');
+    campo.className = 'ajustes-presupuesto-campo';
+
+    const simbolo = document.createElement('span');
+    simbolo.className = 'ajustes-presupuesto-simbolo';
+    simbolo.setAttribute('aria-hidden', 'true');
+    simbolo.textContent = '$';
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.inputMode = 'decimal';
+    input.autocomplete = 'off';
+    input.className = 'ajustes-presupuesto-input';
+    input.placeholder = 'Sin límite';
+    input.dataset.categoriaId = categoria.id;
+    input.setAttribute('aria-label', `Límite mensual para ${categoria.nombre}`);
+
+    const limite = obtenerLimitePresupuesto(categoria.nombre, presupuestos);
+    if (limite > 0) {
+      input.value = formatearMontoEditable(String(Math.round(limite * 100)));
+    }
+
+    input.addEventListener('input', () => {
+      formatearEntradaMontoInput(input);
+      ajustesPresupuestosError.textContent = '';
+    });
+
+    campo.append(simbolo, input);
+    item.append(iconoContenedor, info, campo);
+    ajustesPresupuestosLista.append(item);
+  }
+}
+
+function abrirEditorPresupuestosAjustes() {
+  ajustesVistaPrincipal.hidden = true;
+  ajustesEditorCategoria.hidden = true;
+  ajustesEditorPresupuestos.hidden = false;
+  ajustesPresupuestosError.textContent = '';
+  mostrarEstadoPresupuestosAjustes('');
+  renderizarEditorPresupuestosAjustes();
+  dialogoAjustes.scrollTop = 0;
+  ajustesPresupuestosTituloEditor.focus({ preventScroll: true });
+}
+
+function volverDeEditorPresupuestosAjustes() {
+  ajustesEditorPresupuestos.hidden = true;
+  ajustesEditorCategoria.hidden = true;
+  ajustesVistaPrincipal.hidden = false;
+  ajustesPresupuestosError.textContent = '';
+  dialogoAjustes.scrollTop = 0;
+  botonConfigurarPresupuestos.focus({ preventScroll: true });
+}
+
+function guardarPresupuestosAjustes() {
+  ajustesPresupuestosError.textContent = '';
+  const filas = [...ajustesPresupuestosLista.querySelectorAll('.ajustes-presupuesto')];
+  const entradas = [];
+  let primerError = '';
+  let primerInput = null;
+
+  for (const fila of filas) {
+    const input = fila.querySelector('.ajustes-presupuesto-input');
+    const categoria = obtenerCategoria(fila.dataset.categoriaId);
+    if (!categoria || categoria.tipo !== 'gasto') {
+      continue;
+    }
+
+    const texto = input.value.trim();
+    if (!texto) {
+      continue;
+    }
+
+    const numero = Number(texto.replace(/\./g, '').replace(',', '.'));
+    const centavos = Number.isFinite(numero) ? Math.round(numero * 100) : 0;
+
+    if (centavos <= 0) {
+      if (!primerError) {
+        primerError = `El límite de «${categoria.nombre}» debe ser mayor que cero.`;
+        primerInput = input;
+      }
+      continue;
+    }
+
+    if (centavos > Math.round(LIMITE_MONTO_PRESUPUESTO * 100)) {
+      if (!primerError) {
+        primerError = `El límite de «${categoria.nombre}» no puede superar $900.000.000,00.`;
+        primerInput = input;
+      }
+      continue;
+    }
+
+    entradas.push({ categoria: categoria.nombre, limite: centavos / 100 });
+  }
+
+  if (primerError) {
+    ajustesPresupuestosError.textContent = primerError;
+    primerInput.focus({ preventScroll: true });
+    return;
+  }
+
+  try {
+    guardarPresupuestos(entradas);
+    renderizarResumenPresupuestosAjustes();
+    renderizarPresupuestosInicio();
+    renderizarPresupuestosStats();
+    ajustesEditorPresupuestos.hidden = true;
+    ajustesVistaPrincipal.hidden = false;
+    dialogoAjustes.scrollTop = 0;
+    mostrarEstadoPresupuestosAjustes('Presupuestos guardados.');
+    botonConfigurarPresupuestos.focus({ preventScroll: true });
+  } catch (error) {
+    ajustesPresupuestosError.textContent =
+      error && error.message ? error.message : 'No se pudieron guardar los presupuestos.';
+  }
 }
 
 /* ---------- Copia de seguridad ---------- */
@@ -4664,6 +7766,8 @@ function leerValorRespaldoAjustes(clave) {
 }
 
 function crearRespaldoAjustes() {
+  // Fuerza la migración de metas antiguas al formato con aportes por banco.
+  obtenerMetas();
   const datos = {};
   for (const clave of CLAVES_RESPALDO_AJUSTES) {
     datos[clave] = leerValorRespaldoAjustes(clave);
@@ -4696,7 +7800,7 @@ function validarRespaldoAjustes(valor) {
     'bancos.personalizados.v1': 'arreglo',
   };
 
-  for (const clave of CLAVES_RESPALDO_AJUSTES) {
+  for (const clave of CLAVES_RESPALDO_OBLIGATORIAS_AJUSTES) {
     if (!(clave in valor.datos)) {
       return { ok: false, error: 'El respaldo está incompleto: falta una sección de datos.' };
     }
@@ -4709,6 +7813,81 @@ function validarRespaldoAjustes(valor) {
     }
     if (reglas[clave] === 'objeto' && !esObjetoPlanoAjustes(dato)) {
       return { ok: false, error: 'El respaldo tiene saldos o bancos con formato inválido.' };
+    }
+  }
+
+  // El perfil es opcional para mantener compatibilidad con respaldos anteriores.
+  if ('perfil.v1' in valor.datos) {
+    const perfilRespaldo = valor.datos['perfil.v1'];
+    if (perfilRespaldo !== null) {
+      if (
+        !esObjetoPlanoAjustes(perfilRespaldo) ||
+        ('nombre' in perfilRespaldo && typeof perfilRespaldo.nombre !== 'string') ||
+        ('foto' in perfilRespaldo && typeof perfilRespaldo.foto !== 'string')
+      ) {
+        return { ok: false, error: 'El respaldo tiene un perfil con formato inválido.' };
+      }
+    }
+  }
+
+  // Los presupuestos también son opcionales para aceptar respaldos anteriores.
+  if ('presupuestos.v1' in valor.datos) {
+    const presupuestosRespaldo = valor.datos['presupuestos.v1'];
+    if (presupuestosRespaldo !== null) {
+      const presupuestosValidos =
+        Array.isArray(presupuestosRespaldo) &&
+        presupuestosRespaldo.every(
+          (entrada) =>
+            esObjetoPlanoAjustes(entrada) &&
+            typeof entrada.categoria === 'string' &&
+            entrada.categoria.trim() !== '' &&
+            typeof entrada.limite === 'number' &&
+            Number.isFinite(entrada.limite) &&
+            entrada.limite > 0 &&
+            entrada.limite <= LIMITE_MONTO_PRESUPUESTO
+        );
+
+      if (!presupuestosValidos) {
+        return { ok: false, error: 'El respaldo tiene presupuestos con formato inválido.' };
+      }
+    }
+  }
+
+
+  // Las metas de ahorro también son opcionales para aceptar respaldos anteriores.
+  if ('metas.v1' in valor.datos) {
+    const metasRespaldo = valor.datos['metas.v1'];
+    if (metasRespaldo !== null) {
+      const metasValidas =
+        Array.isArray(metasRespaldo) && metasRespaldo.every((entrada) => esMetaValidaParaRespaldo(entrada));
+      if (!metasValidas) {
+        return { ok: false, error: 'El respaldo tiene metas de ahorro con formato inválido.' };
+      }
+    }
+  }
+
+  // Las plantillas y los recurrentes también son opcionales para aceptar respaldos anteriores.
+  if ('plantillas.v1' in valor.datos) {
+    const plantillasRespaldo = valor.datos['plantillas.v1'];
+    if (plantillasRespaldo !== null) {
+      const plantillasValidas =
+        Array.isArray(plantillasRespaldo) &&
+        plantillasRespaldo.every((entrada) => esPlantillaValidaParaRespaldo(entrada));
+      if (!plantillasValidas) {
+        return { ok: false, error: 'El respaldo tiene plantillas con formato inválido.' };
+      }
+    }
+  }
+
+  if ('recurrentes.v1' in valor.datos) {
+    const recurrentesRespaldo = valor.datos['recurrentes.v1'];
+    if (recurrentesRespaldo !== null) {
+      const recurrentesValidos =
+        Array.isArray(recurrentesRespaldo) &&
+        recurrentesRespaldo.every((entrada) => esRecurrenteValidoParaRespaldo(entrada));
+      if (!recurrentesValidos) {
+        return { ok: false, error: 'El respaldo tiene movimientos recurrentes con formato inválido.' };
+      }
     }
   }
 
@@ -4739,27 +7918,154 @@ function mostrarEstadoRespaldoAjustes(texto, esError = false) {
   ajustesRespaldoEstado.classList.toggle('ajustes-estado-error', Boolean(esError) && Boolean(texto));
 }
 
+function esDispositivoIOS() {
+  const ua = navigator.userAgent || '';
+  return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function descargarRespaldoAjustes(contenido, nombreArchivo) {
+  const blob = new Blob([contenido], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const enlace = document.createElement('a');
+  enlace.href = url;
+  enlace.download = nombreArchivo;
+  enlace.rel = 'noopener';
+  enlace.style.display = 'none';
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function exportarRespaldoAjustes() {
   try {
     const respaldo = crearRespaldoAjustes();
-    const blob = new Blob([JSON.stringify(respaldo, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const enlace = document.createElement('a');
+    const contenido = JSON.stringify(respaldo, null, 2);
     const ahora = new Date();
     const fecha = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(
       ahora.getDate()
     ).padStart(2, '0')}`;
-    enlace.href = url;
-    enlace.download = `respaldo-gastos-${fecha}.json`;
-    enlace.rel = 'noopener';
-    enlace.style.display = 'none';
-    document.body.appendChild(enlace);
-    enlace.click();
-    enlace.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const nombreArchivo = `respaldo-gastos-${fecha}.json`;
+
+    // En iPhone/iPad el anchor con download y blob: no guarda en WKWebView.
+    // Se usa la hoja de compartir nativa para ofrecer "Guardar en Archivos".
+    if (esDispositivoIOS()) {
+      const archivo = new File([contenido], nombreArchivo, { type: 'application/json' });
+      const puedeCompartir =
+        typeof navigator.share === 'function' &&
+        typeof navigator.canShare === 'function' &&
+        navigator.canShare({ files: [archivo] });
+
+      if (puedeCompartir) {
+        botonExportarAjustes.disabled = true;
+        mostrarEstadoRespaldoAjustes('');
+        const compartir = navigator.share({ files: [archivo] });
+
+        Promise.resolve(compartir)
+          .then(() => {
+            mostrarEstadoRespaldoAjustes('Copia de seguridad exportada.');
+          })
+          .catch((error) => {
+            if (error && error.name === 'AbortError') {
+              mostrarEstadoRespaldoAjustes('Exportación cancelada.');
+              return;
+            }
+            mostrarEstadoRespaldoAjustes('No se pudo exportar la copia de seguridad.', true);
+          })
+          .finally(() => {
+            botonExportarAjustes.disabled = false;
+          });
+        return;
+      }
+
+      mostrarEstadoRespaldoAjustes(
+        'No se pudo abrir la opción para guardar la copia de seguridad.',
+        true
+      );
+      return;
+    }
+
+    descargarRespaldoAjustes(contenido, nombreArchivo);
     mostrarEstadoRespaldoAjustes('Copia de seguridad exportada.');
   } catch (error) {
+    botonExportarAjustes.disabled = false;
     mostrarEstadoRespaldoAjustes('No se pudo exportar la copia de seguridad.', true);
+  }
+}
+
+function mostrarEstadoExcelAjustes(texto, esError = false) {
+  ajustesExcelEstado.textContent = texto;
+  ajustesExcelEstado.classList.toggle('ajustes-estado-error', Boolean(esError) && Boolean(texto));
+}
+
+function descargarArchivoExcelAjustes(contenido, nombreArchivo) {
+  const blob = new Blob([contenido], { type: MIME_EXCEL });
+  const url = URL.createObjectURL(blob);
+  const enlace = document.createElement('a');
+  enlace.href = url;
+  enlace.download = nombreArchivo;
+  enlace.rel = 'noopener';
+  enlace.style.display = 'none';
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportarMovimientosExcelAjustes() {
+  try {
+    const movimientos = obtenerMovimientos();
+    if (movimientos.length === 0) {
+      mostrarEstadoExcelAjustes('Todavía no hay movimientos para exportar.', true);
+      return;
+    }
+
+    const contenido = crearExcelMovimientos(movimientos, { nombreBanco: nombreVisibleBanco });
+    const nombreArchivo = obtenerNombreArchivoExcelMovimientos();
+    const mensajeExito =
+      movimientos.length === 1
+        ? 'Archivo de Excel exportado con 1 movimiento.'
+        : `Archivo de Excel exportado con ${movimientos.length} movimientos.`;
+
+    // En iPhone/iPad se usa la hoja de compartir nativa para ofrecer "Guardar en Archivos".
+    if (esDispositivoIOS()) {
+      const archivo = new File([contenido], nombreArchivo, { type: MIME_EXCEL });
+      const puedeCompartir =
+        typeof navigator.share === 'function' &&
+        typeof navigator.canShare === 'function' &&
+        navigator.canShare({ files: [archivo] });
+
+      if (puedeCompartir) {
+        botonExportarExcelAjustes.disabled = true;
+        mostrarEstadoExcelAjustes('');
+        const compartir = navigator.share({ files: [archivo] });
+
+        Promise.resolve(compartir)
+          .then(() => {
+            mostrarEstadoExcelAjustes(mensajeExito);
+          })
+          .catch((error) => {
+            if (error && error.name === 'AbortError') {
+              mostrarEstadoExcelAjustes('Exportación cancelada.');
+              return;
+            }
+            mostrarEstadoExcelAjustes('No se pudo exportar el archivo de Excel.', true);
+          })
+          .finally(() => {
+            botonExportarExcelAjustes.disabled = false;
+          });
+        return;
+      }
+
+      mostrarEstadoExcelAjustes('No se pudo abrir la opción para guardar el archivo de Excel.', true);
+      return;
+    }
+
+    descargarArchivoExcelAjustes(contenido, nombreArchivo);
+    mostrarEstadoExcelAjustes(mensajeExito);
+  } catch (error) {
+    botonExportarExcelAjustes.disabled = false;
+    mostrarEstadoExcelAjustes('No se pudo exportar el archivo de Excel.', true);
   }
 }
 
@@ -4823,6 +8129,7 @@ function abrirDialogoAjustes() {
   }
 
   ajustesEditorCategoria.hidden = true;
+  ajustesEditorPresupuestos.hidden = true;
   ajustesVistaPrincipal.hidden = false;
   ajustesCategoriaError.textContent = '';
   ajustesCategoriaEditandoId = '';
@@ -4831,43 +8138,74 @@ function abrirDialogoAjustes() {
   ajustesIconosConsulta = '';
   ajustesIconosCategoriaActiva = 'Todos';
   ajustesIconoCategoria.value = 'Todos';
+  ajustesPresupuestosError.textContent = '';
+  mostrarEstadoPresupuestosAjustes('');
   mostrarEstadoRespaldoAjustes('');
+  mostrarEstadoExcelAjustes('');
+  mostrarEstadoPlantillasAjustes('');
+  mostrarEstadoRecurrentesAjustes('');
   ajustesImportarArchivo.value = '';
   ajustesVersion.textContent = `Versión ${VERSION_APLICACION_AJUSTES}`;
   renderizarCategoriasAjustes();
+  renderizarResumenPresupuestosAjustes();
+  renderizarPlantillasAjustes();
+  renderizarRecurrentesAjustes();
+  inicializarFaceIdAjustes();
+  inicializarRecordatorioAjustes();
   dialogoAjustes.scrollTop = 0;
   dialogoAjustes.returnValue = '';
+  dialogoAjustes.classList.remove('cerrando');
   dialogoAjustes.showModal();
   ajustesTitulo.focus({ preventScroll: true });
 }
 
 /* ---------- Eventos de Ajustes ---------- */
 
+function cerrarDialogoAjustes() {
+  return cerrarDialogoAnimado(dialogoAjustes, {
+    valorRetorno: 'cancelar',
+    nombreAnimacion: 'dialogo-ajustes-salir',
+  });
+}
+
 botonAjustes.addEventListener('click', abrirDialogoAjustes);
 
 botonCerrarAjustes.addEventListener('click', () => {
-  if (dialogoAjustes.open) {
-    dialogoAjustes.close();
-  }
+  cerrarDialogoAjustes();
 });
 
 dialogoAjustes.addEventListener('cancel', (evento) => {
-  if (!ajustesEditorCategoria.hidden) {
-    evento.preventDefault();
-    cerrarEditorCategoriaAjustes();
+  evento.preventDefault();
+  if (!ajustesEditorPresupuestos.hidden) {
+    volverDeEditorPresupuestosAjustes();
+    return;
   }
+  if (!ajustesEditorCategoria.hidden) {
+    cerrarEditorCategoriaAjustes();
+    return;
+  }
+  cerrarDialogoAjustes();
 });
 
 dialogoAjustes.addEventListener('close', () => {
+  dialogoAjustes.classList.remove('cerrando');
   if (dialogoAjustes.open) {
     return;
   }
   ajustesEditorCategoria.hidden = true;
+  ajustesEditorPresupuestos.hidden = true;
   ajustesVistaPrincipal.hidden = false;
   ajustesCategoriaError.textContent = '';
   ajustesCategoriaEditandoId = '';
+  ajustesPresupuestosError.textContent = '';
+  mostrarEstadoPresupuestosAjustes('');
   mostrarEstadoRespaldoAjustes('');
+  mostrarEstadoExcelAjustes('');
   ajustesImportarArchivo.value = '';
+  mostrarMensajeRecordatorio('');
+  mostrarEstadoPlantillasAjustes('');
+  mostrarEstadoRecurrentesAjustes('');
+  limpiarFaceIdAjustes();
 });
 
 botonNuevaCategoriaAjustes.addEventListener('click', () => {
@@ -4877,6 +8215,125 @@ botonNuevaCategoriaAjustes.addEventListener('click', () => {
 botonVolverEditorAjustes.addEventListener('click', cerrarEditorCategoriaAjustes);
 botonCancelarCategoriaAjustes.addEventListener('click', cerrarEditorCategoriaAjustes);
 botonGuardarCategoriaAjustes.addEventListener('click', guardarCategoriaAjustes);
+
+botonConfigurarPresupuestos.addEventListener('click', abrirEditorPresupuestosAjustes);
+botonVolverEditorPresupuestos.addEventListener('click', volverDeEditorPresupuestosAjustes);
+botonCancelarPresupuestos.addEventListener('click', volverDeEditorPresupuestosAjustes);
+botonGuardarPresupuestos.addEventListener('click', guardarPresupuestosAjustes);
+
+botonNuevaPlantillaAjustes.addEventListener('click', () => {
+  abrirEditorPlantilla();
+});
+
+botonNuevoRecurrenteAjustes.addEventListener('click', () => {
+  abrirEditorRecurrente();
+});
+
+plantillasMovimientoLista.addEventListener('click', (evento) => {
+  const boton = evento.target.closest('.plantilla-chip');
+  if (!boton) {
+    return;
+  }
+  aplicarPlantillaMovimiento(boton.dataset.plantillaId);
+});
+
+ajustesPlantillasLista.addEventListener('click', (evento) => {
+  const boton = evento.target.closest('[data-accion-plantilla]');
+  if (!boton) {
+    return;
+  }
+
+  const id = boton.dataset.plantillaId;
+  if (boton.dataset.accionPlantilla === 'editar') {
+    abrirEditorPlantilla(id);
+    return;
+  }
+
+  if (boton.dataset.accionPlantilla === 'eliminar') {
+    const plantilla = obtenerPlantilla(id);
+    if (!plantilla) {
+      renderizarPlantillasAjustes();
+      return;
+    }
+
+    abrirConfirmacionAjustes({
+      titulo: '¿Eliminar plantilla?',
+      mensaje: `“${plantilla.nombre}” se eliminará de tus plantillas.`,
+      textoConfirmar: 'Eliminar',
+      claseConfirmar: 'boton-peligro',
+      alConfirmar: () => {
+        const eliminada = eliminarPlantilla(id);
+        renderizarPlantillasAjustes();
+        renderizarPlantillasMovimiento();
+        mostrarEstadoPlantillasAjustes(eliminada ? 'Plantilla eliminada.' : '');
+      },
+    });
+  }
+});
+
+ajustesRecurrentesLista.addEventListener('click', (evento) => {
+  const boton = evento.target.closest('[data-accion-recurrente]');
+  if (!boton) {
+    return;
+  }
+
+  const id = boton.dataset.recurrenteId;
+  const accion = boton.dataset.accionRecurrente;
+
+  if (accion === 'editar') {
+    abrirEditorRecurrente(id);
+    return;
+  }
+
+  if (accion === 'estado') {
+    const regla = obtenerRecurrente(id);
+    if (!regla) {
+      renderizarRecurrentesAjustes();
+      return;
+    }
+
+    try {
+      const actualizada = cambiarEstadoRecurrente(id, !regla.activo);
+      renderizarRecurrentesAjustes();
+      if (actualizada.activo) {
+        const creados = procesarRecurrentesPendientes();
+        renderizarRecurrentesAjustes();
+        mostrarEstadoRecurrentesAjustes(
+          creados > 0 ? 'Recurrente reactivado. Se registró un movimiento.' : 'Recurrente reactivado.'
+        );
+      } else {
+        mostrarEstadoRecurrentesAjustes('Recurrente pausado.');
+      }
+    } catch (error) {
+      mostrarEstadoRecurrentesAjustes(
+        error && error.message ? error.message : 'No se pudo actualizar el recurrente.',
+        true
+      );
+    }
+    return;
+  }
+
+  if (accion === 'eliminar') {
+    const regla = obtenerRecurrente(id);
+    if (!regla) {
+      renderizarRecurrentesAjustes();
+      return;
+    }
+
+    const nombreRegla = nombreVisibleRecurrente(regla);
+    abrirConfirmacionAjustes({
+      titulo: '¿Eliminar recurrente?',
+      mensaje: `“${nombreRegla}” se eliminará. Los movimientos ya registrados no se modifican.`,
+      textoConfirmar: 'Eliminar',
+      claseConfirmar: 'boton-peligro',
+      alConfirmar: () => {
+        const eliminado = eliminarRecurrente(id);
+        renderizarRecurrentesAjustes();
+        mostrarEstadoRecurrentesAjustes(eliminado ? 'Recurrente eliminado.' : '');
+      },
+    });
+  }
+});
 
 for (const boton of botonesTipoCategoriaAjustes) {
   boton.addEventListener('click', () => {
@@ -4936,6 +8393,7 @@ ajustesIconosGrid.addEventListener('click', (evento) => {
 });
 
 botonExportarAjustes.addEventListener('click', exportarRespaldoAjustes);
+botonExportarExcelAjustes.addEventListener('click', exportarMovimientosExcelAjustes);
 
 botonImportarAjustes.addEventListener('click', () => {
   ajustesImportarArchivo.click();
@@ -4951,3 +8409,773 @@ ajustesImportarArchivo.addEventListener('change', (evento) => {
 poblarCategoriasIconosAjustes();
 ajustesVersion.textContent = `Versión ${VERSION_APLICACION_AJUSTES}`;
 renderizarCategoriasAjustes();
+renderizarPlantillasAjustes();
+renderizarRecurrentesAjustes();
+
+/* ---------- Recordatorio diario (notificaciones locales) ---------- */
+
+function obtenerMensajeErrorRecordatorio(error) {
+  const mensaje = error && typeof error.message === 'string' ? error.message.trim() : '';
+  return mensaje || 'No se pudo actualizar el recordatorio. Inténtalo de nuevo.';
+}
+
+function mostrarMensajeRecordatorio(texto = '', esError = false) {
+  ajustesRecordatorioMensaje.textContent = texto;
+  ajustesRecordatorioMensaje.classList.toggle('ajustes-estado-error', Boolean(esError && texto));
+}
+
+function sincronizarControlesRecordatorio() {
+  const nativo = notificacionesNativasDisponibles();
+  ajustesRecordatorioPreferencias = obtenerPreferenciasRecordatorio();
+  ajustesRecordatorioHora.value = ajustesRecordatorioPreferencias.hora;
+  ajustesRecordatorioActivo.checked = nativo ? ajustesRecordatorioPreferencias.activo : false;
+  if (!nativo) {
+    ajustesRecordatorioPermiso = 'unsupported';
+  }
+}
+
+function actualizarControlesRecordatorio() {
+  const nativo = notificacionesNativasDisponibles();
+  const { activo, hora } = ajustesRecordatorioPreferencias;
+  let resumen = 'Desactivado';
+
+  if (!nativo) {
+    resumen = 'Solo disponible en la app de iPhone';
+  } else if (activo) {
+    resumen =
+      ajustesRecordatorioPermiso === 'denied'
+        ? 'Permiso desactivado en Ajustes de iOS'
+        : `Todos los días a las ${hora}`;
+  }
+
+  ajustesRecordatorioResumen.textContent = resumen;
+
+  const bloqueado = !nativo || ajustesRecordatorioProcesando;
+  ajustesRecordatorioActivo.disabled = bloqueado;
+  ajustesRecordatorioHora.disabled = bloqueado;
+  botonProbarRecordatorio.disabled = bloqueado;
+  botonAbrirAjustesNotificaciones.hidden = !nativo || ajustesRecordatorioPermiso !== 'denied';
+}
+
+async function refrescarPermisoRecordatorio() {
+  if (!notificacionesNativasDisponibles()) {
+    ajustesRecordatorioPermiso = 'unsupported';
+    actualizarControlesRecordatorio();
+    return 'unsupported';
+  }
+
+  try {
+    ajustesRecordatorioPermiso = await obtenerEstadoPermisoNotificaciones();
+    if (ajustesRecordatorioPermiso === 'granted' && ajustesRecordatorioPreferencias.activo) {
+      try {
+        await programarRecordatorioDiario(ajustesRecordatorioPreferencias.hora);
+      } catch (errorProgramar) {}
+    }
+  } catch (error) {
+    // Se conserva el último estado conocido y se reintenta en la siguiente acción.
+  }
+
+  actualizarControlesRecordatorio();
+  return ajustesRecordatorioPermiso;
+}
+
+async function asegurarPermisoRecordatorio() {
+  let permiso = await obtenerEstadoPermisoNotificaciones();
+  if (permiso === 'prompt') {
+    permiso = await solicitarPermisoNotificaciones();
+  }
+
+  ajustesRecordatorioPermiso = permiso;
+  actualizarControlesRecordatorio();
+  return permiso;
+}
+
+function inicializarRecordatorioAjustes() {
+  sincronizarControlesRecordatorio();
+  mostrarMensajeRecordatorio('');
+  actualizarControlesRecordatorio();
+  if (notificacionesNativasDisponibles()) {
+    refrescarPermisoRecordatorio();
+  }
+}
+
+async function manejarCambioRecordatorioActivo() {
+  if (ajustesRecordatorioProcesando) {
+    ajustesRecordatorioActivo.checked = ajustesRecordatorioPreferencias.activo;
+    return;
+  }
+
+  if (!notificacionesNativasDisponibles()) {
+    ajustesRecordatorioActivo.checked = false;
+    actualizarControlesRecordatorio();
+    return;
+  }
+
+  const activar = ajustesRecordatorioActivo.checked;
+  ajustesRecordatorioProcesando = true;
+  mostrarMensajeRecordatorio('');
+  actualizarControlesRecordatorio();
+
+  try {
+    if (activar) {
+      const permiso = await asegurarPermisoRecordatorio();
+      if (permiso !== 'granted') {
+        ajustesRecordatorioActivo.checked = false;
+        mostrarMensajeRecordatorio('Activa las notificaciones para Zent en los Ajustes de iOS.', true);
+        return;
+      }
+
+      const hora =
+        validarHoraRecordatorio(ajustesRecordatorioHora.value) || HORA_RECORDATORIO_PREDETERMINADA;
+      ajustesRecordatorioHora.value = hora;
+      await programarRecordatorioDiario(hora);
+      ajustesRecordatorioPreferencias = guardarPreferenciasRecordatorio({ activo: true, hora });
+      ajustesRecordatorioActivo.checked = true;
+      mostrarMensajeRecordatorio(`Recordatorio activado para las ${hora}.`);
+    } else {
+      await cancelarRecordatorioDiario();
+      const hora =
+        validarHoraRecordatorio(ajustesRecordatorioHora.value) || ajustesRecordatorioPreferencias.hora;
+      ajustesRecordatorioPreferencias = guardarPreferenciasRecordatorio({ activo: false, hora });
+      ajustesRecordatorioActivo.checked = false;
+      mostrarMensajeRecordatorio('Recordatorio desactivado.');
+    }
+  } catch (error) {
+    if (activar) {
+      ajustesRecordatorioActivo.checked = false;
+      try {
+        await cancelarRecordatorioDiario();
+      } catch (errorCancelar) {}
+    } else {
+      ajustesRecordatorioActivo.checked = ajustesRecordatorioPreferencias.activo;
+      try {
+        await programarRecordatorioDiario(ajustesRecordatorioPreferencias.hora);
+      } catch (errorProgramar) {}
+    }
+    mostrarMensajeRecordatorio(obtenerMensajeErrorRecordatorio(error), true);
+  } finally {
+    ajustesRecordatorioProcesando = false;
+    actualizarControlesRecordatorio();
+  }
+}
+
+async function manejarCambioHoraRecordatorio() {
+  if (ajustesRecordatorioProcesando) {
+    ajustesRecordatorioHora.value = ajustesRecordatorioPreferencias.hora;
+    return;
+  }
+
+  if (!notificacionesNativasDisponibles()) {
+    ajustesRecordatorioHora.value = ajustesRecordatorioPreferencias.hora;
+    actualizarControlesRecordatorio();
+    return;
+  }
+
+  const horaAnterior = ajustesRecordatorioPreferencias.hora;
+  const hora = validarHoraRecordatorio(ajustesRecordatorioHora.value);
+  if (!hora) {
+    ajustesRecordatorioHora.value = horaAnterior;
+    mostrarMensajeRecordatorio('Elige una hora válida para el recordatorio.', true);
+    return;
+  }
+
+  if (!ajustesRecordatorioPreferencias.activo) {
+    try {
+      ajustesRecordatorioPreferencias = guardarPreferenciasRecordatorio({ activo: false, hora });
+      ajustesRecordatorioHora.value = hora;
+      mostrarMensajeRecordatorio(`Hora guardada: ${hora}.`);
+    } catch (error) {
+      ajustesRecordatorioHora.value = horaAnterior;
+      mostrarMensajeRecordatorio(obtenerMensajeErrorRecordatorio(error), true);
+    }
+    actualizarControlesRecordatorio();
+    return;
+  }
+
+  ajustesRecordatorioProcesando = true;
+  mostrarMensajeRecordatorio('');
+  actualizarControlesRecordatorio();
+
+  try {
+    const permiso = await asegurarPermisoRecordatorio();
+    if (permiso !== 'granted') {
+      ajustesRecordatorioHora.value = horaAnterior;
+      mostrarMensajeRecordatorio('Activa las notificaciones para Zent en los Ajustes de iOS.', true);
+      return;
+    }
+
+    await programarRecordatorioDiario(hora);
+    ajustesRecordatorioPreferencias = guardarPreferenciasRecordatorio({ activo: true, hora });
+    ajustesRecordatorioHora.value = hora;
+    mostrarMensajeRecordatorio(`Recordatorio actualizado a las ${hora}.`);
+  } catch (error) {
+    ajustesRecordatorioHora.value = horaAnterior;
+    try {
+      await programarRecordatorioDiario(horaAnterior);
+    } catch (errorRestaurar) {}
+    mostrarMensajeRecordatorio(obtenerMensajeErrorRecordatorio(error), true);
+  } finally {
+    ajustesRecordatorioProcesando = false;
+    actualizarControlesRecordatorio();
+  }
+}
+
+async function probarNotificacionRecordatorio() {
+  if (ajustesRecordatorioProcesando) {
+    return;
+  }
+
+  if (!notificacionesNativasDisponibles()) {
+    mostrarMensajeRecordatorio('Las notificaciones solo están disponibles en la app de iPhone.', true);
+    return;
+  }
+
+  ajustesRecordatorioProcesando = true;
+  mostrarMensajeRecordatorio('');
+  actualizarControlesRecordatorio();
+
+  try {
+    const permiso = await asegurarPermisoRecordatorio();
+    if (permiso !== 'granted') {
+      mostrarMensajeRecordatorio('Activa las notificaciones para Zent en los Ajustes de iOS.', true);
+      return;
+    }
+
+    await enviarNotificacionPrueba();
+    mostrarMensajeRecordatorio('Te enviaremos una notificación de prueba en unos segundos.');
+  } catch (error) {
+    mostrarMensajeRecordatorio(obtenerMensajeErrorRecordatorio(error), true);
+  } finally {
+    ajustesRecordatorioProcesando = false;
+    actualizarControlesRecordatorio();
+  }
+}
+
+async function manejarAbrirAjustesRecordatorio() {
+  try {
+    await abrirAjustesNotificaciones();
+  } catch (error) {
+    mostrarMensajeRecordatorio(obtenerMensajeErrorRecordatorio(error), true);
+  }
+}
+
+async function sincronizarRecordatorioAlIniciar() {
+  if (!notificacionesNativasDisponibles()) {
+    ajustesRecordatorioPermiso = 'unsupported';
+    actualizarControlesRecordatorio();
+    return;
+  }
+
+  try {
+    const permiso = await obtenerEstadoPermisoNotificaciones();
+    ajustesRecordatorioPermiso = permiso;
+    if (permiso === 'granted' && ajustesRecordatorioPreferencias.activo) {
+      await programarRecordatorioDiario(ajustesRecordatorioPreferencias.hora);
+    }
+  } catch (error) {
+    // Si falla la comprobación inicial, se reintenta al abrir Ajustes.
+  }
+
+  actualizarControlesRecordatorio();
+}
+
+ajustesRecordatorioActivo.addEventListener('change', manejarCambioRecordatorioActivo);
+ajustesRecordatorioHora.addEventListener('change', manejarCambioHoraRecordatorio);
+botonProbarRecordatorio.addEventListener('click', probarNotificacionRecordatorio);
+botonAbrirAjustesNotificaciones.addEventListener('click', manejarAbrirAjustesRecordatorio);
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && dialogoAjustes.open && !dialogoAjustes.classList.contains('cerrando')) {
+    refrescarPermisoRecordatorio();
+  }
+});
+
+sincronizarControlesRecordatorio();
+actualizarControlesRecordatorio();
+sincronizarRecordatorioAlIniciar();
+
+/* ============================================================
+   Perfil (icono de Inicio)
+   ============================================================ */
+
+function pintarAvatarPerfil(elemento, perfil) {
+  if (!elemento) {
+    return;
+  }
+
+  const nombre = perfil && typeof perfil.nombre === 'string' ? perfil.nombre.trim() : '';
+  const foto = perfil && typeof perfil.foto === 'string' ? perfil.foto.trim() : '';
+  elemento.removeAttribute('style');
+  elemento.replaceChildren();
+
+  if (foto) {
+    const imagen = document.createElement('img');
+    imagen.src = foto;
+    imagen.alt = '';
+    imagen.decoding = 'async';
+    elemento.appendChild(imagen);
+    return;
+  }
+
+  if (nombre) {
+    elemento.style.background = obtenerFondoAvatarPerfil(nombre);
+    const iniciales = document.createElement('span');
+    iniciales.className = 'avatar-iniciales';
+    iniciales.textContent = inicialesPerfil(nombre);
+    elemento.appendChild(iniciales);
+    return;
+  }
+
+  elemento.innerHTML = SVG_AVATAR_PERFIL;
+}
+
+function actualizarAvatarInicio() {
+  pintarAvatarPerfil(avatarInicio, perfilActual);
+}
+
+function actualizarPerfilInicio() {
+  actualizarSaludo();
+  actualizarAvatarInicio();
+}
+
+function actualizarBotonesFotoPerfil() {
+  const tieneFoto = Boolean(perfilBorrador.foto);
+  perfilElegirFoto.textContent = tieneFoto ? 'Cambiar foto' : 'Elegir foto';
+  perfilQuitarFoto.hidden = !tieneFoto;
+  perfilElegirFoto.disabled = perfilFotoProcesando;
+  perfilQuitarFoto.disabled = perfilFotoProcesando;
+}
+
+function renderizarVistaPreviaPerfil() {
+  pintarAvatarPerfil(perfilAvatar, perfilBorrador);
+  perfilPreviewSaludo.textContent = saludoConNombre(perfilBorrador.nombre);
+  actualizarBotonesFotoPerfil();
+}
+
+function abrirVistaPerfil() {
+  perfilFotoProcesoId += 1;
+  perfilFotoProcesando = false;
+  perfilBorrador = { nombre: perfilActual.nombre, foto: perfilActual.foto };
+  perfilNombreInput.value = perfilBorrador.nombre;
+  perfilFotoArchivo.value = '';
+  perfilError.textContent = '';
+  perfilEstado.textContent = '';
+  renderizarVistaPreviaPerfil();
+
+  vistaInicio.hidden = true;
+  vistaCards.hidden = true;
+  vistaStats.hidden = true;
+  vistaHistorial.hidden = true;
+  vistaPerfil.hidden = false;
+  barraInferior.hidden = true;
+  document.body.classList.remove('billetera-abierta');
+  window.scrollTo(0, 0);
+  perfilVolver.focus({ preventScroll: true });
+}
+
+function cerrarVistaPerfil() {
+  perfilFotoProcesoId += 1;
+  perfilFotoProcesando = false;
+  perfilBorrador = { nombre: perfilActual.nombre, foto: perfilActual.foto };
+  perfilFotoArchivo.value = '';
+  perfilError.textContent = '';
+  perfilEstado.textContent = '';
+  mostrarVista('inicio');
+  botonAbrirPerfil.focus({ preventScroll: true });
+}
+
+function manejarCambioNombrePerfil() {
+  perfilBorrador.nombre = perfilNombreInput.value;
+  perfilError.textContent = '';
+  perfilEstado.textContent = '';
+  renderizarVistaPreviaPerfil();
+}
+
+function manejarCambioFotoPerfil() {
+  const archivo = perfilFotoArchivo.files && perfilFotoArchivo.files[0];
+  perfilFotoArchivo.value = '';
+  if (!archivo) {
+    return;
+  }
+
+  const procesoId = ++perfilFotoProcesoId;
+  perfilFotoProcesando = true;
+  perfilError.textContent = '';
+  perfilEstado.textContent = '';
+  actualizarBotonesFotoPerfil();
+
+  crearFotoPerfilDataUrl(archivo)
+    .then((foto) => {
+      if (procesoId !== perfilFotoProcesoId || vistaPerfil.hidden) {
+        return;
+      }
+      perfilBorrador.foto = foto;
+      renderizarVistaPreviaPerfil();
+    })
+    .catch((error) => {
+      if (procesoId !== perfilFotoProcesoId || vistaPerfil.hidden) {
+        return;
+      }
+      perfilError.textContent =
+        error && error.message ? error.message : 'No se pudo procesar la imagen.';
+    })
+    .finally(() => {
+      if (procesoId !== perfilFotoProcesoId) {
+        return;
+      }
+      perfilFotoProcesando = false;
+      actualizarBotonesFotoPerfil();
+    });
+}
+
+function quitarFotoPerfilBorrador() {
+  if (perfilFotoProcesando || !perfilBorrador.foto) {
+    return;
+  }
+  perfilBorrador.foto = '';
+  perfilError.textContent = '';
+  perfilEstado.textContent = '';
+  renderizarVistaPreviaPerfil();
+}
+
+function guardarPerfilDesdeFormulario(evento) {
+  evento.preventDefault();
+
+  if (perfilFotoProcesando) {
+    perfilEstado.textContent = '';
+    perfilError.textContent = 'Espera a que termine de procesarse la foto.';
+    return;
+  }
+
+  perfilError.textContent = '';
+  perfilEstado.textContent = '';
+
+  try {
+    const guardado = guardarPerfil({
+      nombre: perfilNombreInput.value,
+      foto: perfilBorrador.foto,
+    });
+    perfilActual = { ...guardado };
+    perfilBorrador = { ...guardado };
+    perfilNombreInput.value = guardado.nombre;
+    renderizarVistaPreviaPerfil();
+    actualizarPerfilInicio();
+    perfilEstado.textContent = 'Cambios guardados.';
+  } catch (error) {
+    perfilError.textContent = error && error.message ? error.message : 'No se pudo guardar el perfil.';
+    perfilNombreInput.focus({ preventScroll: true });
+  }
+}
+
+function solicitarRestablecerPerfil() {
+  if (perfilFotoProcesando) {
+    return;
+  }
+
+  abrirConfirmacionAjustes({
+    titulo: '¿Restablecer perfil?',
+    mensaje:
+      'Se quitarán tu foto y tu nombre personalizado. El saludo de Inicio volverá a ser el predeterminado.',
+    textoConfirmar: 'Restablecer',
+    claseConfirmar: 'boton-peligro',
+    alConfirmar: () => {
+      perfilFotoProcesoId += 1;
+      perfilFotoProcesando = false;
+      restablecerPerfil();
+      perfilActual = obtenerPerfil();
+      perfilBorrador = { ...perfilActual };
+      perfilNombreInput.value = '';
+      perfilFotoArchivo.value = '';
+      perfilError.textContent = '';
+      renderizarVistaPreviaPerfil();
+      actualizarPerfilInicio();
+      perfilEstado.textContent = 'Perfil restablecido.';
+    },
+  });
+}
+
+botonAbrirPerfil.addEventListener('click', abrirVistaPerfil);
+perfilVolver.addEventListener('click', cerrarVistaPerfil);
+perfilNombreInput.addEventListener('input', manejarCambioNombrePerfil);
+perfilElegirFoto.addEventListener('click', () => {
+  if (perfilFotoProcesando) {
+    return;
+  }
+  perfilFotoArchivo.click();
+});
+perfilFotoArchivo.addEventListener('change', manejarCambioFotoPerfil);
+perfilQuitarFoto.addEventListener('click', quitarFotoPerfilBorrador);
+formularioPerfil.addEventListener('submit', guardarPerfilDesdeFormulario);
+perfilRestablecer.addEventListener('click', solicitarRestablecerPerfil);
+
+document.addEventListener('keydown', (evento) => {
+  if (evento.key !== 'Escape' || vistaPerfil.hidden || evento.defaultPrevented) {
+    return;
+  }
+  if (document.querySelector('dialog[open]')) {
+    return;
+  }
+  evento.preventDefault();
+  cerrarVistaPerfil();
+});
+
+actualizarPerfilInicio();
+
+
+/* ============================================================
+   Bloqueo opcional con Face ID
+   ============================================================ */
+
+const dialogoBloqueo = document.querySelector('#dialogo-bloqueo');
+const bloqueoTitulo = document.querySelector('#bloqueo-titulo');
+const bloqueoMensaje = document.querySelector('#bloqueo-mensaje');
+const botonDesbloquearFaceId = document.querySelector('#boton-desbloquear-faceid');
+const ajustesFaceIdActivo = document.querySelector('#ajustes-faceid-activo');
+const ajustesFaceIdResumen = document.querySelector('#ajustes-faceid-resumen');
+const ajustesFaceIdMensaje = document.querySelector('#ajustes-faceid-mensaje');
+
+let preferenciasSeguridad = obtenerPreferenciasSeguridad();
+let bloqueoFaceIdActivo = false;
+let autenticacionFaceIdEnCurso = false;
+let ajustesFaceIdProcesando = false;
+
+function mostrarMensajeBloqueoFaceId(texto = '', esError = false) {
+  if (!bloqueoMensaje) {
+    return;
+  }
+  bloqueoMensaje.textContent = texto;
+  bloqueoMensaje.classList.toggle('bloqueo-mensaje-error', Boolean(esError && texto));
+}
+
+function actualizarBotonDesbloqueoFaceId() {
+  if (!botonDesbloquearFaceId) {
+    return;
+  }
+  botonDesbloquearFaceId.disabled = autenticacionFaceIdEnCurso;
+  botonDesbloquearFaceId.textContent = autenticacionFaceIdEnCurso
+    ? 'Comprobando…'
+    : 'Desbloquear con Face ID';
+}
+
+function mostrarPantallaBloqueo() {
+  if (!dialogoBloqueo) {
+    return;
+  }
+
+  bloqueoFaceIdActivo = true;
+  document.documentElement.classList.add('bloqueo-faceid-activo');
+  document.body.classList.add('bloqueo-faceid-activo');
+  if (!dialogoBloqueo.open) {
+    dialogoBloqueo.showModal();
+    if (bloqueoTitulo) {
+      bloqueoTitulo.focus({ preventScroll: true });
+    }
+  }
+  actualizarBotonDesbloqueoFaceId();
+}
+
+function desbloquearAplicacion() {
+  bloqueoFaceIdActivo = false;
+  document.documentElement.classList.remove('bloqueo-faceid-activo');
+  document.body.classList.remove('bloqueo-faceid-activo');
+  if (dialogoBloqueo && dialogoBloqueo.open) {
+    dialogoBloqueo.close('desbloqueado');
+  }
+  mostrarMensajeBloqueoFaceId('');
+  actualizarBotonDesbloqueoFaceId();
+}
+
+async function solicitarDesbloqueoFaceId() {
+  if (!bloqueoFaceIdActivo || autenticacionFaceIdEnCurso || document.hidden) {
+    return;
+  }
+
+  if (!seguridadNativaDisponible()) {
+    mostrarMensajeBloqueoFaceId('Face ID solo está disponible en la app de iPhone.', true);
+    return;
+  }
+
+  autenticacionFaceIdEnCurso = true;
+  mostrarMensajeBloqueoFaceId('');
+  actualizarBotonDesbloqueoFaceId();
+
+  try {
+    await autenticarConFaceId('Desbloquea Zent para ver tus finanzas.');
+    if (bloqueoFaceIdActivo) {
+      desbloquearAplicacion();
+    }
+  } catch (error) {
+    if (esCancelacionFaceId(error)) {
+      mostrarMensajeBloqueoFaceId('Desbloqueo cancelado. Toca el botón para intentarlo de nuevo.', false);
+    } else {
+      mostrarMensajeBloqueoFaceId(
+        (error && error.message) || 'No se pudo verificar tu identidad. Inténtalo de nuevo.',
+        true
+      );
+    }
+  } finally {
+    autenticacionFaceIdEnCurso = false;
+    actualizarBotonDesbloqueoFaceId();
+  }
+}
+
+function mostrarMensajeFaceIdAjustes(texto = '', esError = false) {
+  if (!ajustesFaceIdMensaje) {
+    return;
+  }
+  ajustesFaceIdMensaje.textContent = texto;
+  ajustesFaceIdMensaje.classList.toggle('ajustes-estado-error', Boolean(esError && texto));
+}
+
+function sincronizarControlesFaceId() {
+  if (!ajustesFaceIdActivo) {
+    return;
+  }
+
+  const nativo = seguridadNativaDisponible();
+  if (!ajustesFaceIdProcesando) {
+    ajustesFaceIdActivo.checked = nativo && preferenciasSeguridad.faceIdActivo;
+  }
+  ajustesFaceIdActivo.disabled = !nativo || ajustesFaceIdProcesando;
+
+  if (!ajustesFaceIdResumen) {
+    return;
+  }
+
+  if (!nativo) {
+    ajustesFaceIdResumen.textContent = 'Solo disponible en la app de iPhone';
+  } else if (ajustesFaceIdProcesando) {
+    ajustesFaceIdResumen.textContent = 'Comprobando…';
+  } else {
+    ajustesFaceIdResumen.textContent = preferenciasSeguridad.faceIdActivo ? 'Activado' : 'Desactivado';
+  }
+}
+
+function inicializarFaceIdAjustes() {
+  preferenciasSeguridad = obtenerPreferenciasSeguridad();
+  ajustesFaceIdProcesando = false;
+  mostrarMensajeFaceIdAjustes('');
+  sincronizarControlesFaceId();
+}
+
+function limpiarFaceIdAjustes() {
+  ajustesFaceIdProcesando = false;
+  mostrarMensajeFaceIdAjustes('');
+  sincronizarControlesFaceId();
+}
+
+async function manejarCambioFaceIdAjustes() {
+  if (!ajustesFaceIdActivo || ajustesFaceIdProcesando) {
+    return;
+  }
+
+  if (!seguridadNativaDisponible()) {
+    sincronizarControlesFaceId();
+    mostrarMensajeFaceIdAjustes('Face ID solo está disponible en la app de iPhone.', true);
+    return;
+  }
+
+  if (autenticacionFaceIdEnCurso) {
+    sincronizarControlesFaceId();
+    return;
+  }
+
+  const quiereActivar = ajustesFaceIdActivo.checked;
+  ajustesFaceIdProcesando = true;
+  autenticacionFaceIdEnCurso = true;
+  sincronizarControlesFaceId();
+  mostrarMensajeFaceIdAjustes('');
+
+  try {
+    if (quiereActivar) {
+      const estado = await consultarEstadoBiometria();
+      if (!estado.disponible) {
+        throw new Error(estado.motivo || 'Face ID no está disponible en este dispositivo.');
+      }
+    }
+
+    const motivo = quiereActivar
+      ? 'Activa el bloqueo de Zent con Face ID.'
+      : 'Confirma tu identidad para desactivar el bloqueo con Face ID.';
+    await autenticarConFaceId(motivo);
+
+    preferenciasSeguridad = guardarPreferenciasSeguridad({ faceIdActivo: quiereActivar });
+    mostrarMensajeFaceIdAjustes(
+      quiereActivar
+        ? 'Bloqueo con Face ID activado. Se pedirá al abrir o volver a la app.'
+        : 'Bloqueo con Face ID desactivado.',
+      false
+    );
+  } catch (error) {
+    if (esCancelacionFaceId(error)) {
+      mostrarMensajeFaceIdAjustes(
+        quiereActivar ? 'Activación cancelada.' : 'Desactivación cancelada.',
+        false
+      );
+    } else {
+      mostrarMensajeFaceIdAjustes(
+        (error && error.message) || 'No se pudo verificar tu identidad. Inténtalo de nuevo.',
+        true
+      );
+    }
+  } finally {
+    autenticacionFaceIdEnCurso = false;
+    ajustesFaceIdProcesando = false;
+    sincronizarControlesFaceId();
+  }
+}
+
+function iniciarBloqueoFaceIdAlCargar() {
+  preferenciasSeguridad = obtenerPreferenciasSeguridad();
+  sincronizarControlesFaceId();
+
+  if (!preferenciasSeguridad.faceIdActivo || !seguridadNativaDisponible()) {
+    document.documentElement.classList.remove('bloqueo-faceid-activo');
+    document.body.classList.remove('bloqueo-faceid-activo');
+    return;
+  }
+
+  mostrarPantallaBloqueo();
+  solicitarDesbloqueoFaceId();
+}
+
+if (botonDesbloquearFaceId) {
+  botonDesbloquearFaceId.addEventListener('click', () => {
+    solicitarDesbloqueoFaceId();
+  });
+}
+
+if (dialogoBloqueo) {
+  dialogoBloqueo.addEventListener('cancel', (evento) => {
+    evento.preventDefault();
+  });
+  dialogoBloqueo.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape') {
+      evento.preventDefault();
+    }
+  });
+}
+
+if (ajustesFaceIdActivo) {
+  ajustesFaceIdActivo.addEventListener('change', manejarCambioFaceIdAjustes);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!preferenciasSeguridad.faceIdActivo || !seguridadNativaDisponible()) {
+    return;
+  }
+
+  if (document.hidden) {
+    if (!autenticacionFaceIdEnCurso && !bloqueoFaceIdActivo) {
+      mostrarMensajeBloqueoFaceId('');
+      mostrarPantallaBloqueo();
+    }
+    return;
+  }
+
+  if (bloqueoFaceIdActivo && !autenticacionFaceIdEnCurso) {
+    solicitarDesbloqueoFaceId();
+  }
+});
+
+iniciarBloqueoFaceIdAlCargar();
