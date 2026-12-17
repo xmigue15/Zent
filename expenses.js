@@ -9,6 +9,7 @@ import {
   normalizarBanco,
   aplicarEfectoBanco,
   revertirEfectoBanco,
+  obtenerSaldoBanco,
 } from './bancos.js';
 
 const STORAGE_KEY = 'gastos.v1';
@@ -81,18 +82,22 @@ function registrarMovimiento(
 
   const montoCentavos = Math.round(valor * 100);
   const movimientos = leerMovimientos();
+  const bancoValido = normalizarBanco(banco);
 
-  // Regla permanente: un gasto no puede superar el saldo positivo disponible.
+  if (!bancoValido) {
+    throw new Error('Selecciona un banco para registrar el movimiento.');
+  }
+
+  // Un gasto no puede superar el saldo disponible del banco seleccionado.
   if (tipo === 'gasto') {
-    const saldoCentavos = calcularSaldoCentavos(movimientos);
-    if (montoCentavos > Math.max(0, saldoCentavos)) {
+    const saldoDisponibleCentavos = Math.round(obtenerSaldoBanco(bancoValido) * 100);
+
+    if (montoCentavos > Math.max(0, saldoDisponibleCentavos)) {
       throw new Error(
-        'No se puede ingresar ese gasto: supera el total de dinero disponible.'
+        'No se puede ingresar ese gasto: supera el saldo disponible en el banco seleccionado.'
       );
     }
   }
-
-  const bancoValido = normalizarBanco(banco);
 
   const movimiento = {
     id: generarId(),
@@ -206,20 +211,29 @@ export function actualizarMovimiento(id, datos = {}) {
   }
 
   const montoCentavos = Math.round(valor * 100);
+  const bancoValido = normalizarBanco(banco);
 
-  // Regla permanente: un gasto no puede superar el saldo positivo disponible,
-  // calculado sin contar el efecto del movimiento original.
+  if (!bancoValido) {
+    throw new Error('Selecciona un banco para guardar el movimiento.');
+  }
+
+  // Un gasto no puede superar el saldo disponible del banco seleccionado
+  // después de revertir el efecto del movimiento original.
   if (tipo === 'gasto') {
-    const otrosMovimientos = movimientos.filter((_, posicion) => posicion !== indice);
-    const saldoCentavos = calcularSaldoCentavos(otrosMovimientos);
-    if (montoCentavos > Math.max(0, saldoCentavos)) {
+    const montoOriginalCentavos = Math.round(Number(original.monto) * 100);
+    const efectoOriginal = original.tipo === 'ingreso' ? 1 : -1;
+    let saldoDisponibleCentavos = Math.round(obtenerSaldoBanco(bancoValido) * 100);
+
+    if (bancoValido === original.banco) {
+      saldoDisponibleCentavos -= efectoOriginal * montoOriginalCentavos;
+    }
+
+    if (montoCentavos > Math.max(0, saldoDisponibleCentavos)) {
       throw new Error(
-        'No se puede ingresar ese gasto: supera el total de dinero disponible.'
+        'No se puede ingresar ese gasto: supera el saldo disponible en el banco seleccionado.'
       );
     }
   }
-
-  const bancoValido = normalizarBanco(banco);
 
   const actualizado = {
     id: original.id,

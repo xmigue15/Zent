@@ -29,6 +29,7 @@ export const BANCOS = Object.freeze([
   'Banco Itaú',
   'NU',
   'Nequi',
+  'Efectivo',
 ]);
 
 /** Logos predeterminados locales por banco canónico. */

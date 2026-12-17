@@ -812,8 +812,8 @@ body {
 }
 
 .panel-principal {
-  margin: calc(-12px - env(safe-area-inset-top)) -8px 0;
-  padding: calc(18px + env(safe-area-inset-top)) 18px 18px;
+  margin: 0 -8px;
+  padding: 18px;
   border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: 32px 32px 40px 40px;
   background: #2b2b2b;
@@ -6418,4 +6418,105 @@ body.billetera-abierta .barra-inferior {
   #dialogo-ajustes button {
     transition: none;
   }
+}
+
+/* Evitar anillo azul de foco en tarjetas de banco y botones de accion (iOS) */
+.banco-card:focus,
+.banco-card:focus-visible,
+.banco-card .banco-acciones button.banco-accion:focus,
+.banco-card .banco-acciones button.banco-accion:focus-visible {
+  outline: none;
+}
+
+
+/* Efectivo: billete dolar */
+.banco-card[data-banco="Efectivo"] {
+  --banco-color-oscuro: #145232;
+  --banco-color: #226b42;
+  --banco-color-claro: #4b9b5d;
+  --banco-circulo-oscuro: #0d3b25;
+  --banco-circulo-claro: #cfe6b8;
+  border: 2px solid rgba(240, 249, 226, 0.78);
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse 26% 54% at 50% 51%, rgba(255, 255, 255, 0.17) 0 98%, transparent 100%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.055) 0 1.5px, transparent 1.5px 7px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.045) 0 1.5px, transparent 1.5px 7px),
+    linear-gradient(135deg, #2f7f4b 0%, #1f6b3f 46%, #4b9b5d 100%);
+  box-shadow: 0 10px 20px rgba(0, 40, 20, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+.banco-card[data-banco="Efectivo"]::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  top: 7px;
+  right: 7px;
+  bottom: 7px;
+  left: 7px;
+  width: auto;
+  height: auto;
+  aspect-ratio: auto;
+  border: 2px solid rgba(240, 249, 226, 0.8);
+  border-radius: 9px;
+  background: transparent;
+  opacity: 1;
+  box-shadow: inset 0 0 0 1px rgba(12, 56, 34, 0.25);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.banco-card[data-banco="Efectivo"]::after {
+  content: '$';
+  position: absolute;
+  top: 51%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  width: clamp(48px, 15vw, 64px);
+  height: auto;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid rgba(240, 249, 226, 0.72);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.22), rgba(12, 56, 34, 0.28));
+  box-shadow: inset 0 0 0 4px rgba(240, 249, 226, 0.14);
+  color: rgba(245, 252, 235, 0.92);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(26px, 8vw, 36px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  opacity: 1;
+  pointer-events: none;
+  z-index: 1;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
+}
+
+.banco-card[data-banco="Efectivo"] .banco-digital {
+  top: 12.5%;
+  left: 8%;
+  max-width: calc(100% - 16%);
+  font-size: clamp(13px, 3.4vw, 17px);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
+}
+
+.banco-card[data-banco="Efectivo"] .banco-numero,
+.banco-card[data-banco="Efectivo"] .banco-logo-tarjeta:empty {
+  display: none;
+}
+
+.banco-card[data-banco="Efectivo"] .banco-saldo-tarjeta {
+  left: 8%;
+  bottom: 20%;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.banco-card[data-banco="Efectivo"] .banco-acciones {
+  left: 8%;
 }

@@ -447,6 +447,10 @@ const LOGOS_BANCOS_TARJETA = Object.freeze({
 });
 
 function logoTarjetaBanco(banco, nombre = nombreVisibleBanco(banco)) {
+  if (banco === 'Efectivo') {
+    return obtenerLogoBanco(banco) || '';
+  }
+
   return (
     obtenerLogoBanco(banco) ||
     LOGOS_BANCOS_TARJETA[banco] ||
@@ -2377,6 +2381,29 @@ function actualizarNavegacion(nombre) {
 }
 
 function mostrarVista(nombre) {
+  if (origenEstadisticas === 'billetera') {
+    origenEstadisticas = 'inicio';
+    scrollInternoBilleteraEstadisticas = 0;
+    cancelarVueloBilletera(false);
+    cancelarSalidaBilletera();
+    eliminarCartaCarteraBilletera();
+    vistaBilleteraAbierta = false;
+    bancoBilleteraAbierta = '';
+    scrollBilletera = 0;
+    cierreBilleteraPendiente = false;
+    vistaBilletera.hidden = true;
+    vistaBilletera.scrollTop = 0;
+    document.body.classList.remove('billetera-abierta');
+
+    if (history.state && typeof history.state === 'object' && history.state.billetera) {
+      try {
+        const estado = { ...history.state };
+        delete estado.billetera;
+        history.replaceState(Object.keys(estado).length > 0 ? estado : null, '');
+      } catch (error) {}
+    }
+  }
+
   vistaInicio.hidden = nombre !== 'inicio';
   vistaCards.hidden = nombre !== 'cards';
   vistaStats.hidden = nombre !== 'stats';
@@ -2402,6 +2429,8 @@ let vistaBilleteraAbierta = false;
 let bancoBilleteraAbierta = '';
 let scrollBilletera = 0;
 let cierreBilleteraPendiente = false;
+let origenEstadisticas = 'inicio';
+let scrollInternoBilleteraEstadisticas = 0;
 
 function actualizarResumenBilletera(banco) {
   if (!billeteraTotalIngresos || !billeteraTotalGastos || !billeteraTotalMovimientos) {
@@ -3275,6 +3304,21 @@ function volverAVistaBilletera() {
   botonCerrarBilletera.focus({ preventScroll: true });
 }
 
+function volverAEstadisticasBilletera() {
+  origenEstadisticas = 'inicio';
+  vistaStats.hidden = true;
+  vistaInicio.hidden = true;
+  vistaCards.hidden = false;
+  vistaHistorial.hidden = true;
+  vistaBilletera.hidden = false;
+  vistaBilletera.scrollTop = scrollInternoBilleteraEstadisticas;
+  scrollInternoBilleteraEstadisticas = 0;
+  barraInferior.hidden = true;
+  document.body.classList.add('billetera-abierta');
+  actualizarNavegacion('cards');
+  botonCerrarBilletera.focus({ preventScroll: true });
+}
+
 function abrirDialogoEliminar(id) {
   const movimiento = obtenerMovimientos().find(({ id: idMovimiento }) => idMovimiento === id);
 
@@ -3814,17 +3858,20 @@ botonEstadisticasBilletera.addEventListener('click', () => {
     return;
   }
 
-  cerrarVistaBilletera();
+  cancelarVueloBilletera(true);
+  origenEstadisticas = 'billetera';
+  scrollInternoBilleteraEstadisticas = vistaBilletera.scrollTop;
+  vistaBilletera.hidden = true;
+  document.body.classList.remove('billetera-abierta');
 
-  if (history.state && typeof history.state === 'object' && history.state.billetera) {
-    try {
-      const estado = { ...history.state };
-      delete estado.billetera;
-      history.replaceState(Object.keys(estado).length > 0 ? estado : null, '');
-    } catch (error) {}
-  }
-
-  mostrarVista('stats');
+  vistaInicio.hidden = true;
+  vistaCards.hidden = true;
+  vistaStats.hidden = false;
+  vistaHistorial.hidden = true;
+  barraInferior.hidden = false;
+  actualizarNavegacion('stats');
+  renderizarEstadisticas();
+  window.scrollTo(0, 0);
 });
 
 botonCerrarBilletera.addEventListener('click', solicitarCierreVistaBilletera);
@@ -4183,7 +4230,15 @@ document.addEventListener(
   { passive: false }
 );
 
-statsVolver.addEventListener('click', () => mostrarVista('inicio'));
+statsVolver.addEventListener('click', () => {
+  if (origenEstadisticas === 'billetera' && vistaBilleteraAbierta) {
+    volverAEstadisticasBilletera();
+    return;
+  }
+
+  origenEstadisticas = 'inicio';
+  mostrarVista('inicio');
+});
 
 statsTipoBoton.addEventListener('click', () => {
   statsTipo = statsTipo === 'gasto' ? 'ingreso' : 'gasto';
