@@ -2933,7 +2933,39 @@ function actualizarNavegacion(nombre) {
   }
 }
 
+const scrollPorVista = { inicio: 0, cards: 0, stats: 0 };
+
+function obtenerVistaPrincipalVisible() {
+  if (!vistaInicio.hidden) {
+    return 'inicio';
+  }
+
+  if (!vistaCards.hidden) {
+    return 'cards';
+  }
+
+  if (!vistaStats.hidden) {
+    return 'stats';
+  }
+
+  return '';
+}
+
+function guardarScrollVistaPrincipalVisible() {
+  const vistaVisible = obtenerVistaPrincipalVisible();
+
+  if (vistaVisible) {
+    scrollPorVista[vistaVisible] = window.scrollY;
+  }
+}
+
+function restaurarScrollVistaPrincipal(nombre) {
+  window.scrollTo(0, scrollPorVista[nombre] || 0);
+}
+
 function mostrarVista(nombre) {
+  guardarScrollVistaPrincipalVisible();
+
   if (origenEstadisticas === 'billetera') {
     origenEstadisticas = 'inicio';
     scrollInternoBilleteraEstadisticas = 0;
@@ -2973,7 +3005,7 @@ function mostrarVista(nombre) {
     renderizarEstadisticas();
   }
 
-  window.scrollTo(0, 0);
+  restaurarScrollVistaPrincipal(nombre);
 }
 
 const FILTROS_HISTORIAL_POR_DEFECTO = Object.freeze({
@@ -4283,6 +4315,7 @@ function filtrarMovimientosHistorial(movimientos) {
 }
 
 function mostrarHistorial(banco = '') {
+  guardarScrollVistaPrincipalVisible();
   const bancoInicial = typeof banco === 'string' ? banco.trim() : '';
   filtrosHistorial = { ...FILTROS_HISTORIAL_POR_DEFECTO, banco: bancoInicial };
   origenHistorial = bancoInicial ? 'cards' : 'inicio';
@@ -6690,7 +6723,7 @@ const CLAVES_RESPALDO_OBLIGATORIAS_AJUSTES = CLAVES_RESPALDO_AJUSTES.filter(
     clave !== 'recurrentes.v1'
 );
 const VERSION_RESPALDO_AJUSTES = 1;
-const VERSION_APLICACION_AJUSTES = '1.0.2';
+const VERSION_APLICACION_AJUSTES = '1.0.3';
 
 const SVG_AJUSTES_LAPIZ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>';
 const SVG_AJUSTES_ELIMINAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6M14 11v6"></path></svg>';
@@ -8753,6 +8786,7 @@ function renderizarVistaPreviaPerfil() {
 }
 
 function abrirVistaPerfil() {
+  guardarScrollVistaPrincipalVisible();
   perfilFotoProcesoId += 1;
   perfilFotoProcesando = false;
   perfilBorrador = { nombre: perfilActual.nombre, foto: perfilActual.foto };

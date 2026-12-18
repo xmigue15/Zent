@@ -454,7 +454,7 @@ button:active {
   inset: auto 16px calc(16px + env(safe-area-inset-bottom)) 16px;
   width: auto;
   max-width: 440px;
-  max-height: calc(100dvh - 32px - env(safe-area-inset-bottom));
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   margin: 0 auto;
   padding: 24px;
   border: 1px solid rgba(255, 255, 255, 0.85);
@@ -3231,6 +3231,12 @@ textarea {
   background: #f2f2f7;
   opacity: 0.8;
 }
+
+#dialogo-eliminar .boton-editar:focus,
+#dialogo-eliminar .boton-editar:focus-visible {
+  border-color: rgba(0, 0, 0, 0.1);
+  outline: none;
+}
 /* ============================================================
    Modal para confirmar la eliminación de un banco
    ============================================================ */
@@ -5873,8 +5879,8 @@ body.billetera-abierta .barra-inferior {
 .dialogo-ajustes {
   width: min(calc(100% - 28px), 390px);
   max-width: 390px;
-  max-height: calc(100dvh - 32px);
-  margin: auto;
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: calc(16px + env(safe-area-inset-top)) auto calc(16px + env(safe-area-inset-bottom));
   padding: 18px 16px 16px;
   overflow-y: auto;
   border: 0;
@@ -9190,6 +9196,10 @@ body.billetera-abierta .barra-inferior {
 
 #dialogo-movimiento.modo-plantilla #fecha-etiqueta,
 #dialogo-movimiento.modo-plantilla #fecha {
+  display: none;
+}
+
+#dialogo-movimiento .recurrente-frecuencia-campo[hidden] {
   display: none;
 }
 
