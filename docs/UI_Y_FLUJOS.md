@@ -1,0 +1,176 @@
+# UI y flujos de Zent
+
+> Actualizado: 2026-12-19 · App 1.0.4.
+
+## 1. Navegación y vistas
+
+- La app es móvil primero, ancho máximo 480 px (`max-width: 480px`), con barra inferior fija.
+- La barra inferior tiene tres pestañas: **Inicio** (`inicio`), **Bancos** (`cards`) y **Estadísticas** (`stats`).
+- **Código**: `mostrarVista`, `actualizarNavegacion`, `guardarScrollVistaPrincipalVisible` y los listeners de la barra inferior viven en `navegacion-vista.js`; el saludo y `renderizarInicio()` (saldo total, totales, historial reciente/presupuestos/metas de Inicio) viven en `inicio-vista.js`; el detalle/eliminación de movimientos vive en `detalle-movimiento-vista.js`; los helpers de formato/fechas en `formato.js` y `cerrarDialogoAnimado` en `dialogos-ui.js`. El comportamiento visible no cambió tras la extracción.
+- **Scroll por pestaña**: `scrollPorVista = { inicio: 0, cards: 0, stats: 0 }`. Al cambiar de pestaña se guarda el `window.scrollY` de la visible y se restaura el de la destino. La primera visita queda en 0. Al volver de Historial, Perfil, billetera o Estadísticas también se conserva la posición de la pestaña origen.
+- Las vistas de detalle (`#vista-historial`, `#vista-perfil`, `#vista-billetera`) ocultan la barra inferior; al cerrarlas se restaura.
+- Botones flotantes/acciones de Inicio: `#abrir-perfil` (avatar + saludo), `#boton-ajustes` (tuerca) y `#abrir-formulario` (botón Agregar).
+
+## 2. Vistas y secciones
+
+### Inicio (`#vista-inicio`)
+
+- **Código**: el saludo y `renderizarInicio()` viven en `inicio-vista.js`; `app.js` define `renderizar()` delegando en `renderizarInicio()`. Los módulos de Historial, Presupuestos y Metas se renderizan desde `renderizarInicio()`.
+
+Orden vertical:
+1. `.panel-principal` oscuro: perfil/saludo, botón Ajustes, saldo total, acciones, tarjetas de Ingresos/Gastos del mes.
+2. `#presupuestos-inicio`: solo visible si hay presupuestos configurados. Muestra solo categorías en riesgo (≥80 %) o excedidas; si ninguna está en riesgo, mensaje positivo. `data-estado="alerta"` cambia el pill a ámbar.
+3. `#metas-inicio`: **siempre visible** con botón «Nueva meta». Si no hay metas muestra estado vacío; si hay, tarjetas con progreso, desglose de aportes por banco y acciones Apartar / Devolver / Detalle.
+4. Historial reciente (`#historial-reciente`) y enlace «Ver todo».
+
+### Perfil (`#vista-perfil`)
+
+- Se abre desde `#abrir-perfil`. Hero oscuro con avatar grande, saludo de vista previa, botones Cambiar/Elegir foto y Quitar foto, campo Nombre (máx. 30), Guardar cambios y Restablecer perfil.
+- La pantalla y sus listeners viven en `perfil-vista.js` (se inicializa con callbacks de navegación, saludo y confirmación); los datos siguen en `perfil.js` (`perfil.v1`).
+- Restablecer pide confirmación con `abrirConfirmacionAjustes`; Escape con la confirmación abierta no cierra el perfil y Escape sin diálogos vuelve a Inicio con foco en `#abrir-perfil`.
+- Al guardar se actualizan el saludo y el avatar de Inicio (`actualizarPerfilInicio`); al volver se restaura el scroll de Inicio. Los cambios sin guardar se descartan al salir.
+
+### Bancos (`#vista-cards`)
+
+- Lista `#lista-bancos-vista` con tarjetas `.banco-card[data-banco]`, ordenadas por saldo descendente.
+- Cada tarjeta muestra logo/nombre, número, saldo, badge `.banco-apartado-tarjeta` si tiene dinero apartado en metas, y tres botones circulares: editar saldo/banco, ver movimientos, eliminar banco.
+- **Efectivo** es un banco canónico más; su tarjeta se dibuja como billete dólar verde con medallón `$` (CSS `[data-banco="Efectivo"]`), sin número ni logo salvo personalización.
+- Eliminar banco avisa si hay apartados, conserva las metas y libera solo los aportes de ese banco (`eliminarAportesBanco`).
+- **Código**: la pantalla, sus diálogos y listeners viven en `bancos-vista.js` (`inicializarVistaBancos({ ...callbacks })`, exporta `renderizarBancos()`); los helpers de logo/color/avatar y `NUMEROS_TARJETA_BANCO` viven en `bancos-ui.js` (`inicializarBancosUi({ colorAvatar })`). El selector de banco del modal (`#selector-bancos`) vive en `selector-banco-vista.js` (`actualizarCampoBanco`, `cerrarSelectorBanco`, `reiniciarSelectorBanco`, `limpiarBancoSeleccionadoEliminado`). El comportamiento visible no cambió tras la extracción.
+
+### Estadísticas (`#vista-stats`)
+
+- **Código**: la pantalla y el Resumen mensual viven en `estadisticas-vista.js` (`inicializarVistaEstadisticas({ ...callbacks })`, exporta `renderizarEstadisticas()`); los cálculos del resumen siguen en `resumen-mensual.js` y los presupuestos en `presupuestos-vista.js`. `billetera-vista.js` conserva `origenEstadisticas`, `scrollInternoBilleteraEstadisticas`, `volverAEstadisticasBilletera()` y `volverDeEstadisticas()` para la navegación con billetera; `app.js` importa `volverDeEstadisticas` y lo pasa como callback. El comportamiento visible no cambió tras la extracción.
+- Cabecera con botón volver `#stats-volver`.
+- Tarjeta del banco con mayor saldo, **Resumen mensual** (`#resumen-mensual`), filtros de tipo/periodo, gráficos (dona/pastel), tarjeta de línea y `#presupuestos-stats`.
+- Si Estadísticas se abrió desde la billetera con `#billetera-ver-estadisticas`, `#stats-volver` regresa a la misma billetera (`volverAEstadisticasBilletera`). Si se abrió desde la barra inferior, vuelve a Inicio.
+
+### Historial (`#vista-historial`)
+
+- **Código**: la pantalla y su estado viven en `historial-vista.js` (`inicializarVistaHistorial({ ...callbacks })`), que también pinta `#historial-reciente` y `#lista` mediante `renderizarHistorial(movimientos)`. `app.js` conserva el callback `manejarClickMovimiento` para abrir el detalle; el clic `.banco-movimientos` vive en `bancos-vista.js`, y `abrirHistorialDesdeBilletera` con los hooks de `popstate`/Escape vive en `billetera-vista.js`. El comportamiento visible no cambió tras la extracción.
+- Cabecera con volver `#volver-inicio`, buscador `#busqueda`, botón de filtros `#historial-filtros-toggle` con contador `#historial-filtros-contador`.
+- Panel `#historial-filtros-panel`: tipo (Todos/Gastos/Ingresos), categoría, banco, fecha desde/hasta, monto mínimo/máximo, error de validación, botón Limpiar filtros.
+- Debajo: chips de filtros activos `#historial-filtros-activos` (cada uno se puede quitar con ×), resumen `#historial-resumen` (`X de Y movimientos` o error) y lista `#lista`.
+- Se abre desde «Ver todo» (origen Inicio), desde `.banco-movimientos` de una tarjeta (origen Bancos, con filtro de banco inicial) o desde `#billetera-ver-movimientos` (origen billetera, con filtro de banco inicial).
+- Al volver se restaura la vista de origen (Inicio, Bancos o billetera) y su scroll.
+
+### Billetera (`#vista-billetera`)
+
+- Overlay a pantalla completa con animación de entrada/salida desde la tarjeta.
+- Cabecera con botón cerrar `#cerrar-vista-billetera`, nombre del banco y tarjeta visual.
+- Balance (`#billetera-monto-entero`/`-decimal`), tendencia, luego `.billetera-resumen-metas` con `#billetera-apartado` y `#billetera-disponible`.
+- Ilustración de cartera, categorías (Ingresos/Gastos/Movimientos), sección `#billetera-metas` con metas que tienen aporte desde ese banco, y cashflow con botón `#billetera-ver-estadisticas`.
+- Al cerrar con flecha/atrás o Escape se restaura Bancos y su scroll.
+- El botón de atrás del navegador usa `history.state.billetera` para cerrar la billetera en lugar de salir.
+- **Código**: toda la billetera (refs, estado, animaciones, resumen/cashflow/tendencia, Historial, Estadísticas con regreso, `popstate` y Escape) vive en `billetera-vista.js` (`inicializarVistaBilletera({ ...callbacks })`, exports `abrirVistaBilletera`, `volverAVistaBilletera`, `volverDeEstadisticas`, `limpiarBilleteraSuspendida`, `estaBilleteraAbierta`, `obtenerBancoBilleteraAbierta`). `app.js` solo llama `limpiarBilleteraSuspendida()` al inicio de `mostrarVista(nombre)`. El comportamiento visible no cambió tras la extracción.
+
+## 3. Modal de movimiento (`#dialogo-movimiento`)
+
+- Es un bottom sheet con animación de subida/bajada (`dialogo-subir`/`dialogo-bajar`). Respeta safe areas del iPhone: `max-height: calc(100dvh - 32px - safe-top - safe-bottom)` y `bottom: calc(16px + safe-bottom)`.
+- Modos (`modoFormulario`): `movimiento` (normal), `plantilla`, `recurrente`.
+- **Código**: todo el modal (refs, estado `movimientoEnEdicion`, `tipoSeleccionado`, `modoFormulario`, `plantillaEditandoId`, `recurrenteEditandoId`, listeners, cierre animado, 4x1000, submit de movimientos/plantillas/recurrentes y editores) vive en `movimiento-vista.js` (`inicializarVistaMovimiento({ ...dependencias })`). El selector de banco vive en `selector-banco-vista.js` y el selector de categoría/íconos, creación/eliminación de categorías propias y precarga de categoría viven en `selector-categoria-vista.js`. La lógica de chips/aplicación de plantillas y la lista/acciones de Ajustes siguen en `plantillas-vista.js`; la lista/acciones de recurrentes y `procesarRecurrentesPendientes()` en `recurrentes-vista.js`; los SVG compartidos de interfaz en `iconos-ui.js`. El comportamiento visible no cambió tras la extracción.
+- **Normal (nuevo)**: título «Nuevo gasto/ingreso», botón «Siguiente». Muestra chips de plantillas si existen (`#plantillas-movimiento`), selector de tipo, monto, categoría, banco, casilla 4x1000 solo en gasto nuevo, fecha y descripción. **No** muestra frecuencia.
+- **Edición**: título «Editar gasto/ingreso», botón «Guardar cambios», oculta 4x1000, plantillas y frecuencia.
+- **Plantilla** (desde Ajustes): título «Nueva/Editar plantilla», botón «Crear plantilla/Guardar cambios», oculta fecha, frecuencia, 4x1000 y chips; el campo descripción pasa a «Nombre de la plantilla».
+- **Recurrente** (desde Ajustes): título «Nuevo/Editar recurrente», botón «Crear recurrente/Guardar cambios», muestra `#recurrente-frecuencia-campo` (Mensual / Cada 15 días / Semanal), etiqueta de fecha «Próximo movimiento», oculta 4x1000 y chips.
+- Los diálogos de Ajustes se abren apilados: `#dialogo-ajustes` queda detrás y `#dialogo-movimiento` encima; al cerrar el editor, Ajustes sigue abierto.
+- Regla CSS importante: `#dialogo-movimiento .recurrente-frecuencia-campo[hidden] { display: none; }` debe tener suficiente especificidad para ganar a `#dialogo-movimiento .recurrente-frecuencia-campo { display: grid; }`.
+
+## 4. Ajustes (`#dialogo-ajustes`)
+
+- Modal blanco `width: min(calc(100% - 28px), 390px)` con animación `dialogo-ajustes-entrar` / `dialogo-ajustes-salir`. Respeta safe areas: `max-height: calc(100dvh - 32px - safe-top - safe-bottom)` y márgenes con safe area.
+- **Código**: el modal, editor de categorías, confirmación reutilizable y hooks de apertura/cierre viven en `ajustes-vista.js` (`inicializarVistaAjustes({ versionAplicacion, cerrarDialogoAnimado })`, exporta `abrirConfirmacionAjustes`); la copia de seguridad y la exportación a Excel viven en `respaldo-ajustes.js` (`inicializarRespaldoAjustes`, `limpiarRespaldoAjustes`). `app.js` conserva `VERSION_APLICACION_AJUSTES`, inicializa Ajustes y mantiene Perfil/Face ID. El comportamiento visible no cambió tras la extracción.
+- Subvistas: `#ajustes-vista-principal`, `#ajustes-editor-categoria` y `#ajustes-editor-presupuestos` (clase `.ajustes-vista`, se ocultan con `[hidden]`).
+- Secciones: Categorías e iconos; Presupuestos mensuales (resumen + botón Configurar); Plantillas de movimientos (lista + Nueva plantilla); Movimientos recurrentes (lista + Nuevo recurrente, con pausar/reanudar/editar/eliminar); Copia de seguridad; Exportar a Excel; Recordatorio diario; Bloqueo con Face ID; Acerca de (versión).
+- `abrirDialogoAjustes()` limpia estados, oculta editores, renderiza listas/resúmenes (incluidas las de `presupuestos-vista.js`, `plantillas-vista.js` y `recurrentes-vista.js`), inicializa Face ID (`faceid-vista.js`) y recordatorio (`recordatorio-vista.js`), muestra el modal y enfoca el título; al cerrar llama a los hooks de limpieza correspondientes (`limpiarFaceIdAjustes()`, `limpiarRecordatorioAjustes()`, `limpiarPresupuestosAjustes()` y los estados de plantillas/recurrentes). El comportamiento visible no cambió tras las extracciones.
+- Escape: si hay editor abierto vuelve a la vista principal; si no, cierra Ajustes con animación.
+- Confirmaciones reutilizables con `abrirConfirmacionAjustes` y `#dialogo-ajustes-confirmar`.
+
+## 5. Modal de detalle/eliminación de movimiento (`#dialogo-eliminar`)
+
+- **Código**: refs, estado, `abrirDialogoEliminar`, `manejarClickMovimiento` y listeners del diálogo viven en `detalle-movimiento-vista.js` (`inicializarDetalleMovimientoVista({ cerrarDialogoAnimado, renderizar, renderizarBancos, abrirEdicionMovimiento })`). El clic en `#historial-reciente` y `#lista` lo conecta `historial-vista.js` con el callback `manejarClickMovimiento`.
+- Muestra monto, datos y botones Eliminar/Editar. El botón Editar no debe mostrar anillo azul de foco en iOS (`outline: none` específico).
+
+## 6. Metas de ahorro
+
+- **Código**: la UI y los diálogos viven en `metas-vista.js` (`inicializarVistaMetas({ ...callbacks })`), que exporta `renderizarMetasInicio` y `renderizarMetasBilletera`; los datos y reglas siguen en `metas.js`. `app.js` conserva el badge de la tarjeta del banco, la validación de saldo al editar banco, la liberación de aportes al eliminar banco y la validación de respaldo. El comportamiento visible no cambió tras la extracción.
+- **Gestión principal en Inicio**: crear/editar meta (nombre, ícono del catálogo de 200, monto objetivo), Apartar, Devolver y Detalle.
+- **Apartar**: pide banco de origen (solo bancos activos con disponible > 0) y monto; valida faltante y saldo disponible del banco. «Usar máximo» usa `min(faltante, disponible del banco)`.
+- **Devolver**: pide banco entre aquellos con aporte en la meta y monto; «Usar máximo» usa el aporte de ese banco.
+- **Detalle** (`#dialogo-meta-detalle`): progreso, montos, aportes por banco, acciones Apartar/Devolver/Editar/Eliminar/Cerrar. Al eliminar, pide confirmación y muestra el total que volverá a estar disponible; al cancelar reabre el detalle.
+- **Billetera**: solo muestra metas con aporte desde ese banco y el resumen Apartado/Disponible.
+- Selector de ícono: botón `#meta-icono-boton` + panel `#meta-iconos-panel` con buscador y grid; Escape cierra primero el panel.
+- El diálogo de meta tiene animación de entrada/salida y `max-height` con scroll interno.
+
+## 6.1 Presupuestos mensuales
+
+- **Código**: la tarjeta de Inicio, la sección de Estadísticas y el editor de Ajustes viven en `presupuestos-vista.js` (`inicializarVistaPresupuestos({ formatearMonto, formatearMontoEditable, formatearEntradaMontoInput })`); los datos y reglas siguen en `presupuestos.js` (`presupuestos.v1`). `app.js` conserva el cálculo del resumen mensual, la migración/eliminación del presupuesto cuando se renombra/elimina una categoría de gasto y la validación del respaldo. El comportamiento visible no cambió tras la extracción.
+- **Inicio**: tarjeta `#presupuestos-inicio` visible solo si hay presupuestos; muestra solo categorías en riesgo (≥80 %) o excedidas; si ninguna está en riesgo muestra el mensaje positivo «Todo bajo control…» con estado `data-estado="normal"`; si hay alertas, `data-estado="alerta"` y lista ordenada por porcentaje.
+- **Estadísticas**: tarjeta `#presupuestos-stats` con todas las categorías con límite ordenadas por porcentaje descendente; con estado vacío `#presupuestos-stats-vacio` si no hay presupuestos configurados.
+- **Ajustes**: botón `#ajustes-presupuestos-configurar` abre `#ajustes-editor-presupuestos` (oculta `#ajustes-vista-principal` y `#ajustes-editor-categoria`). Los inputs aceptan montos formateados; vacío quita el límite; límite ≤0 muestra error (`El límite de «X» debe ser mayor que cero.`). Guardar actualiza resumen, Inicio y Estadísticas, muestra «Presupuestos guardados.» y enfoca el botón configurar; Cancelar/Escape vuelven a la vista principal de Ajustes sin cerrar el modal ni guardar; `prepararPresupuestosAjustes()`/`limpiarPresupuestosAjustes()` se llaman al abrir/cerrar Ajustes.
+
+## 7. Recordatorio diario (notificaciones locales)
+
+- La UI vive en `recordatorio-vista.js` (`inicializarVistaRecordatorio({ dialogoAjustes })`), que registra sus listeners y el refresco de permiso en `visibilitychange`; `app.js` solo lo inicializa y llama `inicializarRecordatorioAjustes()` / `limpiarRecordatorioAjustes()` al abrir/cerrar Ajustes.
+- En Ajustes: interruptor `#ajustes-recordatorio-activo`, selector de hora `#ajustes-recordatorio-hora`, botón `#ajustes-recordatorio-probar`, botón `#ajustes-recordatorio-abrir-ajustes` (visible si permiso denegado) y mensaje `#ajustes-recordatorio-mensaje`.
+- Sin plugin nativo (`ZentNotificaciones`): controles deshabilitados y resumen «Solo disponible en la app de iPhone».
+- Al activar: solicita permiso si está en `prompt`, programa recordatorio diario con hora local y guarda `notificaciones.v1`. Si se deniega, revierte el interruptor y muestra error.
+- Al desactivar: cancela la notificación y guarda `{activo: false}`.
+- Al cambiar hora con recordatorio activo: reprograma; si falla, revierte la hora y reprograma la anterior.
+- «Probar notificación» envía una notificación local a los 5 segundos (id `zent.prueba.notificacion`).
+- Al abrir la app o volver a primer plano se resincroniza si hay permiso concedido.
+- Plugin nativo: `ZentNotificacionesPlugin.swift` (`jsName = "ZentNotificaciones"`). Recordatorio diario id `zent.recordatorio.diario`, título `Zent`, cuerpo «¿Registraste tus gastos de hoy?», trigger de calendario repetido.
+
+## 8. Bloqueo opcional con Face ID
+
+- La UI y la pantalla de bloqueo viven en `faceid-vista.js` (`inicializarVistaFaceId()`); `app.js` solo registra los hooks de Ajustes (`inicializarFaceIdAjustes`, `limpiarFaceIdAjustes`). El módulo registra sus propios listeners, incluido `visibilitychange`.
+- Ajustes → «Bloqueo con Face ID»: interruptor `#ajustes-faceid-activo`; por defecto desactivado.
+- Activar: valida biometría con `consultarEstadoBiometria` y autentica con `autenticarConFaceId('Activa el bloqueo de Zent con Face ID.')`. Desactivar también exige autenticación (`'Confirma tu identidad para desactivar el bloqueo con Face ID.'`).
+- Con la preferencia activa y plugin nativo:
+  - Al iniciar la app: muestra `#dialogo-bloqueo` y pide desbloqueo.
+  - Al ocultar la app (`visibilitychange` con `document.hidden`): muestra la pantalla de bloqueo sin pedir autenticación todavía.
+  - Al volver visible: pide Face ID.
+  - Éxito: cierra el lock, quita `bloqueo-faceid-activo` de `html` y `body`, restaura la app.
+  - Cancelación: mantiene bloqueado y muestra «Desbloqueo cancelado. Toca el botón para intentarlo de nuevo.».
+  - Error: mantiene bloqueado y muestra el mensaje de error.
+- `#dialogo-bloqueo` no se cierra con Escape ni con `cancel`; el botón `#boton-desbloquear-faceid` reintenta.
+- En web sin plugin: interruptor deshabilitado y resumen «Solo disponible en la app de iPhone»; nunca bloquea.
+- Plugin nativo: `ZentSeguridadPlugin.swift` (`jsName = "ZentSeguridad"`), usa `LocalAuthentication`; `autenticar` usa `.deviceOwnerAuthentication` (Face ID con respaldo del código del iPhone). Requiere `NSFaceIDUsageDescription` en `Info.plist`.
+
+## 9. Detalles de interfaz iOS / WebKit
+
+- **Sin outline azul**: tarjetas de banco, botones de acciones, botón Editar en `#dialogo-eliminar`, modales nuevos de metas/confirmación y botones de `#dialogo-ajustes` tienen `-webkit-tap-highlight-color: transparent` y/o `outline: none` según corresponda.
+- **Botones globales**: la regla global `button` aplica fondo azul, padding y margen; cualquier botón nuevo con estilo propio debe sobrescribir explícitamente `margin`, `padding`, `border`, `background`, `color`, `font`, `border-radius`.
+- **Safe areas**: `#dialogo-ajustes`, `#dialogo-movimiento` y `#vista-billetera` respetan `env(safe-area-inset-top/bottom)`. `#dialogo-bloqueo` es pantalla completa con `height: 100dvh`.
+- **Modales**: usar `showModal()`, `cerrarDialogoAnimado(dialogo, { valorRetorno, alCerrar, nombreAnimacion })` para cierres animados y `prefers-reduced-motion` para desactivar animaciones.
+- **Diálogos apilados**: Ajustes permanece abierto detrás del modal de movimiento cuando se edita una plantilla o recurrente.
+- **Modal de movimiento**: `movimiento-vista.js` registra el cierre animado y el orden de cancelación de selectores (`manejarCancelacionSelectorBanco` antes que `manejarCancelacionSelectorCategoria`, igual que antes); `selector-categoria-vista.js` conserva el flujo categorías propias → íconos → nombrar y la eliminación con confirmación; `selector-banco-vista.js` conserva el orden de bancos activos y el saldo visible.
+- **Listas en Ajustes**: filas `.ajustes-categoria` con icono, info y acciones; los metadatos de recurrentes usan dos líneas (`.ajustes-recurrente-linea`) para no truncar frecuencia/estado.
+- **Historial**: el panel de filtros debe quedar por debajo del buscador; Escape cierra primero el panel de filtros (si está abierto y no hay otro diálogo abierto), luego historial/billetera. El cierre del panel se consulta con `cerrarPanelFiltrosHistorialSiAbierto()` y el regreso desde billetera con `historialAbiertoDesdeBilletera()`; ambos viven en `historial-vista.js`.
+- **Billetera**: el estado de origen de Estadísticas se guarda en `origenEstadisticas` y `scrollInternoBilleteraEstadisticas`; al salir por la barra inferior desde Estadísticas abierta desde billetera, `mostrarVista` limpia la billetera suspendida y el estado de `history`.
+
+## 10. Flujos críticos resumidos
+
+### Registrar gasto o ingreso
+
+1. `#abrir-formulario` → `reiniciarFormulario()` → modo `movimiento`.
+2. Elegir tipo, monto, categoría (propia), banco (obligatorio), fecha/descripción; en gasto nuevo se puede marcar 4x1000 (suma 0,4 % al total).
+3. Submit: `registrarGasto` o `registrarIngreso` (o `actualizarMovimiento` en edición). Error de validación se muestra en `#error` y el modal permanece abierto.
+4. Éxito: cierra el modal, `renderizar()` y `renderizarBancos()`, actualizando totales, presupuestos y metas de Inicio.
+
+### Movimiento desde plantilla
+
+1. Abrir modal nuevo → chips de plantillas arriba.
+2. Tocar chip: completa tipo, monto, descripción, categoría/ícono y banco (si sigue activo); desmarca 4x1000; no guarda.
+3. El usuario puede ajustar y pulsar «Siguiente».
+
+### Movimiento recurrente
+
+1. Ajustes → Nuevo recurrente → modal en modo `recurrente`: nombre/descripción, tipo, monto, categoría, banco, frecuencia y próxima fecha.
+2. Guardar: `crearRecurrente`/`actualizarRecurrente`; luego `procesarRecurrentesPendientes()` registra los movimientos cuya fecha ya llegó y avanza `proximaFecha`.
+3. Si el banco está eliminado, no está activo o no hay saldo suficiente, no se crea el movimiento y la regla queda pendiente.
+
+### Respaldo
+
+- Exportar: JSON por Web Share API en iOS o descarga blob en web. Importar: valida, confirma, aplica y recarga.
+- Detalles de formato y claves en `docs/DATOS_Y_RESPALDO.md`.
