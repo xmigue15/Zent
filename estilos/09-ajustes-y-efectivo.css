@@ -63,15 +63,11 @@
 }
 
 .ajustes-cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 14px;
+  display: contents;
 }
 
 .dialogo-ajustes .ajustes-cabecera h2 {
-  margin: 0;
+  margin: 6px 0 20px;
   padding: 0;
   outline: none;
   color: #1d1d1f;
@@ -114,11 +110,16 @@
 }
 
 #dialogo-ajustes .ajustes-cerrar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  float: right;
   display: grid;
   place-items: center;
   flex: none;
   width: 36px;
   height: 36px;
+  margin: 0 0 0 10px;
   padding: 0;
   border-radius: 50%;
   background: #f2f2f7;
@@ -865,4 +866,3 @@
     transition: none;
   }
 }
-

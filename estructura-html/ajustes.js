@@ -1,11 +1,11 @@
 export default `    <dialog id="dialogo-ajustes" class="dialogo dialogo-ajustes" aria-labelledby="ajustes-titulo">
+      <button type="button" id="cerrar-ajustes" class="ajustes-cerrar" aria-label="Cerrar ajustes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M6 6l12 12M18 6 6 18"></path>
+        </svg>
+      </button>
       <div class="ajustes-cabecera">
         <h2 id="ajustes-titulo" tabindex="-1">Ajustes</h2>
-        <button type="button" id="cerrar-ajustes" class="ajustes-cerrar" aria-label="Cerrar ajustes">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <path d="M6 6l12 12M18 6 6 18"></path>
-          </svg>
-        </button>
       </div>
 
       <div id="ajustes-vista-principal" class="ajustes-vista">
@@ -187,7 +187,7 @@ export default `    <dialog id="dialogo-ajustes" class="dialogo dialogo-ajustes"
             </svg>
             Acerca de
           </h3>
-          <p class="ajustes-version-linea"><strong>Gastos</strong><span id="ajustes-version">Versión 1.0.5</span></p>
+          <p class="ajustes-version-linea"><strong>Gastos</strong><span id="ajustes-version">Versión 1.0.6</span></p>
           <p class="ajustes-nota">Tus datos se guardan solo en este dispositivo.</p>
         </section>
       </div>

@@ -215,4 +215,42 @@ export default `
       </form>
     </dialog>
 
+    <dialog id="dialogo-transferir-banco" class="dialogo" aria-labelledby="transferir-banco-titulo">
+      <form id="form-transferir-banco" novalidate>
+        <h2 id="transferir-banco-titulo" tabindex="-1">Transferir dinero</h2>
+        <p class="transferir-banco-ayuda">Mueve dinero de un banco a otro. No se crea un movimiento.</p>
+        <div class="campo-transferencia">
+          <label for="transferir-banco-origen">Banco de origen</label>
+          <select id="transferir-banco-origen" name="origen" aria-describedby="transferir-banco-disponible error-transferir-banco"></select>
+        </div>
+        <div class="campo-transferencia">
+          <label for="transferir-banco-destino">Banco de destino</label>
+          <select id="transferir-banco-destino" name="destino" aria-describedby="error-transferir-banco"></select>
+        </div>
+        <div class="campo-transferencia">
+          <label for="transferir-banco-monto">Monto a transferir</label>
+          <div class="transferir-banco-monto-campo">
+            <span aria-hidden="true">$</span>
+            <input id="transferir-banco-monto" name="monto" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="transferir-banco-disponible error-transferir-banco">
+          </div>
+        </div>
+        <label for="transferir-banco-cuatro-por-mil" id="transferir-banco-cuatro-por-mil-campo" class="transferir-banco-cuatro-por-mil">
+          <span class="transferir-banco-cuatro-por-mil-texto">
+            <span class="transferir-banco-cuatro-por-mil-titulo">4x1000</span>
+            <span class="transferir-banco-cuatro-por-mil-detalle">0,4% de la transferencia · <span id="transferir-banco-cuatro-por-mil-valor" class="transferir-banco-cuatro-por-mil-valor">+$0,00</span></span>
+          </span>
+          <span class="transferir-banco-cuatro-por-mil-control">
+            <input id="transferir-banco-cuatro-por-mil" name="cuatro-por-mil" type="checkbox" aria-label="Incluir 4x1000 en la transferencia" aria-describedby="transferir-banco-cuatro-por-mil-valor">
+            <span class="transferir-banco-cuatro-por-mil-switch" aria-hidden="true"></span>
+          </span>
+        </label>
+        <p id="transferir-banco-disponible" class="transferir-banco-disponible"></p>
+        <p id="error-transferir-banco" class="error" role="alert"></p>
+        <div class="dialogo-acciones">
+          <button type="button" id="cancelar-transferir-banco" class="boton-secundario">Cancelar</button>
+          <button type="submit" id="confirmar-transferir-banco" class="boton-primario">Transferir</button>
+        </div>
+      </form>
+    </dialog>
+
 `;

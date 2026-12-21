@@ -740,3 +740,72 @@ export function revertirEfectoBanco(banco, tipo, monto) {
   if (tipo !== 'ingreso' && tipo !== 'gasto') return null;
   return ajustarSaldoBanco(banco, tipo === 'ingreso' ? -1 : 1, monto);
 }
+
+
+/**
+ * Transfiere saldo entre dos bancos activos sin crear movimientos.
+ * Con 4x1000, el banco de origen paga además el 0,4 % del monto base
+ * (redondeado a centavos); el destino recibe el monto base y el total
+ * de los bancos disminuye por el impuesto.
+ */
+export function transferirSaldoBancos(origen, destino, monto, opciones = {}) {
+  const origenValido = normalizarBanco(origen);
+  const destinoValido = normalizarBanco(destino);
+  const activos = obtenerBancosActivos();
+
+  if (!origenValido || !activos.includes(origenValido)) {
+    throw new Error('Selecciona un banco de origen válido.');
+  }
+
+  if (!destinoValido || !activos.includes(destinoValido)) {
+    throw new Error('Selecciona un banco de destino válido.');
+  }
+
+  if (origenValido === destinoValido) {
+    throw new Error('El banco de origen y el banco de destino deben ser diferentes.');
+  }
+
+  const valor = Number(monto);
+  if (!Number.isFinite(valor) || valor <= 0) {
+    throw new Error('El monto a transferir debe ser mayor que cero.');
+  }
+
+  const montoCentavos = Math.round(valor * 100);
+  if (!Number.isSafeInteger(montoCentavos) || montoCentavos <= 0) {
+    throw new Error('El monto a transferir debe ser mayor que cero.');
+  }
+
+  const aplicarCuatroPorMil = Boolean(opciones && opciones.cuatroPorMil === true);
+  const cuatroPorMilCentavos = aplicarCuatroPorMil
+    ? Math.max(0, Math.round(montoCentavos * 0.004))
+    : 0;
+  const totalDebitoCentavos = montoCentavos + cuatroPorMilCentavos;
+
+  const saldoOrigenCentavos = Math.round(obtenerSaldoBanco(origenValido) * 100);
+  if (totalDebitoCentavos > Math.max(0, saldoOrigenCentavos)) {
+    throw new Error('No hay saldo suficiente en el banco de origen.');
+  }
+
+  const montoBase = montoCentavos / 100;
+  const debitocentavos = totalDebitoCentavos / 100;
+  const saldoOrigen = ajustarSaldoBanco(origenValido, -1, debitocentavos);
+  if (saldoOrigen === null) {
+    throw new Error('No se pudo actualizar el saldo del banco de origen.');
+  }
+
+  const saldoDestino = ajustarSaldoBanco(destinoValido, 1, montoBase);
+  if (saldoDestino === null) {
+    ajustarSaldoBanco(origenValido, 1, debitocentavos);
+    throw new Error('No se pudo actualizar el saldo del banco de destino.');
+  }
+
+  return {
+    origen: origenValido,
+    destino: destinoValido,
+    monto: montoBase,
+    cuatroPorMil: cuatroPorMilCentavos / 100,
+    totalDebitado: debitocentavos,
+    saldoOrigen,
+    saldoDestino,
+  };
+}

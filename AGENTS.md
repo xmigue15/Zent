@@ -34,11 +34,11 @@ App de finanzas personales **Zent** (web + IPA Capacitor iOS, `com.juan.gastos`,
 
 ## Versión e IPA
 
-- Versión actual: **1.0.5** (en publicación). Próxima versión al pedir IPA: **1.0.6**.
+- Versión actual: **1.0.6** (en publicación). Próxima versión al pedir IPA: **1.0.7**.
 - Cuando el usuario pida un IPA nuevo, sube la versión en:
   - `package.json`
   - `package-lock.json` (raíz y `packages[""]`)
-  - `index.html` (`#ajustes-version`)
+  - `estructura-html/ajustes.js` (`#ajustes-version`)
   - `app.js` (`VERSION_APLICACION_AJUSTES`)
   - `.github/workflows/build-ipa.yml` (`config.xml`, `MARKETING_VERSION`, `tag_name` y body del release)
 - El número de build lo asigna el run de GitHub Actions.

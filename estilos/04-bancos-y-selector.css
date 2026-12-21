@@ -901,3 +901,293 @@
   white-space: nowrap;
 }
 
+
+
+/* Modal para transferir saldo entre bancos */
+#dialogo-transferir-banco {
+  width: min(calc(100% - 32px), 360px);
+  max-width: 360px;
+  padding: 22px 20px 20px;
+}
+
+#dialogo-transferir-banco[open] {
+  animation: dialogo-subir 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#dialogo-transferir-banco[open].cerrando {
+  animation: dialogo-bajar 0.28s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+#dialogo-transferir-banco h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  text-align: center;
+}
+
+#transferir-banco-titulo:focus {
+  outline: none;
+}
+
+.transferir-banco-ayuda {
+  margin: 0 0 14px;
+  color: #6e6e73;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.campo-transferencia + .campo-transferencia {
+  margin-top: 12px;
+}
+
+.campo-transferencia label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.campo-transferencia select,
+#dialogo-transferir-banco input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 11px 12px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  background: #f8f8fb;
+  color: #1d1d1f;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  outline: none;
+  box-shadow: none;
+}
+
+.campo-transferencia select {
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px;
+}
+
+#dialogo-transferir-banco input {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.campo-transferencia select:focus,
+#dialogo-transferir-banco input:focus {
+  border-color: rgba(0, 122, 255, 0.45);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.12);
+}
+
+.transferir-banco-monto-campo {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.transferir-banco-monto-campo > span {
+  position: absolute;
+  left: 13px;
+  color: #8a8a8f;
+  font-size: 14px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.transferir-banco-monto-campo input {
+  padding-left: 28px;
+}
+
+.transferir-banco-disponible {
+  margin: 10px 0 0;
+  color: #6e6e73;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.transferir-banco-disponible:empty {
+  display: none;
+}
+
+#dialogo-transferir-banco .error {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+#dialogo-transferir-banco .dialogo-acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+#dialogo-transferir-banco .dialogo-acciones button {
+  width: 100%;
+  margin: 0;
+  padding: 12px 10px;
+  border: 0;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#dialogo-transferir-banco .dialogo-acciones .boton-primario {
+  background: #1f1f1f;
+  color: #ffffff;
+}
+
+#dialogo-transferir-banco .dialogo-acciones .boton-secundario {
+  background: #ececf1;
+  color: #1d1d1f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dialogo-transferir-banco[open],
+  #dialogo-transferir-banco[open].cerrando {
+    animation: none;
+  }
+}
+
+
+/* Opción 4x1000 en el modal de transferencia */
+#dialogo-transferir-banco .transferir-banco-cuatro-por-mil {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+  color: #1d1d1f;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.2s ease;
+}
+
+#dialogo-transferir-banco .transferir-banco-cuatro-por-mil.activo {
+  border-color: rgba(0, 0, 0, 0.16);
+}
+
+#dialogo-transferir-banco .transferir-banco-cuatro-por-mil-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#dialogo-transferir-banco .transferir-banco-cuatro-por-mil-titulo {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+#dialogo-transferir-banco .transferir-banco-cuatro-por-mil-detalle {
+  color: #6e6e73;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+#dialogo-transferir-banco .transferir-banco-cuatro-por-mil-valor {
+  color: #1d1d1f;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+#dialogo-transferir-banco .transferir-banco-cuatro-por-mil-control {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: 46px;
+  height: 28px;
+}
+
+#dialogo-transferir-banco .transferir-banco-cuatro-por-mil-control input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#dialogo-transferir-banco .transferir-banco-cuatro-por-mil-control input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+#dialogo-transferir-banco .transferir-banco-cuatro-por-mil-switch {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 999px;
+  background: rgba(118, 118, 128, 0.22);
+  pointer-events: none;
+  transition: background-color 0.2s ease;
+}
+
+#dialogo-transferir-banco .transferir-banco-cuatro-por-mil-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#dialogo-transferir-banco .transferir-banco-cuatro-por-mil-control input:checked + .transferir-banco-cuatro-por-mil-switch {
+  background: #111111;
+}
+
+#dialogo-transferir-banco .transferir-banco-cuatro-por-mil-control input:checked + .transferir-banco-cuatro-por-mil-switch::after {
+  transform: translateX(18px);
+}
+
+#dialogo-transferir-banco .transferir-banco-cuatro-por-mil-control input:focus-visible + .transferir-banco-cuatro-por-mil-switch {
+  outline: 2px solid rgba(0, 122, 255, 0.45);
+  outline-offset: 2px;
+}
+
+#dialogo-transferir-banco .transferir-banco-cuatro-por-mil-control input:disabled {
+  cursor: default;
+}
+
+#dialogo-transferir-banco .transferir-banco-cuatro-por-mil-control input:disabled + .transferir-banco-cuatro-por-mil-switch {
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dialogo-transferir-banco .transferir-banco-cuatro-por-mil,
+  #dialogo-transferir-banco .transferir-banco-cuatro-por-mil-switch,
+  #dialogo-transferir-banco .transferir-banco-cuatro-por-mil-switch::after {
+    transition: none;
+  }
+}

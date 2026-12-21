@@ -195,7 +195,10 @@ export default `  <main class="app">
     <section id="vista-cards" class="vista" hidden>
       <div class="bancos-cabecera">
         <h1>Bancos</h1>
-        <button type="button" id="boton-agregar-banco" class="bancos-agregar-visual" aria-label="Agregar banco">Agregar</button>
+        <div class="bancos-cabecera-acciones">
+          <button type="button" id="boton-agregar-banco" class="bancos-agregar-visual" aria-label="Agregar banco">Agregar</button>
+          <button type="button" id="boton-transferir-banco" class="bancos-agregar-visual" aria-label="Transferir">Transferir</button>
+        </div>
       </div>
       <ul id="lista-bancos-vista" class="bancos-lista"></ul>
       <div id="bancos-vacio" class="bancos-vacio" hidden>

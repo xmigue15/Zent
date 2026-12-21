@@ -80,7 +80,7 @@ import {
   inicializarDetalleMovimientoVista,
 } from './detalle-movimiento-vista.js';
 
-const VERSION_APLICACION_AJUSTES = '1.0.5';
+const VERSION_APLICACION_AJUSTES = '1.0.6';
 
 function renderizar() {
   renderizarInicio();

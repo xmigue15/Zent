@@ -1,6 +1,6 @@
 # Datos y respaldo de Zent
 
-> Actualizado: 2026-12-19 · App 1.0.4 (build 11).
+> Actualizado: 2026-12-20 · App 1.0.4 (build 11).
 > Todo vive en `localStorage` del dispositivo. No hay backend ni sincronización entre dispositivos.
 
 ## 1. Claves de `localStorage`
@@ -26,7 +26,8 @@
 
 - **Banco obligatorio** en gastos e ingresos (`expenses.js`).
 - **Saldo disponible de un banco** = saldo total del banco − suma de aportes de metas desde ese banco (`totalApartadoCentavosBanco`). Un gasto no puede superar ese disponible.
-- **4x1000**: no es un campo aparte; al marcar la casilla en un gasto nuevo se suma el 0,4 % redondeado a centavos al `monto` total guardado. Los cálculos posteriores usan ese monto total.
+- **Transferencias entre bancos**: mueven saldo entre dos bancos activos distintos sin crear un movimiento; el saldo de origen no puede superar su disponible (saldo total − aportes de metas desde ese banco). Sin 4x1000 el total de bancos se conserva. Con 4x1000 marcado se suma el 0,4 % del monto (redondeado a centavos) como costo adicional: el banco de origen paga monto + 4x1000, el destino recibe solo el monto y el total de bancos disminuye por el 4x1000.
+- **4x1000**: no es un campo aparte; al marcar la casilla en un gasto nuevo se suma el 0,4 % redondeado a centavos al `monto` total guardado. En una transferencia entre bancos es opcional: el 0,4 % se calcula sobre el monto base y se debita del banco de origen, sin sumarse al saldo del destino.
 - **Presupuestos**: se calculan al vuelo sumando gastos del mes actual cuya categoría normalizada coincida con la clave del presupuesto. No se guarda gasto acumulado.
 - **Metas**: el dinero apartado no sale del banco; solo se marca como reservado. Al eliminar una meta, el dinero vuelve a estar disponible en sus bancos de origen. Al eliminar un banco, se eliminan **solo los aportes** de ese banco y las metas se conservan.
 - **Plantillas**: al aplicarlas solo completan el formulario; no crean movimientos.
@@ -65,7 +66,8 @@
   - Pide confirmación con `abrirConfirmacionAjustes`, aplica los datos y recarga la página.
 - **Claves obligatorias**: las seis primeras de la tabla (`gastos.v1`, `gastos.categorias.v1` y las cuatro de bancos).
 - **Claves opcionales**: `perfil.v1`, `presupuestos.v1`, `metas.v1`, `plantillas.v1`, `recurrentes.v1`.
-- La lógica está en `respaldo-ajustes.js`: `CLAVES_RESPALDO_AJUSTES`, `CLAVES_RESPALDO_OBLIGATORIAS_AJUSTES`, `VERSION_RESPALDO_AJUSTES`, `crearRespaldoAjustes`, `validarRespaldoAjustes`, `aplicarRespaldoAjustes`, `procesarArchivoRespaldoAjustes`, `exportarRespaldoAjustes`. Las claves de respaldo no incluyen `alertas.v1`; al aplicar un respaldo se llama `limpiarEstadoAlertas()`.
+- La lógica de datos está en `respaldo-datos.js`: `CLAVES_RESPALDO_AJUSTES`, `CLAVES_RESPALDO_OBLIGATORIAS_AJUSTES`, `VERSION_RESPALDO_AJUSTES`, `crearRespaldoAjustes`, `validarRespaldoAjustes` y `aplicarRespaldoAjustes`.
+- El flujo de archivo/UI está en `respaldo-ajustes.js`: `procesarArchivoRespaldoAjustes`, `exportarRespaldoAjustes`, exportar/importar Excel y los listeners de Ajustes. Las claves de respaldo no incluyen `alertas.v1`; al aplicar un respaldo `aplicarRespaldoAjustes` llama a `limpiarEstadoAlertas()`.
 
 ## 5. Exportación a Excel (independiente del respaldo)
 

@@ -792,3 +792,40 @@ button:active {
   color: #ffffff;
 }
 
+/* Ajuste de altura y acciones visibles del modal de movimiento */
+#dialogo-movimiento {
+  padding: 18px 18px 14px;
+  scroll-padding-bottom: 130px;
+}
+
+#dialogo-movimiento #form-movimiento {
+  gap: 10px;
+}
+
+#dialogo-movimiento .monto-campo {
+  height: 50px;
+}
+
+#dialogo-movimiento .detalles-movimiento {
+  gap: 6px;
+  padding: 12px;
+  border-radius: 18px;
+}
+
+#dialogo-movimiento .detalles-movimiento input {
+  padding: 9px 11px;
+}
+
+#dialogo-movimiento .dialogo-acciones {
+  position: sticky;
+  bottom: -14px;
+  z-index: 4;
+  margin: 0 -18px -14px;
+  padding: 10px 18px 8px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.97) 16%,
+    #ffffff 24%
+  );
+}

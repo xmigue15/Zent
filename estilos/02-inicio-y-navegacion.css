@@ -658,3 +658,46 @@ textarea {
   }
 }
 
+/* Glassmorphism en la barra inferior */
+.barra-inferior {
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 12px 32px rgba(31, 31, 31, 0.16),
+    0 2px 6px rgba(31, 31, 31, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.3);
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .barra-inferior {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(255, 255, 255, 0.44) 100%
+    );
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+  }
+}
+
+.barra-inferior .indicador {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(
+    180deg,
+    rgba(39, 39, 41, 0.88) 0%,
+    rgba(24, 24, 26, 0.78) 100%
+  );
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.barra-inferior .opcion-navegacion {
+  color: #5f5f66;
+}
+
+.barra-inferior .opcion-navegacion.activo {
+  color: #ffffff;
+}
+
