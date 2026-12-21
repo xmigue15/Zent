@@ -1,6 +1,8 @@
 # UI y flujos de Zent
 
-> Actualizado: 2026-12-19 · App 1.0.4.
+> Actualizado: 2026-12-19 · App 1.0.5.
+>
+> **Estructura actual:** el marcado de vistas y diálogos vive en `estructura-html/*.js` (7 módulos) y lo inyecta `estructura.js` antes de `app.js`; los estilos están divididos en 19 archivos `estilos/01-...css` cargados en orden desde `index.html`. El comportamiento visible no cambió.
 
 ## 1. Navegación y vistas
 
@@ -79,10 +81,10 @@ Orden vertical:
 ## 4. Ajustes (`#dialogo-ajustes`)
 
 - Modal blanco `width: min(calc(100% - 28px), 390px)` con animación `dialogo-ajustes-entrar` / `dialogo-ajustes-salir`. Respeta safe areas: `max-height: calc(100dvh - 32px - safe-top - safe-bottom)` y márgenes con safe area.
-- **Código**: el modal, editor de categorías, confirmación reutilizable y hooks de apertura/cierre viven en `ajustes-vista.js` (`inicializarVistaAjustes({ versionAplicacion, cerrarDialogoAnimado })`, exporta `abrirConfirmacionAjustes`); la copia de seguridad y la exportación a Excel viven en `respaldo-ajustes.js` (`inicializarRespaldoAjustes`, `limpiarRespaldoAjustes`). `app.js` conserva `VERSION_APLICACION_AJUSTES`, inicializa Ajustes y mantiene Perfil/Face ID. El comportamiento visible no cambió tras la extracción.
+- **Código**: el modal, editor de categorías, confirmación reutilizable y hooks de apertura/cierre viven en `ajustes-vista.js` (`inicializarVistaAjustes({ versionAplicacion, cerrarDialogoAnimado })`, exporta `abrirConfirmacionAjustes`); la copia de seguridad y la exportación a Excel viven en `respaldo-ajustes.js` (`inicializarRespaldoAjustes`, `limpiarRespaldoAjustes`); alertas en `alertas-vista.js` (`inicializarVistaAlertas`, `inicializarAlertasAjustes`, `limpiarAlertasAjustes`). `app.js` conserva `VERSION_APLICACION_AJUSTES`, inicializa Ajustes y mantiene Perfil/Face ID. El comportamiento visible no cambió tras la extracción.
 - Subvistas: `#ajustes-vista-principal`, `#ajustes-editor-categoria` y `#ajustes-editor-presupuestos` (clase `.ajustes-vista`, se ocultan con `[hidden]`).
-- Secciones: Categorías e iconos; Presupuestos mensuales (resumen + botón Configurar); Plantillas de movimientos (lista + Nueva plantilla); Movimientos recurrentes (lista + Nuevo recurrente, con pausar/reanudar/editar/eliminar); Copia de seguridad; Exportar a Excel; Recordatorio diario; Bloqueo con Face ID; Acerca de (versión).
-- `abrirDialogoAjustes()` limpia estados, oculta editores, renderiza listas/resúmenes (incluidas las de `presupuestos-vista.js`, `plantillas-vista.js` y `recurrentes-vista.js`), inicializa Face ID (`faceid-vista.js`) y recordatorio (`recordatorio-vista.js`), muestra el modal y enfoca el título; al cerrar llama a los hooks de limpieza correspondientes (`limpiarFaceIdAjustes()`, `limpiarRecordatorioAjustes()`, `limpiarPresupuestosAjustes()` y los estados de plantillas/recurrentes). El comportamiento visible no cambió tras las extracciones.
+- Secciones: Categorías e iconos; Presupuestos mensuales (resumen + botón Configurar); Plantillas de movimientos (lista + Nueva plantilla); Movimientos recurrentes (lista + Nuevo recurrente, con pausar/reanudar/editar/eliminar); Copia de seguridad; Exportar a Excel; Recordatorio diario; Avisos automáticos; Bloqueo con Face ID; Acerca de (versión).
+- `abrirDialogoAjustes()` limpia estados, oculta editores, renderiza listas/resúmenes (incluidas `presupuestos-vista.js`, `plantillas-vista.js` y `recurrentes-vista.js`), inicializa Face ID (`faceid-vista.js`), Recordatorio (`recordatorio-vista.js`) y Avisos automáticos (`alertas-vista.js`), muestra el modal y enfoca el título; al cerrar llama a `limpiarFaceIdAjustes()`, `limpiarRecordatorioAjustes()`, `limpiarAlertasAjustes()`, `limpiarPresupuestosAjustes()`, `limpiarRespaldoAjustes()` y limpia los estados de plantillas/recurrentes. El comportamiento visible no cambió tras las extracciones.
 - Escape: si hay editor abierto vuelve a la vista principal; si no, cierra Ajustes con animación.
 - Confirmaciones reutilizables con `abrirConfirmacionAjustes` y `#dialogo-ajustes-confirmar`.
 
@@ -95,6 +97,7 @@ Orden vertical:
 
 - **Código**: la UI y los diálogos viven en `metas-vista.js` (`inicializarVistaMetas({ ...callbacks })`), que exporta `renderizarMetasInicio` y `renderizarMetasBilletera`; los datos y reglas siguen en `metas.js`. `app.js` conserva el badge de la tarjeta del banco, la validación de saldo al editar banco, la liberación de aportes al eliminar banco y la validación de respaldo. El comportamiento visible no cambió tras la extracción.
 - **Gestión principal en Inicio**: crear/editar meta (nombre, ícono del catálogo de 200, monto objetivo), Apartar, Devolver y Detalle.
+- **Fecha límite y aporte sugerido**: el modal de crear/editar meta incluye `#meta-fecha-limite` (`type=date`, opcional). `metas.js` guarda `fechaLimite` (`YYYY-MM-DD` o `''`) y calcula `calcularAporteSugeridoMeta(meta)`: aporte mensual = `ceil(faltante / ceil(díasRestantes / 30))` y semanal = `ceil(faltante / ceil(díasRestantes / 7))`. Las tarjetas muestran `.meta-item-fecha` y el detalle `#meta-detalle-fecha`: meta activa `Fecha límite: DD/MM/AAAA (faltan N días) · Aporte sugerido: $X al mes o $Y por semana.` (en tarjeta: `Fecha límite: DD/MM/AAAA · Aparta $X al mes ($Y por semana)`); completada `Fecha límite: DD/MM/AAAA · Meta completada`; vencida `Fecha límite vencida: DD/MM/AAAA`. Sin fecha no se muestra nada. La fecha no cambia las validaciones de objetivo, saldo ni aportes.
 - **Apartar**: pide banco de origen (solo bancos activos con disponible > 0) y monto; valida faltante y saldo disponible del banco. «Usar máximo» usa `min(faltante, disponible del banco)`.
 - **Devolver**: pide banco entre aquellos con aporte en la meta y monto; «Usar máximo» usa el aporte de ese banco.
 - **Detalle** (`#dialogo-meta-detalle`): progreso, montos, aportes por banco, acciones Apartar/Devolver/Editar/Eliminar/Cerrar. Al eliminar, pide confirmación y muestra el total que volverá a estar disponible; al cancelar reabre el detalle.
@@ -120,6 +123,19 @@ Orden vertical:
 - «Probar notificación» envía una notificación local a los 5 segundos (id `zent.prueba.notificacion`).
 - Al abrir la app o volver a primer plano se resincroniza si hay permiso concedido.
 - Plugin nativo: `ZentNotificacionesPlugin.swift` (`jsName = "ZentNotificaciones"`). Recordatorio diario id `zent.recordatorio.diario`, título `Zent`, cuerpo «¿Registraste tus gastos de hoy?», trigger de calendario repetido.
+
+## 7.1 Avisos automáticos (notificaciones locales)
+
+- **Código**: UI en `alertas-vista.js` (`inicializarVistaAlertas({ dialogoAjustes })`, `inicializarAlertasAjustes`, `limpiarAlertasAjustes`); detección, deduplicación y cola en `alertas.js` (`procesarAlertasPresupuestos`, `notificarEventosRecurrentes`, `procesarAlertasMetas`, `limpiarEstadoAlertas`; estado `metas: {completadas, fechas}`); plugin en `notificaciones.js` (`enviarNotificacionAlerta`) y `ZentNotificacionesPlugin.enviarAlerta`.
+- **Ajustes → Avisos automáticos**: interruptor `#ajustes-alertas-activo`, resumen `#ajustes-alertas-resumen`, mensaje `#ajustes-alertas-mensaje` y botón `#ajustes-alertas-abrir-ajustes` cuando el permiso está denegado.
+- Sin plugin o sin método `enviarAlerta`: controles deshabilitados y resumen «Solo disponible en la app de iPhone».
+- Activar: si el permiso está en `prompt`, lo solicita; si queda denegado revierte el interruptor y muestra «Activa las notificaciones para Zent en los Ajustes de iOS.» con botón para abrir Ajustes de iOS. Si se concede, guarda `alertasActivas: true` en `notificaciones.v1` preservando el recordatorio diario y ejecuta `procesarAlertasPresupuestos()` y `procesarAlertasMetas()`. Desactivar guarda `alertasActivas: false`.
+- **Presupuestos**: al llegar a ≥80 % envía «Presupuesto en riesgo» con monto gastado y límite; al superar el 100 % envía «Presupuesto superado» con el exceso; si el gasto coincide exactamente con el límite envía «Presupuesto alcanzado». Se deduplica por mes y categoría (`presupuestos[AAAA-MM|clave] = 80|100`); los meses anteriores se limpian al procesar el mes nuevo.
+- **Recurrentes**: al registrar un movimiento recurrente envía «Movimiento recurrente registrado»; si queda pendiente (banco inactivo o saldo insuficiente) envía «Movimiento recurrente pendiente» con el motivo. Deduplica por `tipo|id|fecha` y conserva como máximo 150 claves de estado.
+- **Metas**: al completarse una meta (`apartadoCentavos >= objetivoCentavos`) envía «Meta completada» («Completaste tu meta "X".») una sola vez por id (`metas.completadas[id]`). Si no está completada, tiene fecha límite y faltan entre 0 y 7 días, envía «Meta cerca de su fecha límite» («Tu meta "X" vence hoy. Te faltan $...» o «Tu meta "X" vence el DD/MM/AAAA (faltan N días). Te faltan $...»), con dedupe por `meta.id|fechaLimite` (`metas.fechas`). No envía si está vencida, sin fecha, sin `alertasActivas` o sin permiso.
+- `procesarAlertasPresupuestos` y `procesarAlertasMetas` se llaman al renderizar Inicio, al volver a la app (`visibilitychange`) y al guardar presupuestos/alertas según corresponda; `notificarEventosRecurrentes` se llama al final de `procesarRecurrentesPendientes()`.
+- El estado `alertas.v1` es local, no se incluye en respaldos y se limpia al importar una copia con `limpiarEstadoAlertas()`.
+- Plugin nativo: `enviarAlerta` programa una notificación local a ~1 s con id `zent.aviso.<identificador>`, título y cuerpo recibidos, y exige permiso concedido.
 
 ## 8. Bloqueo opcional con Face ID
 

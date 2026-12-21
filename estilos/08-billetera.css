@@ -1,0 +1,895 @@
+/* ============================================================
+   Vista de billetera (detalle al pulsar una tarjeta)
+   ============================================================ */
+body.billetera-abierta {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.vista-billetera {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: block;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #ffffff;
+  color: #18181b;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.vista-billetera::-webkit-scrollbar {
+  display: none;
+}
+
+.vista-billetera[hidden] {
+  display: none;
+}
+
+.billetera-pagina {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(7px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom));
+  background: #ffffff;
+}
+
+.billetera-pagina > * {
+  flex: 0 0 auto;
+}
+
+/* Barra de estado */
+.billetera-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 22px;
+  padding: 0 23px;
+  color: #111113;
+}
+
+.billetera-hora {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+
+.billetera-estado-iconos {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #111113;
+}
+
+.billetera-icono-senal {
+  display: block;
+  width: 16px;
+  height: 11px;
+}
+
+.billetera-icono-wifi {
+  display: block;
+  width: 16px;
+  height: 11.5px;
+}
+
+.billetera-icono-bateria {
+  display: block;
+  width: 24px;
+  height: 11px;
+}
+
+/* Cabecera */
+.billetera-cabecera {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 0 20px;
+}
+
+.billetera-boton-cabecera {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f1f4;
+  color: #1b1b1e;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.billetera-boton-cabecera:active {
+  opacity: 1;
+  background: #e8e8ec;
+  transform: scale(0.96);
+}
+
+.billetera-boton-cabecera svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+}
+
+.billetera-nombre-banco {
+  display: block;
+  justify-self: center;
+  max-width: 100%;
+  min-width: 0;
+  height: 36px;
+  margin: 0;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #f2f2f5;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 36px;
+  letter-spacing: -0.01em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.billetera-cabecera-espacio {
+  display: block;
+  width: 46px;
+  height: 46px;
+}
+
+/* Balance */
+.billetera-balance {
+  margin-top: 18px;
+  padding: 0 22px;
+}
+
+.billetera-etiqueta {
+  margin: 0 0 2px;
+  color: #8d8d92;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+}
+
+.billetera-balance-fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.billetera-monto {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  color: #111113;
+  font-size: clamp(31px, 8.9vw, 37px);
+  font-weight: 700;
+  line-height: 1.07;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.billetera-monto-decimal {
+  margin-left: 1px;
+  color: #b4b4b9;
+  font-size: 0.68em;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+
+.billetera-tendencia {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.billetera-tendencia-icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #dbf4e0;
+  color: #1c8d44;
+}
+
+.billetera-tendencia-icono svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.billetera-tendencia-valor {
+  color: #18181b;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* Tendencia del saldo en el mes */
+.billetera-tendencia-subida .billetera-tendencia-icono {
+  background: #dbf4e0;
+  color: #1c8d44;
+}
+
+.billetera-tendencia-subida .billetera-tendencia-valor {
+  color: #18181b;
+}
+
+.billetera-tendencia-bajada .billetera-tendencia-icono {
+  background: #f9dddd;
+  color: #b32626;
+}
+
+.billetera-tendencia-bajada .billetera-tendencia-icono svg {
+  transform: rotate(90deg);
+}
+
+.billetera-tendencia-bajada .billetera-tendencia-valor {
+  color: #b32626;
+}
+
+.billetera-tendencia-neutra .billetera-tendencia-icono {
+  background: #e4e4e8;
+  color: #6e6e73;
+}
+
+.billetera-tendencia-neutra .billetera-tendencia-icono svg {
+  display: none;
+}
+
+.billetera-tendencia-neutra .billetera-tendencia-icono::before {
+  content: '—';
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.billetera-tendencia-neutra .billetera-tendencia-valor {
+  color: #6e6e73;
+}
+
+/* Ilustración de la cartera */
+.billetera-ilustracion {
+  position: relative;
+  width: calc(100% - 16px);
+  max-width: 414px;
+  aspect-ratio: 420 / 246;
+  margin: 6px auto 0;
+  padding: 0;
+}
+
+.billetera-capa {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.billetera-capa-frontal {
+  z-index: 3;
+}
+
+.billetera-tarjeta-banco {
+  --billetera-color-oscuro: #002b5c;
+  --billetera-color: #004a99;
+  --billetera-color-claro: #0b6fc2;
+  position: absolute;
+  left: 13.1%;
+  top: 4.88%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 73.81%;
+  height: 79.67%;
+  padding: clamp(11px, 3.6vw, 15px) clamp(13px, 4.4vw, 18px) 0;
+  overflow: hidden;
+  border-radius: clamp(15px, 5.2vw, 21px);
+  background:
+    radial-gradient(115% 150% at 88% -18%, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 48%),
+    linear-gradient(118deg, rgba(255, 255, 255, 0) 12%, rgba(255, 255, 255, 0.2) 29%, rgba(255, 255, 255, 0.05) 42%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(135deg, var(--billetera-color-oscuro) 0%, var(--billetera-color) 48%, var(--billetera-color-claro) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 14px 20px rgba(18, 8, 4, 0.28);
+  color: #ffffff;
+  transform: rotate(4deg);
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
+
+.billetera-tarjeta-superior {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.billetera-tarjeta-logo {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: calc(100% - clamp(46px, 14vw, 60px));
+  height: clamp(19px, 6.3vw, 26px);
+  overflow: hidden;
+  color: #ffffff;
+  font-size: clamp(16px, 5.2vw, 22px);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.billetera-tarjeta-logo img {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+
+.billetera-tarjeta-tipo {
+  flex: none;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: clamp(10px, 3.2vw, 12.5px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
+}
+
+.billetera-tarjeta-media {
+  display: flex;
+  align-items: center;
+  gap: clamp(5px, 1.8vw, 8px);
+  margin-top: clamp(5px, 2.2vw, 8px);
+}
+
+.billetera-tarjeta-chip {
+  display: block;
+  flex: none;
+  width: clamp(26px, 8.6vw, 34px);
+  aspect-ratio: 26 / 18;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
+}
+
+.billetera-tarjeta-chip svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.billetera-tarjeta-contactless {
+  display: block;
+  flex: none;
+  width: clamp(19px, 6.2vw, 25px);
+  height: auto;
+  overflow: visible;
+  color: rgba(255, 255, 255, 0.88);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18));
+}
+
+.billetera-tarjeta-numero {
+  margin-top: clamp(3px, 1.2vw, 5px);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: clamp(10px, 3.1vw, 12.5px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
+}
+
+/* Categorías */
+.billetera-categorias {
+  display: flex;
+  gap: 11px;
+  margin: 2px 0 0;
+  padding: 4px 20px 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+
+.billetera-categorias::-webkit-scrollbar {
+  display: none;
+}
+
+.billetera-categoria-item {
+  flex: 0 0 128px;
+  width: 128px;
+  height: 128px;
+  scroll-snap-align: start;
+}
+
+.billetera-categoria {
+  display: flex;
+  flex: 0 0 128px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 128px;
+  height: 128px;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 26px;
+  background: #f3f3f6;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  scroll-snap-align: start;
+}
+
+.billetera-categoria-activa {
+  background: #2b2b2e;
+  color: #ffffff;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
+}
+
+.billetera-categorias button.billetera-categoria {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 26px;
+  background: #f3f3f6;
+  color: #18181b;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: normal;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.billetera-categorias button.billetera-categoria:active {
+  transform: scale(0.97);
+  opacity: 1;
+}
+
+.billetera-categorias button.billetera-categoria:focus-visible {
+  outline: 2px solid #3b74f0;
+  outline-offset: 2px;
+}
+
+.billetera-categoria-icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+
+.billetera-categoria-icono svg {
+  display: block;
+  width: 25px;
+  height: 25px;
+}
+
+.billetera-categoria-icono-billete {
+  background: #ffffff;
+  color: #242427;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.billetera-categoria-icono-inversion {
+  border-radius: 50%;
+  background: #e3aa3d;
+  color: #ffffff;
+}
+
+.billetera-categoria-icono-recibo {
+  background: #e7e9ed;
+  color: #6e7076;
+}
+
+.billetera-categoria-datos {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.billetera-categoria-texto {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.billetera-categoria-valor {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: #6e6e73;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.billetera-categoria-activa .billetera-categoria-valor {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.billetera-categoria-movimientos .billetera-categoria-valor::after {
+  content: ' ›';
+  color: #8e8e93;
+  font-weight: 700;
+}
+
+/* Cashflow */
+.billetera-cashflow {
+  margin: 8px 20px 0;
+  padding: 15px 16px 17px;
+  border-radius: 26px;
+  background: #f4f4f7;
+}
+
+.billetera-cashflow-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.billetera-cashflow-titulo {
+  margin: 0;
+  padding: 0;
+  color: #18181b;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-transform: none;
+}
+
+.billetera-cashflow-accion {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #e4e4e8;
+  color: #1d1d1f;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.billetera-cashflow-accion:active {
+  opacity: 1;
+  transform: scale(0.95);
+}
+
+.billetera-cashflow-accion svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  margin-left: 1px;
+}
+
+.billetera-cashflow-columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 11px;
+}
+
+.billetera-cashflow-columna {
+  min-width: 0;
+}
+
+.billetera-cashflow-monto {
+  margin: 0;
+  color: #171719;
+  font-size: clamp(17px, 4.9vw, 19.5px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.billetera-cashflow-monto span {
+  color: #9d9da2;
+  font-size: 0.79em;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.billetera-cashflow-etiqueta {
+  display: block;
+  margin-bottom: 2px;
+  color: #8e8e93;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.billetera-cashflow-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.billetera-pildora {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 6.5px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.billetera-pildora-verde {
+  background: #d9f2df;
+  color: #1f803f;
+}
+
+.billetera-pildora-oscura {
+  background: #2c2c2f;
+  color: #ffffff;
+}
+
+.billetera-pildora-neutra {
+  background: #e4e4e8;
+  color: #6e6e73;
+}
+
+.billetera-pildora-roja {
+  background: #f9dddd;
+  color: #b32626;
+}
+
+.billetera-cashflow-sub {
+  color: #95959a;
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.billetera-cashflow-barra {
+  position: relative;
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 999px;
+}
+
+.billetera-cashflow-barra-linea {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #dcdce1;
+}
+
+.billetera-cashflow-barra-relleno {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--billetera-barra, 0%);
+  border-radius: 999px;
+  background: #3978f2;
+}
+
+.billetera-cashflow-barra-punto {
+  position: absolute;
+  top: 50%;
+  left: var(--billetera-barra, 0%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3978f2;
+  box-shadow: 0 0 0 2px #f4f4f7;
+  transform: translate(-50%, -50%);
+}
+
+.billetera-cashflow-rayas {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 17px;
+  margin-top: 7px;
+}
+
+.billetera-cashflow-rayas i {
+  display: block;
+  flex: none;
+  width: 3px;
+  height: var(--raya);
+  border-radius: 999px;
+  background: #c9c9cf;
+}
+
+.vista-billetera button:focus-visible {
+  outline: 2px solid #3b74f0;
+  outline-offset: 2px;
+}
+
+.vista-billetera .billetera-boton-cabecera:focus,
+.vista-billetera .billetera-boton-cabecera:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .billetera-boton-cabecera {
+    transition: none;
+  }
+}
+
+.billetera-cashflow-barra-punto[hidden] { display: none; }
+
+
+body.billetera-abierta .barra-inferior {
+  display: none;
+}
+
+@keyframes billetera-entrada-pagina {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.vista-billetera.billetera-entrando {
+  animation: billetera-entrada-pagina 560ms cubic-bezier(0.22, 0.82, 0.24, 1) both;
+  will-change: transform;
+}
+
+.banco-card.banco-card-en-vuelo {
+  opacity: 0;
+}
+
+.banco-card.banco-card-vuelo {
+  position: fixed;
+  z-index: 70;
+  margin: 0;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+.banco-card.banco-card-vuelo .banco-acciones {
+  display: none;
+}
+
+.billetera-tarjeta-banco.billetera-tarjeta-en-espera {
+  opacity: 0;
+}
+
+.billetera-tarjeta-banco.billetera-tarjeta-recibida {
+  animation: billetera-recibir-tarjeta 280ms ease-out both;
+}
+
+@keyframes billetera-recibir-tarjeta {
+  from {
+    opacity: 0;
+    transform: rotate(4deg) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(4deg) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vista-billetera.billetera-entrando,
+  .billetera-tarjeta-banco.billetera-tarjeta-recibida {
+    animation: none;
+  }
+}
+
+/* Misma tarjeta de la billetera durante el vuelo y la entrada a la cartera */
+.billetera-tarjeta-banco.billetera-tarjeta-vuelo {
+  position: fixed;
+  z-index: 71;
+  margin: 0;
+  transform: none;
+  transform-origin: 50% 50%;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Carta que viaja desde Bancos y se queda dentro de la cartera */
+.banco-card.banco-card-cartera {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  transform: rotate(4deg) scale(var(--billetera-escala-carta, 1));
+  will-change: transform;
+}
+
+.banco-card.banco-card-cartera .banco-acciones {
+  display: none;
+}
+
+/* Salida de la vista de billetera */
+@keyframes billetera-salida-pagina {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+
+.vista-billetera.billetera-saliendo {
+  animation: billetera-salida-pagina 560ms cubic-bezier(0.45, 0, 0.55, 1) both;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vista-billetera.billetera-saliendo {
+    animation: none;
+  }
+}
+

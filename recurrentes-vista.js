@@ -12,6 +12,7 @@ import {
 } from './recurrentes.js';
 import { obtenerBancosActivos } from './bancos.js';
 import { registrarGasto, registrarIngreso } from './expenses.js';
+import { notificarEventosRecurrentes } from './alertas.js';
 import { obtenerIcono } from './iconos.js';
 import {
   SVG_ICONO_VACIO,
@@ -183,6 +184,7 @@ export function procesarRecurrentesPendientes() {
 
   procesandoRecurrentes = true;
   let creados = 0;
+  const eventos = [];
 
   try {
     const hoy = hoyComoInput();
@@ -200,6 +202,12 @@ export function procesarRecurrentesPendientes() {
         vueltas < 60
       ) {
         if (!bancosActivos.includes(regla.banco)) {
+          eventos.push({
+            tipo: 'pendiente',
+            regla: { ...regla },
+            fecha: regla.proximaFecha,
+            motivo: 'El banco ya no está activo.',
+          });
           break;
         }
 
@@ -227,8 +235,23 @@ export function procesarRecurrentesPendientes() {
             );
           }
         } catch (error) {
+          eventos.push({
+            tipo: 'pendiente',
+            regla: { ...regla },
+            fecha: regla.proximaFecha,
+            motivo:
+              error && typeof error.message === 'string'
+                ? error.message
+                : 'No se pudo registrar el movimiento.',
+          });
           break;
         }
+
+        eventos.push({
+          tipo: 'registrado',
+          regla: { ...regla },
+          fecha: regla.proximaFecha,
+        });
 
         try {
           const actualizada = avanzarRecurrente(regla.id);
@@ -251,6 +274,10 @@ export function procesarRecurrentesPendientes() {
     // No se interrumpe la app si una regla no se puede procesar.
   } finally {
     procesandoRecurrentes = false;
+  }
+
+  if (eventos.length > 0) {
+    notificarEventosRecurrentes(eventos).catch(() => {});
   }
 
   return creados;

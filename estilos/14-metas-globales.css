@@ -1,0 +1,555 @@
+/* Metas de ahorro: metas globales con aportes por banco */
+.metas-inicio-titulo-grupo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.metas-inicio-resumen:empty {
+  display: none;
+}
+
+#metas-inicio-nueva {
+  flex: none;
+  margin: 0;
+  min-height: 34px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #1f1f1f;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+#metas-inicio-nueva:active {
+  background: #000000;
+  opacity: 1;
+}
+
+#metas-inicio-nueva:focus-visible {
+  outline: 2px solid #4f7300;
+  outline-offset: 2px;
+}
+
+.metas-inicio-lista[hidden],
+.metas-inicio-vacio[hidden] {
+  display: none;
+}
+
+.metas-inicio-vacio {
+  margin: 0;
+  padding: 14px 12px;
+  border: 1px dashed #d5d5dc;
+  border-radius: 18px;
+  background: #fafafd;
+  color: #8a8a8f;
+  font-size: 11.5px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.meta-item-contexto-banco {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #8a8a8f;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-item-desglose {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.meta-desglose-aporte {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 3px 8px;
+  border: 1px solid #e7e7ec;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #5b5b60;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.meta-desglose-banco {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-desglose-monto {
+  color: #1d1d1f;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.meta-sin-aportes {
+  font-size: 10.5px;
+  color: #8a8a8f;
+}
+
+.meta-item-acciones button.meta-btn-detalle {
+  background: #e9e9ee;
+  color: #1d1d1f;
+}
+
+/* Selector de banco en el dialogo de apartar / devolver */
+.campo-meta select {
+  width: 100%;
+  margin: 0;
+  padding: 12px 36px 12px 13px;
+  border: 1px solid #e4e4e9;
+  border-radius: 13px;
+  background-color: #f8f8fb;
+  color: #1d1d1f;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.campo-meta select:focus {
+  border-color: #1f1f1f;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(31, 31, 31, 0.08);
+}
+
+.meta-select-campo {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.meta-select-campo .meta-select-flecha {
+  position: absolute;
+  right: 12px;
+  width: 16px;
+  height: 16px;
+  color: #6e6e73;
+  pointer-events: none;
+}
+
+/* Dialogo de detalle de una meta */
+#dialogo-meta-detalle {
+  width: min(calc(100% - 36px), 356px);
+  max-width: 356px;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 22px 20px 20px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 24px;
+  background: #ffffff;
+  color: #1d1d1f;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.24);
+}
+
+#dialogo-meta-detalle::backdrop {
+  background: rgba(0, 0, 0, 0.42);
+}
+
+#dialogo-meta-detalle[open] {
+  animation: dialogo-subir 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#dialogo-meta-detalle[open].cerrando {
+  animation: dialogo-bajar 0.28s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+#dialogo-meta-detalle h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+  color: #1d1d1f;
+}
+
+#dialogo-meta-detalle h2:focus {
+  outline: none;
+}
+
+.meta-detalle-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.meta-detalle-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.meta-detalle-icono {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.meta-detalle-icono svg {
+  width: 20px;
+  height: 20px;
+}
+
+.meta-detalle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.meta-detalle-nombre {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #1d1d1f;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-detalle-porcentaje {
+  font-size: 12px;
+  font-weight: 700;
+  color: #2f7d32;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta-detalle-montos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #3a3a3c;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta-detalle-resto {
+  color: #6e6e73;
+  font-weight: 500;
+}
+
+.meta-detalle-aportes-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid #ececf0;
+  border-radius: 16px;
+  background: #f7f7f8;
+}
+
+.meta-detalle-subtitulo {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #6e6e73;
+}
+
+.meta-detalle-aportes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 170px;
+  overflow-y: auto;
+}
+
+.meta-detalle-aporte {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.meta-detalle-aporte-banco {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #3a3a3c;
+}
+
+.meta-detalle-aporte-monto {
+  flex: none;
+  font-weight: 700;
+  color: #1d1d1f;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta-detalle-sin-aportes {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #8a8a8f;
+}
+
+.meta-detalle-acciones-principales,
+.meta-detalle-acciones-secundarias {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.meta-detalle-btn {
+  width: 100%;
+  margin: 0;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.meta-detalle-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.meta-detalle-btn-primario {
+  background: #1f1f1f;
+  color: #ffffff;
+}
+
+.meta-detalle-btn-primario:active {
+  opacity: 0.82;
+}
+
+.meta-detalle-btn-secundario {
+  background: #ececf1;
+  color: #1d1d1f;
+}
+
+.meta-detalle-btn-secundario:active {
+  background: #e2e2e8;
+}
+
+.meta-detalle-btn-peligro {
+  background: #fdecec;
+  color: #b3261e;
+}
+
+.meta-detalle-btn-peligro:active {
+  background: #f9dede;
+}
+
+.meta-detalle-btn:focus-visible,
+.meta-detalle-cerrar:focus-visible {
+  outline: 2px solid #4f7300;
+  outline-offset: 2px;
+}
+
+.meta-detalle-cerrar {
+  width: 100%;
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #6e6e73;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.meta-detalle-cerrar:active {
+  background: #f2f2f5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dialogo-meta-detalle[open],
+  #dialogo-meta-detalle[open].cerrando {
+    animation: none;
+  }
+}
+
+/* Modales de metas y confirmacion: sin resaltado azul al tocar en iOS */
+#dialogo-meta button,
+#dialogo-meta-movimiento button,
+#dialogo-meta-detalle button,
+#dialogo-ajustes-confirmar button,
+#dialogo-meta select,
+#dialogo-meta-movimiento select {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#dialogo-meta button,
+#dialogo-meta-movimiento button,
+#dialogo-meta-detalle button,
+#dialogo-ajustes-confirmar button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#dialogo-meta button:focus,
+#dialogo-meta button:focus-visible,
+#dialogo-meta-movimiento button:focus,
+#dialogo-meta-movimiento button:focus-visible,
+#dialogo-meta-detalle button:focus,
+#dialogo-meta-detalle button:focus-visible,
+#dialogo-ajustes-confirmar button:focus,
+#dialogo-ajustes-confirmar button:focus-visible {
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #dialogo-meta button:focus-visible,
+  #dialogo-meta-movimiento button:focus-visible,
+  #dialogo-meta-detalle button:focus-visible,
+  #dialogo-ajustes-confirmar button:focus-visible {
+    outline: 2px solid rgba(31, 31, 31, 0.4);
+    outline-offset: 2px;
+  }
+}
+
+#dialogo-meta .boton-secundario:active,
+#dialogo-meta-movimiento .boton-secundario:active {
+  background: #e2e2e8;
+  opacity: 1;
+}
+
+/* Modal de confirmacion con el estilo actual de la app */
+#dialogo-ajustes-confirmar {
+  width: min(calc(100% - 36px), 356px);
+  max-width: 356px;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 22px 20px 20px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 24px;
+  background: #ffffff;
+  color: #1d1d1f;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.24);
+  overscroll-behavior: contain;
+}
+
+#dialogo-ajustes-confirmar::backdrop {
+  background: rgba(0, 0, 0, 0.42);
+}
+
+#dialogo-ajustes-confirmar[open] {
+  animation: dialogo-subir 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#dialogo-ajustes-confirmar form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+}
+
+#dialogo-ajustes-confirmar h2 {
+  margin: 0;
+  color: #1d1d1f;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+#dialogo-ajustes-confirmar .dialogo-detalle {
+  margin: 10px 0 18px;
+  color: #6e6e73;
+  font-size: 12.5px;
+  line-height: 1.55;
+  text-align: center;
+}
+
+#dialogo-ajustes-confirmar .dialogo-acciones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#dialogo-ajustes-confirmar .dialogo-acciones button {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+#dialogo-ajustes-confirmar .dialogo-acciones .boton-secundario {
+  background: #ececf1;
+  color: #1d1d1f;
+}
+
+#dialogo-ajustes-confirmar .dialogo-acciones .boton-secundario:active {
+  background: #e2e2e8;
+  opacity: 1;
+}
+
+#dialogo-ajustes-confirmar .dialogo-acciones .boton-peligro {
+  background: #fdecec;
+  color: #b3261e;
+}
+
+#dialogo-ajustes-confirmar .dialogo-acciones .boton-peligro:active {
+  background: #f9dede;
+  opacity: 1;
+}
+
+#dialogo-ajustes-confirmar .dialogo-acciones .boton-primario {
+  background: #1f1f1f;
+  color: #ffffff;
+}
+
+#dialogo-ajustes-confirmar .dialogo-acciones .boton-primario:active {
+  background: #000000;
+  opacity: 0.82;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dialogo-ajustes-confirmar[open] {
+    animation: none;
+  }
+}
+

@@ -15,14 +15,26 @@ const METODOS_PLUGIN = [
   'abrirAjustes',
 ];
 
+const METODOS_PLUGIN_ALERTAS = [...METODOS_PLUGIN, 'enviarAlerta'];
+
 const ESTADOS_PERMISO = ['granted', 'denied', 'prompt'];
 const ERROR_SIN_PLUGIN = 'Las notificaciones solo están disponibles en la app de iPhone.';
+const ERROR_ALERTAS_NO_DISPONIBLES = 'Actualiza Zent para usar los avisos automáticos.';
+
+function preferenciasPorDefecto() {
+  return {
+    activo: false,
+    hora: HORA_RECORDATORIO_PREDETERMINADA,
+    alertasActivas: false,
+  };
+}
 
 function normalizarPreferencias(datos) {
   const hora = validarHoraRecordatorio(datos && datos.hora) || HORA_RECORDATORIO_PREDETERMINADA;
   return {
     activo: Boolean(datos && datos.activo === true),
     hora,
+    alertasActivas: Boolean(datos && datos.alertasActivas === true),
   };
 }
 
@@ -54,29 +66,36 @@ export function obtenerPreferenciasRecordatorio() {
   try {
     const crudo = localStorage.getItem(STORAGE_KEY_NOTIFICACIONES);
     if (!crudo) {
-      return { activo: false, hora: HORA_RECORDATORIO_PREDETERMINADA };
+      return preferenciasPorDefecto();
     }
 
     const datos = JSON.parse(crudo);
     if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
-      return { activo: false, hora: HORA_RECORDATORIO_PREDETERMINADA };
+      return preferenciasPorDefecto();
     }
 
     return normalizarPreferencias(datos);
   } catch (error) {
-    return { activo: false, hora: HORA_RECORDATORIO_PREDETERMINADA };
+    return preferenciasPorDefecto();
   }
 }
 
 export function guardarPreferenciasRecordatorio(preferencias) {
+  const actuales = obtenerPreferenciasRecordatorio();
   const hora = validarHoraRecordatorio(preferencias && preferencias.hora);
   if (!hora) {
     throw new Error('La hora del recordatorio no es válida.');
   }
 
+  const alertasActivas =
+    preferencias && typeof preferencias.alertasActivas === 'boolean'
+      ? preferencias.alertasActivas
+      : actuales.alertasActivas;
+
   const limpio = {
     activo: Boolean(preferencias && preferencias.activo === true),
     hora,
+    alertasActivas,
   };
 
   try {
@@ -107,12 +126,34 @@ export function notificacionesNativasDisponibles() {
   return METODOS_PLUGIN.every((metodo) => typeof plugin[metodo] === 'function');
 }
 
+export function alertasNativasDisponibles() {
+  const plugin = obtenerPluginNotificaciones();
+  if (!plugin || !notificacionesNativasDisponibles()) {
+    return false;
+  }
+
+  return METODOS_PLUGIN_ALERTAS.every((metodo) => typeof plugin[metodo] === 'function');
+}
+
 function exigirPlugin() {
   if (!notificacionesNativasDisponibles()) {
     throw new Error(ERROR_SIN_PLUGIN);
   }
 
   return obtenerPluginNotificaciones();
+}
+
+function exigirPluginAlertas() {
+  const plugin = obtenerPluginNotificaciones();
+  if (!plugin || !notificacionesNativasDisponibles()) {
+    throw new Error(ERROR_SIN_PLUGIN);
+  }
+
+  if (typeof plugin.enviarAlerta !== 'function') {
+    throw new Error(ERROR_ALERTAS_NO_DISPONIBLES);
+  }
+
+  return plugin;
 }
 
 export async function obtenerEstadoPermisoNotificaciones() {
@@ -151,6 +192,23 @@ export async function cancelarRecordatorioDiario() {
 export async function enviarNotificacionPrueba() {
   const plugin = exigirPlugin();
   await plugin.enviarPrueba();
+}
+
+export async function enviarNotificacionAlerta({ identificador, titulo, cuerpo } = {}) {
+  const id = typeof identificador === 'string' ? identificador.trim() : '';
+  const tituloLimpio = typeof titulo === 'string' ? titulo.trim() : '';
+  const cuerpoLimpio = typeof cuerpo === 'string' ? cuerpo.trim() : '';
+
+  if (!/^[A-Za-z0-9._-]{1,140}$/.test(id) || !tituloLimpio || !cuerpoLimpio) {
+    throw new Error('Los datos del aviso no son válidos.');
+  }
+
+  const plugin = exigirPluginAlertas();
+  await plugin.enviarAlerta({
+    identificador: id,
+    titulo: tituloLimpio,
+    cuerpo: cuerpoLimpio,
+  });
 }
 
 export async function abrirAjustesNotificaciones() {

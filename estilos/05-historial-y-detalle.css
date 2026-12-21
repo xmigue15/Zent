@@ -1,0 +1,214 @@
+/* ============================================================
+   Historial sin destello azul, ícono sin fondo, detalle y edición
+   ============================================================ */
+
+/* El ícono del movimiento en el historial va sin fondo de color */
+.avatar-transaccion-icono {
+  background: transparent;
+}
+
+/* La fila del historial no muestra destello azul ni fondo al pulsar o enfocar */
+.historial .transaccion {
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.historial .transaccion:focus,
+.historial .transaccion:focus-visible {
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.historial .transaccion:active {
+  background: transparent;
+  opacity: 0.65;
+}
+
+/* Detalle del movimiento: Eliminar en negro y botón Editar */
+#dialogo-eliminar .boton-peligro {
+  background: #1f1f1f;
+  color: #ffffff;
+}
+
+#dialogo-eliminar .boton-editar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  color: #1d1d1f;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#dialogo-eliminar .boton-editar svg {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+}
+
+#dialogo-eliminar .boton-editar:active {
+  background: #f2f2f7;
+  opacity: 0.8;
+}
+
+#dialogo-eliminar .boton-editar:focus,
+#dialogo-eliminar .boton-editar:focus-visible {
+  border-color: rgba(0, 0, 0, 0.1);
+  outline: none;
+}
+/* ============================================================
+   Modal para confirmar la eliminación de un banco
+   ============================================================ */
+
+#dialogo-eliminar-banco {
+  width: min(calc(100% - 32px), 360px);
+  padding: 22px 20px 20px;
+}
+
+#dialogo-eliminar-banco h2 {
+  margin: 0 0 14px;
+  font-size: 17px;
+  text-align: center;
+}
+
+.banco-eliminar-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.banco-eliminar-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 2px;
+  border-radius: 50%;
+  color: #2c2c2c;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.banco-eliminar-avatar.logo-medio {
+  font-size: 16px;
+  letter-spacing: -0.4px;
+}
+
+.banco-eliminar-avatar.logo-largo {
+  font-size: 13px;
+  letter-spacing: -0.4px;
+}
+
+.banco-eliminar-nombre {
+  max-width: 100%;
+  margin: 0;
+  color: #1d1d1f;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.banco-eliminar-saldo {
+  margin: 0;
+  color: #8b8b8b;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.banco-eliminar-saldo.negativo {
+  color: var(--rojo);
+}
+
+#dialogo-eliminar-banco .banco-eliminar-detalle {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #f5f5f7;
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+#dialogo-eliminar-banco .dialogo-acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+#dialogo-eliminar-banco .dialogo-acciones button {
+  width: 100%;
+  padding: 12px 14px;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#dialogo-eliminar-banco .dialogo-acciones button:focus,
+#dialogo-eliminar-banco .dialogo-acciones button:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+#dialogo-eliminar-banco .boton-peligro {
+  background: #1f1f1f;
+  color: #ffffff;
+}
+
+/* Logos con imagen en avatares de bancos */
+
+.banco-avatar,
+.opcion-banco-avatar,
+.banco-eliminar-avatar,
+.banco-edicion-avatar {
+  overflow: hidden;
+}
+
+.banco-avatar img,
+#dialogo-movimiento .opcion-banco-avatar img,
+.banco-eliminar-avatar img,
+.banco-edicion-avatar img,
+#dialogo-movimiento #banco-vista img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: contain;
+  background: #ffffff;
+}
+
+.banco-avatar.con-imagen,
+#dialogo-movimiento .opcion-banco-avatar.con-imagen,
+.banco-eliminar-avatar.con-imagen,
+.banco-edicion-avatar.con-imagen {
+  background: #ffffff;
+}
+
+#dialogo-movimiento #banco-vista.con-imagen {
+  overflow: hidden;
+  background: #ffffff;
+}

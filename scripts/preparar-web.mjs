@@ -10,7 +10,9 @@ mkdirSync(salida, { recursive: true });
 
 const archivos = [
   'index.html',
-  'styles.css',
+  'estilos',
+  'estructura.js',
+  'estructura-html',
   'app.js',
   'formato.js',
   'dialogos-ui.js',
@@ -28,6 +30,8 @@ const archivos = [
   'recordatorio-vista.js',
   'faceid-vista.js',
   'notificaciones.js',
+  'alertas.js',
+  'alertas-vista.js',
   'seguridad.js',
   'presupuestos.js',
   'presupuestos-vista.js',

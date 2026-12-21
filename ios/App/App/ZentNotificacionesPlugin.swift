@@ -13,6 +13,7 @@ public class ZentNotificacionesPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "programarRecordatorio", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cancelarRecordatorio", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "enviarPrueba", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "enviarAlerta", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "abrirAjustes", returnType: CAPPluginReturnPromise)
     ]
 
@@ -133,6 +134,59 @@ public class ZentNotificacionesPlugin: CAPPlugin, CAPBridgedPlugin {
             self.centro.add(solicitud) { error in
                 if let error = error {
                     self.rechazar(call, "No se pudo enviar la notificación de prueba.", codigo: "PRUEBA_ERROR", error: error)
+                    return
+                }
+                self.resolver(call, ["programado": true])
+            }
+        }
+    }
+
+    @objc func enviarAlerta(_ call: CAPPluginCall) {
+        let identificador = (call.getString("identificador") ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let titulo = (call.getString("titulo") ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let cuerpo = (call.getString("cuerpo") ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard !identificador.isEmpty, !cuerpo.isEmpty else {
+            rechazar(call, "Los datos del aviso no son válidos.", codigo: "DATOS_INVALIDOS")
+            return
+        }
+
+        centro.getNotificationSettings { settings in
+            guard Self.estado(settings) == "granted" else {
+                self.rechazar(
+                    call,
+                    "Activa las notificaciones para Zent en los Ajustes de iOS.",
+                    codigo: "PERMISO_DENEGADO"
+                )
+                return
+            }
+
+            let contenido = UNMutableNotificationContent()
+            contenido.title = titulo.isEmpty ? "Zent" : titulo
+            contenido.body = cuerpo
+            contenido.sound = .default
+
+            let idSolicitud = "zent.aviso.\(identificador)"
+            let disparador = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
+            let solicitud = UNNotificationRequest(
+                identifier: idSolicitud,
+                content: contenido,
+                trigger: disparador
+            )
+
+            self.centro.removePendingNotificationRequests(withIdentifiers: [idSolicitud])
+            self.centro.removeDeliveredNotifications(withIdentifiers: [idSolicitud])
+            self.centro.add(solicitud) { error in
+                if let error = error {
+                    self.rechazar(
+                        call,
+                        "No se pudo enviar el aviso.",
+                        codigo: "ALERTA_ERROR",
+                        error: error
+                    )
                     return
                 }
                 self.resolver(call, ["programado": true])

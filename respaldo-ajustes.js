@@ -12,6 +12,7 @@ import {
 } from './excel.js';
 import { obtenerMovimientos } from './expenses.js';
 import { nombreVisibleBanco } from './bancos-ui.js';
+import { limpiarEstadoAlertas } from './alertas.js';
 
 const CLAVES_RESPALDO_AJUSTES = [
   'gastos.v1',
@@ -208,6 +209,7 @@ function aplicarRespaldoAjustes(datos) {
       localStorage.setItem(clave, JSON.stringify(valor));
     }
   }
+  limpiarEstadoAlertas();
 }
 
 function mostrarEstadoRespaldoAjustes(texto, esError = false) {

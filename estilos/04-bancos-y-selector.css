@@ -1,0 +1,903 @@
+/* ============================================================
+   Bancos: vista de saldos, selector en el movimiento y detalle
+   ============================================================ */
+
+#vista-cards:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.bancos-cabecera {
+  padding: 4px 2px 0;
+}
+
+.bancos-cabecera h1 {
+  margin: 0;
+  color: #1d1d1f;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  line-height: 1.2;
+}
+
+.bancos-lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.banco-card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+}
+
+.banco-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.banco-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: #2c2c2c;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.banco-avatar.logo-medio {
+  font-size: 11px;
+  letter-spacing: -0.3px;
+}
+
+.banco-avatar.logo-largo {
+  font-size: 9.5px;
+  letter-spacing: -0.3px;
+}
+
+.banco-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.banco-nombre {
+  color: #1d1d1f;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.banco-saldo-etiqueta {
+  margin-top: 2px;
+  color: #8b8b8b;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.banco-saldo {
+  color: #1d1d1f;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.banco-saldo.negativo {
+  color: var(--rojo);
+}
+
+.banco-agregar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #f2f2f7;
+  color: #1d1d1f;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.banco-agregar svg {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.banco-agregar:active {
+  background: #e5e5ea;
+  opacity: 0.8;
+}
+
+.banco-eliminar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(118, 118, 128, 0.12);
+  color: #6e6e73;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.banco-eliminar svg {
+  width: 18px;
+  height: 18px;
+}
+
+.banco-eliminar:active {
+  background: #fdecee;
+  color: #b8142a;
+  opacity: 0.8;
+}
+
+.bancos-lista[hidden],
+.bancos-vacio[hidden] {
+  display: none;
+}
+
+.bancos-vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px 20px;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+  text-align: center;
+}
+
+.bancos-vacio-icono {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #f2f2f7;
+  color: #8e8e93;
+}
+
+.bancos-vacio-icono svg {
+  width: 26px;
+  height: 26px;
+}
+
+.bancos-vacio-texto {
+  margin: 0;
+  color: #8b8b8b;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* Campo de banco en el modal de movimiento (mismo estilo que categoría) */
+
+#dialogo-movimiento #banco-vista.con-icono {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+#dialogo-movimiento #banco-vista.logo-medio {
+  font-size: 10px;
+  letter-spacing: -0.3px;
+}
+
+#dialogo-movimiento #banco-vista.logo-largo {
+  font-size: 8.5px;
+  letter-spacing: -0.3px;
+}
+
+/* Selector de banco superpuesto dentro del modal de movimiento */
+
+#dialogo-movimiento .selector-bancos {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px 16px 14px;
+  overflow: hidden;
+  border-radius: 31px;
+  background: #ffffff;
+  color: var(--texto);
+}
+
+#dialogo-movimiento .selector-bancos[hidden] {
+  display: none;
+}
+
+#dialogo-movimiento .selector-bancos:focus {
+  outline: none;
+}
+
+#dialogo-movimiento .bancos-selector-lista {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 0 2px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+#dialogo-movimiento .opcion-banco {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  margin: 0;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#dialogo-movimiento .opcion-banco:active {
+  opacity: 0.7;
+}
+
+#dialogo-movimiento .opcion-banco:focus,
+#dialogo-movimiento .opcion-banco:focus-visible {
+  outline: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #dialogo-movimiento .opcion-banco:focus-visible {
+    outline: 2px solid rgba(0, 122, 255, 0.45);
+    outline-offset: 2px;
+  }
+}
+
+#dialogo-movimiento .opcion-banco-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #2c2c2c;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+#dialogo-movimiento .opcion-banco-avatar.logo-medio {
+  font-size: 9.5px;
+  letter-spacing: -0.3px;
+}
+
+#dialogo-movimiento .opcion-banco-avatar.logo-largo {
+  font-size: 8px;
+  letter-spacing: -0.3px;
+}
+
+#dialogo-movimiento .opcion-banco-nombre {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#dialogo-movimiento .opcion-banco.activa {
+  border-color: #1f1f1f;
+  background: #1f1f1f;
+  color: #ffffff;
+}
+
+#dialogo-movimiento .bancos-selector-vacio {
+  margin: 0;
+  padding: 28px 16px;
+  color: var(--secundario);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* Detalle del movimiento */
+
+#dialogo-eliminar {
+  width: min(calc(100% - 32px), 360px);
+  padding: 22px 20px 20px;
+}
+
+#dialogo-eliminar h2 {
+  margin: 0 0 14px;
+  font-size: 17px;
+  text-align: center;
+}
+
+.detalle-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.detalle-avatar {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  color: #2c2c2c;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.detalle-avatar-icono svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+
+.detalle-tipo {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.detalle-tipo.gasto {
+  background: #fdecee;
+  color: #b8142a;
+}
+
+.detalle-tipo.ingreso {
+  background: #e3f4ea;
+  color: #17683a;
+}
+
+.dialogo-monto {
+  max-width: 100%;
+  margin: 2px 0 0;
+  color: #1d1d1f;
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.detalle-datos {
+  display: grid;
+  gap: 0;
+  margin: 18px 0 0;
+  padding: 4px 14px;
+  border-radius: 16px;
+  background: #f5f5f7;
+}
+
+.detalle-fila {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 0;
+}
+
+.detalle-fila + .detalle-fila {
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.detalle-fila dt {
+  flex: 0 0 auto;
+  color: #8b8b8b;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.detalle-fila dd {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: #1d1d1f;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.detalle-fila dd.detalle-vacio {
+  color: #8b8b8b;
+  font-weight: 500;
+}
+
+#dialogo-eliminar .dialogo-acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+#dialogo-eliminar .dialogo-acciones button {
+  width: 100%;
+  padding: 12px 14px;
+}
+
+/* Modal para editar los datos de un banco */
+
+#dialogo-saldo-banco {
+  width: min(calc(100% - 32px), 360px);
+  padding: 22px 20px 20px;
+}
+
+#dialogo-saldo-banco h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  text-align: center;
+}
+
+#saldo-banco-titulo:focus {
+  outline: none;
+}
+
+.banco-edicion-identidad {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: #f5f5f7;
+}
+
+.banco-edicion-avatar {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  font-size: 13px;
+}
+
+.banco-edicion-avatar.logo-medio {
+  font-size: 11px;
+  letter-spacing: -0.3px;
+}
+
+.banco-edicion-avatar.logo-largo {
+  font-size: 9.5px;
+  letter-spacing: -0.3px;
+}
+
+.banco-edicion-identidad .saldo-banco-detalle {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  text-align: left;
+}
+
+.saldo-banco-nombre {
+  display: block;
+  color: #1d1d1f;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.saldo-banco-actual {
+  display: block;
+  color: #8b8b8b;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.saldo-banco-ayuda {
+  margin: 0 0 14px;
+  color: #6e6e73;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.campo-banco-edicion + .campo-banco-edicion {
+  margin-top: 12px;
+}
+
+#dialogo-saldo-banco label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+#dialogo-saldo-banco input {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+#dialogo-saldo-banco #saldo-banco-nombre-input {
+  font-variant-numeric: normal;
+}
+
+#dialogo-saldo-banco input.banco-logo-archivo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  opacity: 0;
+}
+
+#dialogo-saldo-banco .banco-logo-selector {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+#dialogo-saldo-banco label.boton-seleccionar-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 150px;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  background: #f2f2f7;
+  color: #1d1d1f;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#dialogo-saldo-banco label.boton-seleccionar-logo:active {
+  background: #e5e5ea;
+  opacity: 0.8;
+}
+
+#dialogo-saldo-banco label.boton-seleccionar-logo svg {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+
+#dialogo-saldo-banco input.banco-logo-archivo:focus-visible + label.boton-seleccionar-logo {
+  outline: 2px solid rgba(0, 122, 255, 0.45);
+  outline-offset: 2px;
+}
+
+#dialogo-saldo-banco .boton-quitar-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #f2f2f7;
+  color: var(--secundario);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#dialogo-saldo-banco .boton-quitar-logo[hidden] {
+  display: none;
+}
+
+#dialogo-saldo-banco .boton-quitar-logo:active {
+  background: #e5e5ea;
+  opacity: 0.8;
+}
+
+#dialogo-saldo-banco input:focus {
+  outline: none;
+  border-color: rgba(0, 122, 255, 0.45);
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.12);
+}
+
+.saldo-banco-campo-ayuda {
+  margin: 6px 0 0;
+  color: #8b8b8b;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+#dialogo-saldo-banco .error {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+#dialogo-saldo-banco .dialogo-acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+#dialogo-saldo-banco .dialogo-acciones button {
+  width: 100%;
+  padding: 12px 10px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.boton-primario {
+  background: #1f1f1f;
+  color: #ffffff;
+}
+
+/* Modal para agregar un banco */
+#dialogo-agregar-banco {
+  width: min(calc(100% - 32px), 360px);
+  padding: 22px 20px 20px;
+}
+
+#dialogo-agregar-banco h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  text-align: center;
+}
+
+#agregar-banco-titulo:focus {
+  outline: none;
+}
+
+#dialogo-agregar-banco label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+#dialogo-agregar-banco input {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+#dialogo-agregar-banco #agregar-banco-nombre-input {
+  font-variant-numeric: normal;
+}
+
+#dialogo-agregar-banco input.banco-logo-archivo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  opacity: 0;
+}
+
+#dialogo-agregar-banco .banco-logo-selector {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+#dialogo-agregar-banco label.boton-seleccionar-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 150px;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 11px 14px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  background: #f2f2f7;
+  color: #1d1d1f;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#dialogo-agregar-banco label.boton-seleccionar-logo:active {
+  background: #e5e5ea;
+  opacity: 0.8;
+}
+
+#dialogo-agregar-banco label.boton-seleccionar-logo svg {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+
+#dialogo-agregar-banco input.banco-logo-archivo:focus-visible + label.boton-seleccionar-logo {
+  outline: 2px solid rgba(0, 122, 255, 0.45);
+  outline-offset: 2px;
+}
+
+#dialogo-agregar-banco .boton-quitar-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #f2f2f7;
+  color: var(--secundario);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#dialogo-agregar-banco .boton-quitar-logo[hidden] {
+  display: none;
+}
+
+#dialogo-agregar-banco .boton-quitar-logo:active {
+  background: #e5e5ea;
+  opacity: 0.8;
+}
+
+#dialogo-agregar-banco input:focus {
+  outline: none;
+  border-color: rgba(0, 122, 255, 0.45);
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.12);
+}
+
+#dialogo-agregar-banco input#agregar-banco-color {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 44px;
+  padding: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  background: #ffffff;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#dialogo-agregar-banco input#agregar-banco-color::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+#dialogo-agregar-banco input#agregar-banco-color::-webkit-color-swatch {
+  border: 0;
+  border-radius: 8px;
+}
+
+#dialogo-agregar-banco input#agregar-banco-color::-moz-color-swatch {
+  border: 0;
+  border-radius: 8px;
+}
+
+#dialogo-agregar-banco .banco-color-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.banco-color-texto {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 12px;
+  background: #f2f2f7;
+  color: #1d1d1f;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+#dialogo-agregar-banco .error {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+#dialogo-agregar-banco .dialogo-acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+#dialogo-agregar-banco .dialogo-acciones button {
+  width: 100%;
+  padding: 12px 10px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+

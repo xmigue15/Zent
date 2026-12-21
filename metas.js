@@ -91,6 +91,126 @@ function sanitizarAportes(aportesCrudos, objetivoCentavos) {
   return aportes;
 }
 
+
+function parsearFechaISO(valor) {
+  if (typeof valor !== 'string') {
+    return null;
+  }
+
+  const coincidencia = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valor.trim());
+
+  if (!coincidencia) {
+    return null;
+  }
+
+  const anio = Number(coincidencia[1]);
+  const mes = Number(coincidencia[2]);
+  const dia = Number(coincidencia[3]);
+
+  if (anio < 1900 || anio > 9999 || mes < 1 || mes > 12 || dia < 1 || dia > 31) {
+    return null;
+  }
+
+  const fecha = new Date(Date.UTC(anio, mes - 1, dia));
+
+  if (
+    fecha.getUTCFullYear() !== anio ||
+    fecha.getUTCMonth() !== mes - 1 ||
+    fecha.getUTCDate() !== dia
+  ) {
+    return null;
+  }
+
+  return { anio, mes, dia, ms: fecha.getTime() };
+}
+
+function normalizarFechaLimiteOpcional(valor) {
+  const fecha = parsearFechaISO(valor);
+
+  if (!fecha) {
+    return '';
+  }
+
+  return `${fecha.anio}-${String(fecha.mes).padStart(2, '0')}-${String(fecha.dia).padStart(2, '0')}`;
+}
+
+export function validarFechaLimiteMeta(valor) {
+  if (valor === undefined || valor === null) {
+    return '';
+  }
+
+  if (typeof valor !== 'string') {
+    throw new Error('Elige una fecha límite válida.');
+  }
+
+  const texto = valor.trim();
+
+  if (!texto) {
+    return '';
+  }
+
+  const fecha = parsearFechaISO(texto);
+
+  if (!fecha) {
+    throw new Error('Elige una fecha límite válida.');
+  }
+
+  return normalizarFechaLimiteOpcional(texto);
+}
+
+export function formatearFechaLimiteMeta(valor) {
+  const fecha = parsearFechaISO(valor);
+
+  if (!fecha) {
+    return '';
+  }
+
+  return `${String(fecha.dia).padStart(2, '0')}/${String(fecha.mes).padStart(2, '0')}/${fecha.anio}`;
+}
+
+export function calcularAporteSugeridoMeta(meta, fechaReferencia = new Date()) {
+  const fechaLimite = normalizarFechaLimiteOpcional(meta ? meta.fechaLimite : '');
+  const fechaParseada = parsearFechaISO(fechaLimite);
+
+  if (!fechaParseada) {
+    return null;
+  }
+
+  const fecha =
+    fechaReferencia instanceof Date && !Number.isNaN(fechaReferencia.getTime())
+      ? fechaReferencia
+      : new Date();
+  const hoyMs = Date.UTC(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
+  const diasRestantes = Math.round((fechaParseada.ms - hoyMs) / 86400000);
+  const apartadoCentavos = Array.isArray(meta.aportes)
+    ? totalAportesCentavos(meta.aportes)
+    : Number(meta.apartadoCentavos) || 0;
+  const faltanteCentavos = Math.max(0, Number(meta.objetivoCentavos) - apartadoCentavos);
+  const completada = faltanteCentavos <= 0;
+  const vencida = !completada && diasRestantes < 0;
+  let aporteMensualCentavos = 0;
+  let aporteSemanalCentavos = 0;
+
+  if (!completada && !vencida) {
+    const dias = Math.max(0, diasRestantes);
+    const meses = Math.max(1, Math.ceil(dias / 30));
+    const semanas = Math.max(1, Math.ceil(dias / 7));
+    aporteMensualCentavos = Math.ceil(faltanteCentavos / meses);
+    aporteSemanalCentavos = Math.ceil(faltanteCentavos / semanas);
+  }
+
+  return {
+    fechaLimite,
+    fechaLimiteTexto: formatearFechaLimiteMeta(fechaLimite),
+    diasRestantes,
+    completada,
+    vencida,
+    faltanteCentavos,
+    aporteMensualCentavos,
+    aporteSemanalCentavos,
+  };
+}
+
 function sanitizarMeta(meta) {
   if (!meta || typeof meta !== 'object' || Array.isArray(meta)) {
     return null;
@@ -122,11 +242,14 @@ function sanitizarMeta(meta) {
     }
   }
 
+  const fechaLimite = normalizarFechaLimiteOpcional(meta.fechaLimite);
+
   return {
     id,
     nombre,
     icono,
     objetivoCentavos,
+    fechaLimite,
     aportes,
   };
 }
@@ -143,6 +266,7 @@ function conApartado(meta) {
     nombre: meta.nombre,
     icono: meta.icono,
     objetivoCentavos: meta.objetivoCentavos,
+    fechaLimite: meta.fechaLimite || '',
     aportes,
     apartadoCentavos: totalAportesCentavos(aportes),
   };
@@ -154,6 +278,7 @@ function serializarMeta(meta) {
     nombre: meta.nombre,
     icono: meta.icono,
     objetivoCentavos: meta.objetivoCentavos,
+    fechaLimite: meta.fechaLimite || '',
     aportes: Array.isArray(meta.aportes)
       ? meta.aportes
           .filter(
@@ -196,6 +321,9 @@ function leerMetas() {
     let necesitaMigracion = false;
     for (const dato of datos) {
       if (dato && typeof dato === 'object' && !Array.isArray(dato.aportes)) {
+        necesitaMigracion = true;
+      }
+      if (dato && typeof dato === 'object' && !('fechaLimite' in dato)) {
         necesitaMigracion = true;
       }
       const meta = sanitizarMeta(dato);
@@ -326,7 +454,7 @@ export function porcentajeMeta(meta) {
   return Math.max(0, Math.min(100, Math.round(porcentaje)));
 }
 
-export function crearMeta({ nombre, icono, objetivoCentavos } = {}) {
+export function crearMeta({ nombre, icono, objetivoCentavos, fechaLimite = '' } = {}) {
   const metas = leerMetas();
   const nombreLimpio = validarNombreMeta(nombre, metas);
   const iconoValido = validarIconoMeta(icono);
@@ -337,6 +465,7 @@ export function crearMeta({ nombre, icono, objetivoCentavos } = {}) {
     nombre: nombreLimpio,
     icono: iconoValido,
     objetivoCentavos: objetivo,
+    fechaLimite: validarFechaLimiteMeta(fechaLimite),
     aportes: [],
   };
 
@@ -344,7 +473,7 @@ export function crearMeta({ nombre, icono, objetivoCentavos } = {}) {
   return conApartado(nuevaMeta);
 }
 
-export function actualizarMeta(id, { nombre, icono, objetivoCentavos } = {}) {
+export function actualizarMeta(id, { nombre, icono, objetivoCentavos, fechaLimite } = {}) {
   if (typeof id !== 'string' || !id) {
     throw new Error('La meta no es válida.');
   }
@@ -363,11 +492,15 @@ export function actualizarMeta(id, { nombre, icono, objetivoCentavos } = {}) {
     throw new Error('El objetivo no puede ser menor que lo que ya tienes apartado.');
   }
 
+  const fechaLimiteValida =
+    fechaLimite === undefined ? metaActual.fechaLimite || '' : validarFechaLimiteMeta(fechaLimite);
+
   const actualizada = {
     ...metaActual,
     nombre: nombreLimpio,
     icono: iconoValido,
     objetivoCentavos: objetivo,
+    fechaLimite: fechaLimiteValida,
   };
   metas[indice] = actualizada;
   escribirMetas(metas);
@@ -508,6 +641,18 @@ export function esMetaValidaParaRespaldo(meta) {
     (typeof meta.icono !== 'string' || !obtenerIcono(meta.icono))
   ) {
     return false;
+  }
+
+  if (meta.fechaLimite !== undefined) {
+    if (typeof meta.fechaLimite !== 'string') {
+      return false;
+    }
+
+    const textoFecha = meta.fechaLimite.trim();
+
+    if (textoFecha && !parsearFechaISO(textoFecha)) {
+      return false;
+    }
   }
 
   if (meta.aportes !== undefined) {

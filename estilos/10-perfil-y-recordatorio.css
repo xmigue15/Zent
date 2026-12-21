@@ -1,0 +1,554 @@
+/* ============================================================
+   Perfil
+   ============================================================ */
+
+#vista-perfil {
+  --pf-fondo: #f5f5f5;
+  --pf-tarjeta: #ffffff;
+  --pf-texto: #1d1d1f;
+  --pf-secundario: #6e6e73;
+  --pf-acento: #4f7300;
+  position: relative;
+  isolation: isolate;
+  margin: calc(-12px - env(safe-area-inset-top)) -16px calc(-96px - env(safe-area-inset-bottom));
+  padding: calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));
+  min-height: 100dvh;
+  border-radius: 0;
+  background:
+    radial-gradient(110% 46% at 100% 0%, rgba(205, 245, 100, 0.22), transparent 60%),
+    radial-gradient(90% 40% at 0% 8%, rgba(79, 124, 255, 0.05), transparent 65%),
+    var(--pf-fondo);
+  color: var(--pf-texto);
+  color-scheme: light;
+}
+
+#vista-perfil:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+}
+
+#vista-perfil button {
+  margin: 0;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#vista-perfil button:focus {
+  outline: none;
+}
+
+#vista-perfil button:focus-visible {
+  outline: 2px solid rgba(79, 115, 0, 0.7);
+  outline-offset: 2px;
+}
+
+.perfil-cabecera {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin-bottom: 2px;
+}
+
+.perfil-titulo {
+  margin: 0;
+  color: var(--pf-texto);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.perfil-icono-boton {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  color: var(--pf-texto);
+  line-height: 0;
+}
+
+.perfil-icono-boton svg {
+  width: 19px;
+  height: 19px;
+}
+
+#vista-perfil button.perfil-icono-boton:active {
+  background: #ececef;
+  opacity: 1;
+}
+
+.perfil-formulario {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin: 0;
+}
+
+.perfil-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 24px 18px 20px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 28px;
+  background:
+    radial-gradient(90% 80% at 100% 0%, rgba(205, 245, 100, 0.16), transparent 58%),
+    radial-gradient(70% 60% at 0% 100%, rgba(79, 124, 255, 0.12), transparent 65%),
+    linear-gradient(160deg, #262b29 0%, #171a19 52%, #101211 100%);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18);
+  color: #ffffff;
+  text-align: center;
+}
+
+.perfil-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 104px;
+  height: 104px;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #e8b18c, #9e5d3d);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  color: #ffffff;
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.perfil-avatar svg {
+  width: 52px;
+  height: 52px;
+}
+
+.perfil-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.perfil-avatar .avatar-iniciales {
+  font-size: 36px;
+}
+
+.perfil-preview-saludo {
+  margin: 0;
+  max-width: 100%;
+  color: #ffffff;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.perfil-preview-ayuda {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.perfil-foto-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+#vista-perfil .perfil-btn-foto,
+#vista-perfil .perfil-btn-quitar-foto {
+  min-height: 36px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: background 0.16s ease, opacity 0.16s ease;
+}
+
+#vista-perfil .perfil-btn-foto {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+#vista-perfil .perfil-btn-foto:active {
+  background: rgba(255, 255, 255, 0.24);
+  opacity: 1;
+}
+
+#vista-perfil .perfil-btn-quitar-foto {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 208, 208, 0.92);
+}
+
+#vista-perfil .perfil-btn-quitar-foto:active {
+  background: rgba(255, 255, 255, 0.08);
+  opacity: 1;
+}
+
+#vista-perfil .perfil-btn-foto:disabled,
+#vista-perfil .perfil-btn-quitar-foto:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+#vista-perfil .perfil-btn-quitar-foto[hidden] {
+  display: none;
+}
+
+.perfil-privacidad {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+.perfil-archivo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.perfil-tarjeta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 24px;
+  background: var(--pf-tarjeta);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.05);
+}
+
+.perfil-campo {
+  display: grid;
+  gap: 6px;
+}
+
+.perfil-campo label {
+  color: var(--pf-secundario);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.perfil-campo input {
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #e4e4e9;
+  border-radius: 14px;
+  background: #f8f8fb;
+  color: var(--pf-texto);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.perfil-campo input::placeholder {
+  color: #a1a1a6;
+  font-weight: 400;
+}
+
+.perfil-campo input:focus {
+  border-color: #1f1f1f;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(31, 31, 31, 0.08);
+}
+
+.perfil-ayuda {
+  margin: 0;
+  color: #8a8a8f;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.perfil-error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.perfil-error:empty {
+  display: none;
+}
+
+.perfil-estado {
+  margin: 0;
+  color: var(--verde);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.perfil-estado:empty {
+  display: none;
+}
+
+.perfil-acciones {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+#vista-perfil .perfil-btn-primario,
+#vista-perfil .perfil-btn-secundario {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: background 0.16s ease, opacity 0.16s ease;
+}
+
+#vista-perfil .perfil-btn-primario {
+  border: 0;
+  background: #1f1f1f;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+  color: #ffffff;
+}
+
+#vista-perfil .perfil-btn-primario:active {
+  background: #333333;
+  opacity: 1;
+}
+
+#vista-perfil .perfil-btn-secundario {
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  background: #ececf1;
+  color: var(--pf-texto);
+}
+
+#vista-perfil .perfil-btn-secundario:active {
+  background: #e0e0e6;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #vista-perfil button,
+  .perfil-campo input {
+    transition: none;
+  }
+}
+
+/* Recordatorio diario en Ajustes */
+.ajustes-recordatorio-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 11px;
+  border: 1px solid #ebebf0;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.ajustes-recordatorio-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ajustes-recordatorio-etiqueta {
+  color: #1d1d1f;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ajustes-recordatorio-resumen {
+  color: #8a8a8f;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.ajustes-recordatorio-control {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: 46px;
+  height: 28px;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ajustes-recordatorio-control input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  opacity: 0;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ajustes-recordatorio-control input:disabled {
+  cursor: default;
+}
+
+.ajustes-recordatorio-control input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.ajustes-recordatorio-switch {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 999px;
+  background: rgba(118, 118, 128, 0.22);
+  pointer-events: none;
+  transition: background-color 0.2s ease;
+}
+
+.ajustes-recordatorio-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ajustes-recordatorio-control input:checked + .ajustes-recordatorio-switch {
+  background: #111111;
+}
+
+.ajustes-recordatorio-control input:checked + .ajustes-recordatorio-switch::after {
+  transform: translateX(18px);
+}
+
+.ajustes-recordatorio-control input:focus-visible + .ajustes-recordatorio-switch {
+  outline: 2px solid rgba(0, 122, 255, 0.45);
+  outline-offset: 2px;
+}
+
+.ajustes-recordatorio-control input:disabled + .ajustes-recordatorio-switch {
+  opacity: 0.55;
+}
+
+.ajustes-recordatorio-hora-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 9px 11px;
+  border: 1px solid #ebebf0;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+#dialogo-ajustes .ajustes-recordatorio-hora-fila input[type="time"] {
+  width: auto;
+  min-width: 108px;
+  height: 36px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid #e4e4e9;
+  border-radius: 11px;
+  background: #f8f8fb;
+  color: #1d1d1f;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  outline: none;
+  box-shadow: none;
+  color-scheme: light;
+}
+
+#dialogo-ajustes .ajustes-recordatorio-hora-fila input[type="time"]:focus {
+  border-color: #1f1f1f;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(31, 31, 31, 0.08);
+}
+
+#dialogo-ajustes .ajustes-recordatorio-hora-fila input[type="time"]:disabled {
+  opacity: 0.55;
+}
+
+.ajustes-recordatorio-acciones {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  margin-top: 9px;
+}
+
+#dialogo-ajustes .ajustes-recordatorio-acciones button {
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: none;
+}
+
+#dialogo-ajustes .ajustes-recordatorio-acciones button[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ajustes-recordatorio-switch,
+  .ajustes-recordatorio-switch::after {
+    transition: none;
+  }
+}
+

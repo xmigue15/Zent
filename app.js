@@ -74,15 +74,18 @@ import {
   inicializarVistaNavegacion,
 } from './navegacion-vista.js';
 import { cerrarDialogoAnimado } from './dialogos-ui.js';
+import { procesarAlertasPresupuestos, procesarAlertasMetas } from './alertas.js';
 import {
   manejarClickMovimiento,
   inicializarDetalleMovimientoVista,
 } from './detalle-movimiento-vista.js';
 
-const VERSION_APLICACION_AJUSTES = '1.0.4';
+const VERSION_APLICACION_AJUSTES = '1.0.5';
 
 function renderizar() {
   renderizarInicio();
+  procesarAlertasPresupuestos().catch(() => {});
+  procesarAlertasMetas().catch(() => {});
 }
 
 /* ============================================================
@@ -245,6 +248,8 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
     actualizarSaludo();
     procesarRecurrentesPendientes();
+    procesarAlertasPresupuestos().catch(() => {});
+    procesarAlertasMetas().catch(() => {});
   }
 });
 

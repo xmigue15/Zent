@@ -6,7 +6,7 @@ App de finanzas personales **Zent** (web + IPA Capacitor iOS, `com.juan.gastos`,
 
 1. Lee `docs/ESTADO.md` y `docs/MAPA.md`.
 2. Según el cambio, consulta `docs/DATOS_Y_RESPALDO.md`, `docs/UI_Y_FLUJOS.md` o `docs/PRUEBAS.md`.
-3. Busca por nombres de funciones, IDs o claves con `rg`; no releas `app.js`, `index.html` ni `styles.css` completos.
+3. Busca por nombres de funciones, IDs o claves con `rg`; no releas `app.js`, `estructura-html/*.js` ni `estilos/*.css` completos.
 4. Revisa `git status --short` antes de empezar para no mezclar cambios ajenos.
 
 ## Reglas de trabajo
@@ -17,9 +17,9 @@ App de finanzas personales **Zent** (web + IPA Capacitor iOS, `com.juan.gastos`,
 - El único error de consola esperado es el 404 preexistente de `favicon.ico`; cualquier otro error de la app debe corregirse.
 - No hagas commit, push ni generes un IPA nuevo hasta que el usuario lo pida. Un push a `main` dispara GitHub Actions y publica un IPA.
 - La app funciona sin backend; los datos viven en `localStorage` y las funciones nativas son plugins Capacitor.
-- Si agregas un módulo JS que use la app web, añádelo a la lista `archivos` de `scripts/preparar-web.mjs`.
+- Si agregas un módulo JS que use la app web, añádelo a la lista `archivos` de `scripts/preparar-web.mjs`. El marcado de vistas/diálogos vive en `estructura-html/*.js` (los inyecta `estructura.js` antes de `app.js`).
 - Si agregas un plugin nativo iOS: regístralo en `packageClassList` de `.github/workflows/build-ipa.yml` y de `ios/App/App/capacitor.config.json`, y añade el `.swift` a `ios/App/App.xcodeproj/project.pbxproj`.
-- Los estilos nuevos van al final de `styles.css`; evita romper bloques existentes y recuerda las reglas globales de `button`.
+- Los estilos nuevos van al final del archivo de `estilos/` que corresponda al área o en un CSS nuevo al final de la lista; si añades uno, inclúyelo en `index.html` y en `scripts/preparar-web.mjs`. Evita romper bloques existentes y recuerda las reglas globales de `button`.
 - Archivos en UTF-8. Usa Python `-X utf8` o las herramientas de edición para acentos; PowerShell sin UTF-8 puede mostrar caracteres de reemplazo sin que exista corrupción.
 
 ## Organización y refactorización
@@ -34,7 +34,7 @@ App de finanzas personales **Zent** (web + IPA Capacitor iOS, `com.juan.gastos`,
 
 ## Versión e IPA
 
-- Versión actual: **1.0.4** (en publicación). Próxima versión al pedir IPA: **1.0.5**.
+- Versión actual: **1.0.5** (en publicación). Próxima versión al pedir IPA: **1.0.6**.
 - Cuando el usuario pida un IPA nuevo, sube la versión en:
   - `package.json`
   - `package-lock.json` (raíz y `packages[""]`)

@@ -13,6 +13,7 @@ import {
 import { obtenerCategorias, obtenerCategoria } from './categorias.js';
 import { obtenerMovimientos } from './expenses.js';
 import { obtenerIcono } from './iconos.js';
+import { procesarAlertasPresupuestos } from './alertas.js';
 
 let formatearMonto;
 let formatearMontoEditable;
@@ -342,6 +343,7 @@ function guardarPresupuestosAjustes() {
     renderizarResumenPresupuestosAjustes();
     renderizarPresupuestosInicio();
     renderizarPresupuestosStats();
+    procesarAlertasPresupuestos().catch(() => {});
     ajustesEditorPresupuestos.hidden = true;
     ajustesVistaPrincipal.hidden = false;
     dialogoAjustes.scrollTop = 0;

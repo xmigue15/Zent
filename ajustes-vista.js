@@ -36,6 +36,11 @@ import {
   inicializarFaceIdAjustes,
   limpiarFaceIdAjustes,
 } from './faceid-vista.js';
+import {
+  inicializarVistaAlertas,
+  inicializarAlertasAjustes,
+  limpiarAlertasAjustes,
+} from './alertas-vista.js';
 import { SVG_AJUSTES_LAPIZ, SVG_AJUSTES_ELIMINAR } from './iconos-ui.js';
 import {
   inicializarRespaldoAjustes,
@@ -403,6 +408,7 @@ function abrirDialogoAjustes() {
   renderizarRecurrentesAjustes();
   inicializarFaceIdAjustes();
   inicializarRecordatorioAjustes();
+  inicializarAlertasAjustes();
   dialogoAjustes.scrollTop = 0;
   dialogoAjustes.returnValue = '';
   dialogoAjustes.classList.remove('cerrando');
@@ -432,6 +438,7 @@ export function inicializarVistaAjustes({ versionAplicacion = '', cerrarDialogoA
 
   inicializarRespaldoAjustes({ abrirConfirmacionAjustes });
   inicializarVistaRecordatorio({ dialogoAjustes });
+  inicializarVistaAlertas({ dialogoAjustes });
 
   botonAjustes.addEventListener('click', abrirDialogoAjustes);
   
@@ -464,6 +471,7 @@ export function inicializarVistaAjustes({ versionAplicacion = '', cerrarDialogoA
     limpiarPresupuestosAjustes();
     limpiarRespaldoAjustes();
     limpiarRecordatorioAjustes();
+    limpiarAlertasAjustes();
     mostrarEstadoPlantillasAjustes('');
     mostrarEstadoRecurrentesAjustes('');
     limpiarFaceIdAjustes();

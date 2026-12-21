@@ -18,6 +18,9 @@ import {
   eliminarMeta,
   agregarApartadoMeta,
   retirarApartadoMeta,
+  validarFechaLimiteMeta,
+  formatearFechaLimiteMeta,
+  calcularAporteSugeridoMeta,
 } from './metas.js';
 import { ICONOS, obtenerIcono } from './iconos.js';
 import { obtenerBancosActivos } from './bancos.js';
@@ -58,6 +61,7 @@ const metaIconosGrid = document.querySelector('#meta-iconos-grid');
 const metaIconosVacio = document.querySelector('#meta-iconos-vacio');
 const metaObjetivo = document.querySelector('#meta-objetivo');
 const metaObjetivoAyuda = document.querySelector('#meta-objetivo-ayuda');
+const metaFechaLimite = document.querySelector('#meta-fecha-limite');
 const errorMeta = document.querySelector('#error-meta');
 const botonCancelarMeta = document.querySelector('#cancelar-meta');
 const botonGuardarMeta = document.querySelector('#guardar-meta');
@@ -83,6 +87,7 @@ const metaDetalleBarra = document.querySelector('#meta-detalle-barra');
 const metaDetalleBarraRelleno = document.querySelector('#meta-detalle-barra-relleno');
 const metaDetalleMontos = document.querySelector('#meta-detalle-montos');
 const metaDetalleResto = document.querySelector('#meta-detalle-resto');
+const metaDetalleFecha = document.querySelector('#meta-detalle-fecha');
 const metaDetalleAportes = document.querySelector('#meta-detalle-aportes');
 const botonMetaDetalleApartar = document.querySelector('#meta-detalle-apartar');
 const botonMetaDetalleDevolver = document.querySelector('#meta-detalle-devolver');
@@ -285,6 +290,21 @@ function crearItemMeta(
       obtenerAporteMetaBanco(meta, contextoBanco) / 100
     )}`;
     info.append(contexto);
+  }
+  if (meta.fechaLimite) {
+    const calcFecha = calcularAporteSugeridoMeta(meta);
+    if (calcFecha) {
+      const fechaEl = document.createElement('span');
+      fechaEl.className = 'meta-item-fecha';
+      if (calcFecha.completada) {
+        fechaEl.textContent = `Fecha límite: ${calcFecha.fechaLimiteTexto} · Meta completada`;
+      } else if (calcFecha.vencida) {
+        fechaEl.textContent = `Fecha límite vencida: ${calcFecha.fechaLimiteTexto}`;
+      } else {
+        fechaEl.textContent = `Fecha límite: ${calcFecha.fechaLimiteTexto} · Aparta ${formatearMonto(calcFecha.aporteMensualCentavos / 100)} al mes (${formatearMonto(calcFecha.aporteSemanalCentavos / 100)} por semana)`;
+      }
+      info.append(fechaEl);
+    }
   }
 
   const porcentajeEl = document.createElement('span');
@@ -491,6 +511,10 @@ function abrirDialogoMeta(metaId = '') {
   metaObjetivoAyuda.textContent = meta && meta.apartadoCentavos > 0
     ? `Ya tienes apartado ${formatearMonto(meta.apartadoCentavos / 100)}. El objetivo no puede ser menor que ese monto.`
     : 'Escribe el monto total que quieres reunir.';
+  if (metaFechaLimite) {
+    metaFechaLimite.value = meta ? meta.fechaLimite || '' : '';
+  }
+
   errorMeta.textContent = '';
   metaIconoSeleccionado =
     meta && obtenerIcono(meta.icono) ? meta.icono : ICONO_META_PREDETERMINADO;
@@ -538,6 +562,14 @@ function confirmarMeta() {
       throw new Error('El monto objetivo no puede superar 900.000.000.');
     }
 
+    let fechaLimite = '';
+    try {
+      fechaLimite = validarFechaLimiteMeta(metaFechaLimite ? metaFechaLimite.value : '');
+    } catch (errorFecha) {
+      campoEnfocar = metaFechaLimite;
+      throw errorFecha;
+    }
+
     campoEnfocar = metaNombre;
     let metaGuardada = null;
     if (metaEditandoId) {
@@ -545,12 +577,14 @@ function confirmarMeta() {
         nombre: metaNombre.value,
         objetivoCentavos,
         icono: metaIconoSeleccionado,
+        fechaLimite,
       });
     } else {
       metaGuardada = crearMeta({
         nombre: metaNombre.value,
         objetivoCentavos,
         icono: metaIconoSeleccionado,
+        fechaLimite,
       });
     }
 
@@ -805,6 +839,23 @@ function renderizarDetalleMeta(meta) {
       ? 'Meta completada'
       : `Faltan ${formatearMonto(faltante / 100)}`;
   }
+  if (metaDetalleFecha) {
+    const calcFecha = meta.fechaLimite ? calcularAporteSugeridoMeta(meta) : null;
+    if (!calcFecha) {
+      metaDetalleFecha.hidden = true;
+      metaDetalleFecha.textContent = '';
+    } else {
+      metaDetalleFecha.hidden = false;
+      if (calcFecha.completada) {
+        metaDetalleFecha.textContent = `Fecha límite: ${calcFecha.fechaLimiteTexto} · Meta completada`;
+      } else if (calcFecha.vencida) {
+        metaDetalleFecha.textContent = `Fecha límite vencida: ${calcFecha.fechaLimiteTexto}`;
+      } else {
+        const dias = calcFecha.diasRestantes;
+        metaDetalleFecha.textContent = `Fecha límite: ${calcFecha.fechaLimiteTexto} (${dias === 0 ? 'vence hoy' : `faltan ${dias} días`}) · Aporte sugerido: ${formatearMonto(calcFecha.aporteMensualCentavos / 100)} al mes o ${formatearMonto(calcFecha.aporteSemanalCentavos / 100)} por semana.`;
+      }
+    }
+  }
   if (metaDetalleAportes) {
     metaDetalleAportes.innerHTML = '';
     const aportes = Array.isArray(meta.aportes)
@@ -974,6 +1025,9 @@ function registrarEventosMetas() {
         return;
       }
       metaEditandoId = '';
+    if (metaFechaLimite) {
+      metaFechaLimite.value = '';
+    }
       errorMeta.textContent = '';
       metaIconoSeleccionado = ICONO_META_PREDETERMINADO;
       cerrarPanelIconosMeta({ enfocarBoton: false });
@@ -992,6 +1046,14 @@ function registrarEventosMetas() {
   if (metaObjetivo) {
     metaObjetivo.addEventListener('input', () => {
       formatearEntradaMontoEditable(metaObjetivo);
+      errorMeta.textContent = '';
+    });
+  }
+  if (metaFechaLimite) {
+    metaFechaLimite.addEventListener('input', () => {
+      errorMeta.textContent = '';
+    });
+    metaFechaLimite.addEventListener('change', () => {
       errorMeta.textContent = '';
     });
   }

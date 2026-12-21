@@ -1,6 +1,6 @@
 # Datos y respaldo de Zent
 
-> Actualizado: 2026-12-18 · App 1.0.3 (build 10).
+> Actualizado: 2026-12-19 · App 1.0.4 (build 11).
 > Todo vive en `localStorage` del dispositivo. No hay backend ni sincronización entre dispositivos.
 
 ## 1. Claves de `localStorage`
@@ -15,11 +15,12 @@
 | `bancos.personalizados.v1` | `bancos.js` | Array de bancos creados por el usuario con id `personalizado:...`, saldo en centavos (`saldoCentavos`), color, logo, número y estado `eliminado`. | Sí (obligatoria) |
 | `perfil.v1` | `perfil.js` | Objeto `{nombre, foto}`. `foto` es data URL JPEG/PNG/WebP (máx. 300.000 caracteres). Si nombre y foto están vacíos se elimina la clave. | Sí (opcional) |
 | `presupuestos.v1` | `presupuestos.js` | Array `[{categoria, limite}]`; `categoria` es la clave normalizada sin tildes ni mayúsculas; `limite` en pesos > 0. | Sí (opcional) |
-| `metas.v1` | `metas.js` | Array `[{id, nombre, icono, objetivoCentavos, aportes: [{banco, montoCentavos}]}]`. Ver migración más abajo. | Sí (opcional) |
+| `metas.v1` | `metas.js` | Array `[{id, nombre, icono, objetivoCentavos, fechaLimite, aportes: [{banco, montoCentavos}]}]`; `fechaLimite` es `YYYY-MM-DD` o `''`. Ver migración más abajo. | Sí (opcional) |
 | `plantillas.v1` | `plantillas.js` | Array `[{id, nombre, tipo, monto, icono, categoria, banco}]`. | Sí (opcional) |
 | `recurrentes.v1` | `recurrentes.js` | Array `[{id, nombre, tipo, monto, icono, categoria, banco, frecuencia, proximaFecha, diaMes, activo}]`; `frecuencia`: `mensual`/`quincenal`/`semanal`. | Sí (opcional) |
-| `notificaciones.v1` | `notificaciones.js` | Objeto `{activo, hora}` (`hora` `HH:MM`, por defecto `20:00`). | **No** (preferencia del dispositivo) |
+| `notificaciones.v1` | `notificaciones.js` | Objeto `{activo, hora, alertasActivas}` (`hora` `HH:MM`, por defecto `20:00`; `alertasActivas` por defecto `false`). | **No** (preferencia del dispositivo) |
 | `seguridad.v1` | `seguridad.js` | Objeto `{faceIdActivo: boolean}`. | **No** (preferencia del dispositivo) |
+| `alertas.v1` | `alertas.js` | Objeto de estado local para deduplicar avisos ya enviados (`{presupuestos, recurrentes, metas: {completadas, fechas}}`). Se limpia al importar un respaldo. | **No** (estado local de notificaciones) |
 
 ## 2. Reglas de negocio que dependen de los datos
 
@@ -31,6 +32,7 @@
 - **Plantillas**: al aplicarlas solo completan el formulario; no crean movimientos.
 - **Recurrentes**: generan un movimiento real cuando `proximaFecha <= hoy` (fecha local). Si el registro falla (por ejemplo, saldo insuficiente), la regla no avanza y queda pendiente. Límite de 60 ejecuciones por regla en una pasada.
 - **Categorías**: los movimientos guardan el nombre de la categoría. Renombrar una categoría de gasto migra la clave de su presupuesto; eliminarla o pasarla a ingreso elimina su presupuesto. Los movimientos históricos no se reescriben.
+- **Avisos automáticos**: con `alertasActivas` activo y permiso concedido, se envían notificaciones locales al llegar al 80 % de un presupuesto, al superar el 100 % (o alcanzar exactamente el límite) y al registrar o dejar pendiente un movimiento recurrente, cuando una meta se completa y cuando una meta no completada está a 7 días o menos de su fecha límite. Se deduplican por mes/categoría, por regla/fecha y por meta (`meta.id` para completadas y `meta.id|fechaLimite` para fecha límite); requieren plugin nativo `ZentNotificaciones` con `enviarAlerta`.
 
 ## 3. Migraciones y compatibilidad
 
@@ -42,12 +44,13 @@
 - La migración se persiste automáticamente en `metas.v1` con el formato nuevo.
 - `crearRespaldoAjustes()` llama a `obtenerMetas()` antes de exportar para garantizar que el respaldo salga en formato nuevo.
 - `esMetaValidaParaRespaldo()` acepta tanto el formato nuevo como el antiguo para importar copias viejas.
+- Las metas actuales incluyen `fechaLimite` (`YYYY-MM-DD` o `''`). Si una meta guardada no tiene ese campo, al leerla se normaliza a `''` y se persiste el formato actual; el respaldo acepta también copias sin `fechaLimite` y rechaza fechas con formato o día inválidos.
 
 ### Respaldos antiguos
 
 - Un respaldo versión 1 sin las claves opcionales (`perfil.v1`, `presupuestos.v1`, `metas.v1`, `plantillas.v1`, `recurrentes.v1`) sigue siendo válido.
 - Al aplicar un respaldo, las claves opcionales ausentes se eliminan del dispositivo (comportamiento actual de `aplicarRespaldoAjustes`). Si el usuario importa una copia antigua, perderá el perfil/presupuestos/metas/plantillas/recurrentes que tuviera en ese momento.
-- Las claves `notificaciones.v1` y `seguridad.v1` no se tocan al importar porque no forman parte del respaldo.
+- Las claves `notificaciones.v1`, `seguridad.v1` y `alertas.v1` no forman parte del respaldo. Al importar, las preferencias de notificaciones y seguridad no se tocan, pero `alertas.v1` se limpia porque el estado de deduplicación puede haber quedado desactualizado.
 
 ## 4. Copia de seguridad (Ajustes → Copia de seguridad)
 
@@ -62,7 +65,7 @@
   - Pide confirmación con `abrirConfirmacionAjustes`, aplica los datos y recarga la página.
 - **Claves obligatorias**: las seis primeras de la tabla (`gastos.v1`, `gastos.categorias.v1` y las cuatro de bancos).
 - **Claves opcionales**: `perfil.v1`, `presupuestos.v1`, `metas.v1`, `plantillas.v1`, `recurrentes.v1`.
-- La lógica está en `app.js`: `CLAVES_RESPALDO_AJUSTES`, `CLAVES_RESPALDO_OBLIGATORIAS_AJUSTES`, `crearRespaldoAjustes`, `validarRespaldoAjustes`, `aplicarRespaldoAjustes`, `procesarArchivoRespaldoAjustes`, `exportarRespaldoAjustes`.
+- La lógica está en `respaldo-ajustes.js`: `CLAVES_RESPALDO_AJUSTES`, `CLAVES_RESPALDO_OBLIGATORIAS_AJUSTES`, `VERSION_RESPALDO_AJUSTES`, `crearRespaldoAjustes`, `validarRespaldoAjustes`, `aplicarRespaldoAjustes`, `procesarArchivoRespaldoAjustes`, `exportarRespaldoAjustes`. Las claves de respaldo no incluyen `alertas.v1`; al aplicar un respaldo se llama `limpiarEstadoAlertas()`.
 
 ## 5. Exportación a Excel (independiente del respaldo)
 
@@ -76,6 +79,7 @@
 
 ## 6. Preferencias que no se respaldan
 
-- `notificaciones.v1`: recordatorio diario (se programa en el dispositivo con `ZentNotificacionesPlugin`).
+- `notificaciones.v1`: recordatorio diario y preferencia `alertasActivas` de avisos automáticos (se programan en el dispositivo con `ZentNotificacionesPlugin`).
+- `alertas.v1`: estado local de deduplicación de avisos ya enviados (presupuestos, recurrentes y metas); no se respalda y se limpia al importar una copia.
 - `seguridad.v1`: bloqueo opcional con Face ID (se gestiona con `ZentSeguridadPlugin`).
 - Si se reinstala o cambia de dispositivo, estas preferencias vuelven a su estado por defecto.

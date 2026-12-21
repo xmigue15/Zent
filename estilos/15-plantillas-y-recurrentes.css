@@ -1,0 +1,230 @@
+/* Plantillas de movimientos en el modal */
+.plantillas-movimiento[hidden],
+.recurrente-frecuencia-campo[hidden] {
+  display: none;
+}
+
+.plantillas-movimiento {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.plantillas-movimiento-cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.plantillas-movimiento-titulo {
+  color: #1d1d1f;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.plantillas-movimiento-ayuda {
+  color: #8a8a8f;
+  font-size: 10.5px;
+}
+
+.plantillas-movimiento-lista {
+  display: flex;
+  gap: 7px;
+  margin: 0;
+  padding: 2px 2px 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.plantillas-movimiento-lista::-webkit-scrollbar {
+  display: none;
+}
+
+#dialogo-movimiento .plantilla-chip {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  max-width: 190px;
+  min-height: 44px;
+  margin: 0;
+  padding: 7px 10px 7px 8px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 16px;
+  background: #f2f2f7;
+  color: #1d1d1f;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+  box-shadow: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#dialogo-movimiento .plantilla-chip:active {
+  opacity: 0.8;
+}
+
+#dialogo-movimiento .plantilla-chip.activa {
+  border-color: #1f1f1f;
+  background: #1f1f1f;
+  color: #ffffff;
+}
+
+#dialogo-movimiento .plantilla-chip:focus {
+  outline: none;
+}
+
+#dialogo-movimiento .plantilla-chip:focus-visible {
+  outline: 2px solid rgba(31, 31, 31, 0.4);
+  outline-offset: 2px;
+}
+
+.plantilla-chip-icono {
+  display: grid;
+  place-items: center;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  background: #1f1f1f;
+  color: #ffffff;
+}
+
+#dialogo-movimiento .plantilla-chip.activa .plantilla-chip-icono {
+  background: #ffffff;
+  color: #1f1f1f;
+}
+
+.plantilla-chip-icono svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.plantilla-chip-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.plantilla-chip-nombre {
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plantilla-chip-meta {
+  overflow: hidden;
+  color: #6e6e73;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#dialogo-movimiento .plantilla-chip.activa .plantilla-chip-meta {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+#dialogo-movimiento.modo-plantilla #fecha-etiqueta,
+#dialogo-movimiento.modo-plantilla #fecha {
+  display: none;
+}
+
+#dialogo-movimiento .recurrente-frecuencia-campo[hidden] {
+  display: none;
+}
+
+#dialogo-movimiento .recurrente-frecuencia-campo {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+}
+
+#dialogo-movimiento .recurrente-frecuencia-campo label {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+#dialogo-movimiento .recurrente-frecuencia-campo select {
+  width: 100%;
+  margin: 0;
+  padding: 11px 34px 11px 12px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.8);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px;
+  color: #1d1d1f;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  outline: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#dialogo-movimiento .recurrente-frecuencia-campo select:focus {
+  border-color: #1f1f1f;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(31, 31, 31, 0.08);
+}
+
+/* Filas de plantillas y recurrentes en Ajustes */
+.ajustes-item-meta {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: #8a8a8f;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ajustes-recurrente-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow: visible;
+  white-space: normal;
+}
+
+.ajustes-recurrente-linea {
+  display: block;
+}
+
+.ajustes-recurrente-meta[data-estado="pendiente"] {
+  color: #b26a00;
+  font-weight: 600;
+}
+
+.ajustes-recurrente-meta[data-estado="pausado"] {
+  color: #8a8a8f;
+}
+
+

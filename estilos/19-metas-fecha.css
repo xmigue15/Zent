@@ -1,0 +1,27 @@
+/* Fecha límite y aporte sugerido en metas */
+.meta-item-fecha {
+  display: block;
+  color: #6e6e73;
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+.meta-detalle-fecha {
+  margin: 0;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: #f2f2f4;
+  color: #4a4a4f;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.meta-detalle-fecha[hidden] {
+  display: none;
+}
+
+#dialogo-meta input[type="date"] {
+  width: 100%;
+  min-width: 0;
+  color-scheme: light;
+}
