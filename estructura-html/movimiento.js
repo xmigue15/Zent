@@ -132,7 +132,7 @@ export default `      </div>
 
         <div class="dialogo-acciones">
           <button type="button" id="cancelar-movimiento" class="boton-secundario">Cancelar</button>
-          <button type="submit" id="boton-agregar">Siguiente</button>
+          <button type="submit" id="boton-agregar">Guardar gasto</button>
         </div>
       </form>
 
