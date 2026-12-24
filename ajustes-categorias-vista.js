@@ -3,7 +3,7 @@
  * Se coordina con ajustes-vista.js, que conserva el modal y la confirmación.
  */
 
-import { CATEGORIAS_ICONOS, ICONOS, obtenerIcono } from './iconos.js';
+import { obtenerIcono } from './iconos.js';
 import {
   obtenerCategorias,
   obtenerCategoria,
@@ -18,6 +18,15 @@ import {
 } from './presupuestos-vista.js';
 import { renderizarCategoriasPropias } from './selector-categoria-vista.js';
 import { SVG_AJUSTES_LAPIZ, SVG_AJUSTES_ELIMINAR } from './iconos-ui.js';
+import {
+  poblarCategoriasIconosAjustes,
+  actualizarIconoSeleccionadoAjustes,
+  renderizarIconosAjustes,
+  establecerIconoAjustes,
+  obtenerIconoSeleccionadoAjustes,
+  reiniciarFiltrosIconosAjustes,
+  inicializarIconosAjustes,
+} from './ajustes-categorias-iconos-vista.js';
 
 const ajustesVistaPrincipal = document.querySelector('#ajustes-vista-principal');
 const ajustesEditorCategoria = document.querySelector('#ajustes-editor-categoria');
@@ -28,13 +37,6 @@ const botonVolverEditorAjustes = document.querySelector('#ajustes-editor-volver'
 const ajustesEditorTitulo = document.querySelector('#ajustes-editor-titulo');
 const ajustesCategoriaNombre = document.querySelector('#ajustes-categoria-nombre');
 const botonesTipoCategoriaAjustes = document.querySelectorAll('.ajustes-tipo-boton');
-const ajustesIconoPreview = document.querySelector('#ajustes-icono-preview');
-const ajustesIconoNombre = document.querySelector('#ajustes-icono-nombre');
-const ajustesBuscarIcono = document.querySelector('#ajustes-buscar-icono');
-const ajustesIconoCategoria = document.querySelector('#ajustes-icono-categoria');
-const ajustesIconosGrid = document.querySelector('#ajustes-iconos-grid');
-const ajustesIconosVacio = document.querySelector('#ajustes-iconos-vacio');
-const ajustesIconosConteo = document.querySelector('#ajustes-iconos-conteo');
 const ajustesCategoriaError = document.querySelector('#ajustes-categoria-error');
 const botonCancelarCategoriaAjustes = document.querySelector('#ajustes-categoria-cancelar');
 const botonGuardarCategoriaAjustes = document.querySelector('#ajustes-categoria-guardar');
@@ -42,38 +44,10 @@ const botonGuardarCategoriaAjustes = document.querySelector('#ajustes-categoria-
 const dialogoAjustes = document.querySelector('#dialogo-ajustes');
 let ajustesCategoriaEditandoId = '';
 let ajustesCategoriaTipo = 'gasto';
-let ajustesCategoriaIcono = 'utensils';
-let ajustesIconosCategoriaActiva = 'Todos';
-let ajustesIconosConsulta = '';
 let abrirConfirmacionAjustesCategorias = () => {};
 let inicializadaCategoriasAjustes = false;
 
-function normalizarTextoAjustes(texto) {
-  return String(texto)
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
 /* ---------- Confirmación reutilizable ---------- */
-
-function poblarCategoriasIconosAjustes() {
-  ajustesIconoCategoria.innerHTML = '';
-  const todas = document.createElement('option');
-  todas.value = 'Todos';
-  todas.textContent = 'Todas';
-  ajustesIconoCategoria.append(todas);
-
-  for (const categoria of CATEGORIAS_ICONOS) {
-    const opcion = document.createElement('option');
-    opcion.value = categoria;
-    opcion.textContent = categoria;
-    ajustesIconoCategoria.append(opcion);
-  }
-  ajustesIconoCategoria.value = 'Todos';
-}
 
 function renderizarCategoriasAjustes() {
   const categorias = obtenerCategorias();
@@ -143,50 +117,6 @@ function actualizarTipoCategoriaAjustes() {
   }
 }
 
-function actualizarIconoSeleccionadoAjustes() {
-  const icono = obtenerIcono(ajustesCategoriaIcono) || obtenerIcono('utensils');
-  ajustesIconoPreview.innerHTML = icono ? icono.svg : '';
-  ajustesIconoNombre.textContent = icono
-    ? `${icono.nombre} · ${icono.categoria}`
-    : 'Elige un ícono';
-}
-
-function renderizarIconosAjustes() {
-  const consulta = normalizarTextoAjustes(ajustesIconosConsulta);
-  const filtrados = ICONOS.filter((icono) => {
-    if (ajustesIconosCategoriaActiva !== 'Todos' && icono.categoria !== ajustesIconosCategoriaActiva) {
-      return false;
-    }
-    if (!consulta) {
-      return true;
-    }
-    return normalizarTextoAjustes(`${icono.nombre} ${icono.categoria}`).includes(consulta);
-  });
-
-  ajustesIconosGrid.innerHTML = '';
-  const fragmento = document.createDocumentFragment();
-
-  for (const icono of filtrados) {
-    const boton = document.createElement('button');
-    const seleccionado = icono.id === ajustesCategoriaIcono;
-    boton.type = 'button';
-    boton.className = 'ajustes-icono-opcion';
-    boton.classList.toggle('seleccionado', seleccionado);
-    boton.dataset.iconoId = icono.id;
-    boton.title = `${icono.nombre} · ${icono.categoria}`;
-    boton.setAttribute('aria-label', `Elegir ícono ${icono.nombre}`);
-    boton.setAttribute('aria-pressed', String(seleccionado));
-    boton.innerHTML = icono.svg;
-    fragmento.append(boton);
-  }
-
-  ajustesIconosGrid.append(fragmento);
-  ajustesIconosGrid.hidden = filtrados.length === 0;
-  ajustesIconosGrid.scrollTop = 4;
-  ajustesIconosVacio.hidden = filtrados.length > 0;
-  ajustesIconosConteo.textContent = `${filtrados.length} ${filtrados.length === 1 ? 'ícono' : 'íconos'}`;
-}
-
 function abrirEditorCategoriaAjustes(categoriaId = '') {
   let categoria = null;
 
@@ -200,14 +130,11 @@ function abrirEditorCategoriaAjustes(categoriaId = '') {
 
   ajustesCategoriaEditandoId = categoria ? categoria.id : '';
   ajustesCategoriaTipo = categoria ? categoria.tipo : 'gasto';
-  ajustesCategoriaIcono = categoria ? categoria.icono : 'utensils';
-  ajustesIconosCategoriaActiva = 'Todos';
-  ajustesIconosConsulta = '';
+  establecerIconoAjustes(categoria ? categoria.icono : 'utensils');
+  reiniciarFiltrosIconosAjustes();
 
   ajustesEditorTitulo.textContent = categoria ? 'Editar categoría' : 'Nueva categoría';
   ajustesCategoriaNombre.value = categoria ? categoria.nombre : '';
-  ajustesBuscarIcono.value = '';
-  ajustesIconoCategoria.value = 'Todos';
   ajustesCategoriaError.textContent = '';
 
   actualizarTipoCategoriaAjustes();
@@ -241,10 +168,12 @@ function guardarCategoriaAjustes() {
       ? obtenerCategoria(ajustesCategoriaEditandoId)
       : null;
 
+    const icono = obtenerIconoSeleccionadoAjustes();
+
     if (ajustesCategoriaEditandoId) {
       const actualizada = actualizarCategoria(ajustesCategoriaEditandoId, {
         nombre: ajustesCategoriaNombre.value,
-        icono: ajustesCategoriaIcono,
+        icono,
         tipo: ajustesCategoriaTipo,
       });
 
@@ -258,7 +187,7 @@ function guardarCategoriaAjustes() {
     } else {
       guardarCategoria({
         nombre: ajustesCategoriaNombre.value,
-        icono: ajustesCategoriaIcono,
+        icono,
         tipo: ajustesCategoriaTipo,
       });
     }
@@ -363,30 +292,7 @@ export function inicializarCategoriasAjustes({ abrirConfirmacionAjustes } = {}) 
     }
   });
   
-  ajustesBuscarIcono.addEventListener('input', () => {
-    ajustesIconosConsulta = ajustesBuscarIcono.value;
-    renderizarIconosAjustes();
-  });
-  
-  ajustesIconoCategoria.addEventListener('change', () => {
-    ajustesIconosCategoriaActiva = ajustesIconoCategoria.value;
-    renderizarIconosAjustes();
-  });
-  
-  ajustesIconosGrid.addEventListener('click', (evento) => {
-    const boton = evento.target.closest('.ajustes-icono-opcion');
-    if (!boton) {
-      return;
-    }
-    ajustesCategoriaIcono = boton.dataset.iconoId;
-    actualizarIconoSeleccionadoAjustes();
-    for (const opcion of ajustesIconosGrid.querySelectorAll('.ajustes-icono-opcion')) {
-      const seleccionado = opcion.dataset.iconoId === ajustesCategoriaIcono;
-      opcion.classList.toggle('seleccionado', seleccionado);
-      opcion.setAttribute('aria-pressed', String(seleccionado));
-    }
-  });
-
+  inicializarIconosAjustes();
   poblarCategoriasIconosAjustes();
   renderizarCategoriasAjustes();
 }
@@ -397,10 +303,7 @@ export function prepararCategoriasAjustes() {
   ajustesCategoriaError.textContent = '';
   ajustesCategoriaEditandoId = '';
   ajustesCategoriaNombre.value = '';
-  ajustesBuscarIcono.value = '';
-  ajustesIconosConsulta = '';
-  ajustesIconosCategoriaActiva = 'Todos';
-  ajustesIconoCategoria.value = 'Todos';
+  reiniciarFiltrosIconosAjustes();
   renderizarCategoriasAjustes();
 }
 

@@ -34,7 +34,7 @@ App de finanzas personales **Zent** (web + IPA Capacitor iOS, `com.juan.gastos`,
 
 ## Versión e IPA
 
-- Versión actual: **1.0.6** (publicada, build 13). Próxima versión al pedir IPA: **1.0.7**.
+- Versión actual: **1.0.7** (publicada, build 14). Próxima versión al pedir IPA: **1.0.8**.
 - Cuando el usuario pida un IPA nuevo, sube la versión en:
   - `package.json`
   - `package-lock.json` (raíz y `packages[""]`)

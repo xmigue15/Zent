@@ -1001,7 +1001,7 @@
   pointer-events: none;
 }
 
-.transferir-banco-monto-campo input {
+#dialogo-transferir-banco .transferir-banco-monto-campo input {
   padding-left: 28px;
 }
 

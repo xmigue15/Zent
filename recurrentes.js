@@ -5,12 +5,18 @@
 
 import { normalizarBanco } from './bancos.js';
 import { obtenerIcono } from './iconos.js';
+import {
+  FRECUENCIAS_VALIDAS,
+  parsearFechaISO,
+  esFechaISOValida,
+  calcularSiguienteFechaRecurrente,
+} from './recurrentes-fechas.js';
+
+export { calcularSiguienteFechaRecurrente } from './recurrentes-fechas.js';
 
 export const STORAGE_KEY_RECURRENTES = 'recurrentes.v1';
 export const LIMITE_MONTO_RECURRENTE = 900_000_000;
 export const MAX_NOMBRE_RECURRENTE = 60;
-
-const FRECUENCIAS_VALIDAS = ['mensual', 'quincenal', 'semanal'];
 
 function generarIdRecurrente() {
   return `recurrente-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -28,67 +34,6 @@ function normalizarCategoriaRecurrente(valor) {
     .replace(/[\u0000-\u001f\u007f]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
-}
-
-function parsearFechaISO(fecha) {
-  if (typeof fecha !== 'string') {
-    return null;
-  }
-
-  const coincidencia = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha.trim());
-
-  if (!coincidencia) {
-    return null;
-  }
-
-  const anio = Number(coincidencia[1]);
-  const mes = Number(coincidencia[2]);
-  const dia = Number(coincidencia[3]);
-  const objeto = new Date(anio, mes - 1, dia, 12, 0, 0, 0);
-
-  if (
-    Number.isNaN(objeto.getTime()) ||
-    objeto.getFullYear() !== anio ||
-    objeto.getMonth() !== mes - 1 ||
-    objeto.getDate() !== dia
-  ) {
-    return null;
-  }
-
-  return objeto;
-}
-
-function formatearFechaISO(fecha) {
-  return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}-${String(
-    fecha.getDate()
-  ).padStart(2, '0')}`;
-}
-
-function esFechaISOValida(fecha) {
-  return Boolean(parsearFechaISO(fecha));
-}
-
-export function calcularSiguienteFechaRecurrente(proximaFecha, frecuencia, diaMes) {
-  const fecha = parsearFechaISO(proximaFecha);
-
-  if (!fecha || !FRECUENCIAS_VALIDAS.includes(frecuencia)) {
-    return '';
-  }
-
-  if (frecuencia === 'semanal' || frecuencia === 'quincenal') {
-    const dias = frecuencia === 'semanal' ? 7 : 15;
-    fecha.setDate(fecha.getDate() + dias);
-    return formatearFechaISO(fecha);
-  }
-
-  const anio = fecha.getFullYear();
-  const mesSiguiente = fecha.getMonth() + 1;
-  const ancla = Number(diaMes);
-  const diaAncla =
-    Number.isInteger(ancla) && ancla >= 1 && ancla <= 31 ? ancla : fecha.getDate();
-  const ultimoDia = new Date(anio, mesSiguiente + 1, 0, 12, 0, 0, 0).getDate();
-  const siguiente = new Date(anio, mesSiguiente, Math.min(diaAncla, ultimoDia), 12, 0, 0, 0);
-  return formatearFechaISO(siguiente);
 }
 
 function sanitizarRecurrente(dato) {

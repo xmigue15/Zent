@@ -1,6 +1,6 @@
 # Datos y respaldo de Zent
 
-> Actualizado: 2026-12-20 · App 1.0.4 (build 11).
+> Actualizado: 2026-12-23 · App 1.0.7 (build 14).
 > Todo vive en `localStorage` del dispositivo. No hay backend ni sincronización entre dispositivos.
 
 ## 1. Claves de `localStorage`
@@ -9,15 +9,15 @@
 | --- | --- | --- | --- |
 | `gastos.v1` | `expenses.js` | Array de movimientos `{id, tipo: 'gasto'\|'ingreso', monto, fecha, descripcion, icono, categoria, banco}`. `monto` en pesos; `fecha` ISO; `categoria` guarda el **nombre** de la categoría, no su id. | Sí (obligatoria) |
 | `gastos.categorias.v1` | `categorias.js` | Array de categorías propias `{id, nombre, icono, tipo}` (`tipo`: `gasto`/`ingreso`). | Sí (obligatoria) |
-| `bancos.saldos.v1` | `bancos.js` | Objeto `{ "Bancolombia": centavos, ... }` con saldos de bancos canónicos (incluye `Efectivo`). Valores enteros en centavos. | Sí (obligatoria) |
-| `bancos.eliminados.v1` | `bancos.js` | Array de nombres canónicos eliminados. No suman al saldo total. | Sí (obligatoria) |
-| `bancos.personalizaciones.v1` | `bancos.js` | Objeto con personalizaciones (nombre, logo, color, etc.) por banco. | Sí (obligatoria) |
-| `bancos.personalizados.v1` | `bancos.js` | Array de bancos creados por el usuario con id `personalizado:...`, saldo en centavos (`saldoCentavos`), color, logo, número y estado `eliminado`. | Sí (obligatoria) |
+| `bancos.saldos.v1` | `bancos.js` (fachada; lógica en `bancos-base.js`, `bancos-registro.js`, `bancos-personalizados.js` y `bancos-saldos.js`) | Objeto `{ "Bancolombia": centavos, ... }` con saldos de bancos canónicos (incluye `Efectivo`). Valores enteros en centavos. | Sí (obligatoria) |
+| `bancos.eliminados.v1` | `bancos.js` (fachada; `bancos-registro.js`/`bancos-base.js`) | Array de nombres canónicos eliminados. No suman al saldo total. | Sí (obligatoria) |
+| `bancos.personalizaciones.v1` | `bancos.js` (fachada; `bancos-personalizados.js`) | Objeto con personalizaciones (nombre, logo, color, etc.) por banco. | Sí (obligatoria) |
+| `bancos.personalizados.v1` | `bancos.js` (fachada; `bancos-registro.js`/`bancos-personalizados.js`/`bancos-saldos.js`) | Array de bancos creados por el usuario con id `personalizado:...`, saldo en centavos (`saldoCentavos`), color, logo, número y estado `eliminado`. | Sí (obligatoria) |
 | `perfil.v1` | `perfil.js` | Objeto `{nombre, foto}`. `foto` es data URL JPEG/PNG/WebP (máx. 300.000 caracteres). Si nombre y foto están vacíos se elimina la clave. | Sí (opcional) |
 | `presupuestos.v1` | `presupuestos.js` | Array `[{categoria, limite}]`; `categoria` es la clave normalizada sin tildes ni mayúsculas; `limite` en pesos > 0. | Sí (opcional) |
-| `metas.v1` | `metas.js` | Array `[{id, nombre, icono, objetivoCentavos, fechaLimite, aportes: [{banco, montoCentavos}]}]`; `fechaLimite` es `YYYY-MM-DD` o `''`. Ver migración más abajo. | Sí (opcional) |
+| `metas.v1` | `metas.js` (con `metas-reglas.js` y `metas-fechas.js`) | Array `[{id, nombre, icono, objetivoCentavos, fechaLimite, aportes: [{banco, montoCentavos}]}]`; `fechaLimite` es `YYYY-MM-DD` o `''`. Ver migración más abajo. | Sí (opcional) |
 | `plantillas.v1` | `plantillas.js` | Array `[{id, nombre, tipo, monto, icono, categoria, banco}]`. | Sí (opcional) |
-| `recurrentes.v1` | `recurrentes.js` | Array `[{id, nombre, tipo, monto, icono, categoria, banco, frecuencia, proximaFecha, diaMes, activo}]`; `frecuencia`: `mensual`/`quincenal`/`semanal`. | Sí (opcional) |
+| `recurrentes.v1` | `recurrentes.js` (fechas/frecuencias en `recurrentes-fechas.js`) | Array `[{id, nombre, tipo, monto, icono, categoria, banco, frecuencia, proximaFecha, diaMes, activo}]`; `frecuencia`: `mensual`/`quincenal`/`semanal`. | Sí (opcional) |
 | `notificaciones.v1` | `notificaciones.js` | Objeto `{activo, hora, alertasActivas}` (`hora` `HH:MM`, por defecto `20:00`; `alertasActivas` por defecto `false`). | **No** (preferencia del dispositivo) |
 | `seguridad.v1` | `seguridad.js` | Objeto `{faceIdActivo: boolean}`. | **No** (preferencia del dispositivo) |
 | `alertas.v1` | `alertas.js` | Objeto de estado local para deduplicar avisos ya enviados (`{presupuestos, recurrentes, metas: {completadas, fechas}}`). Se limpia al importar un respaldo. | **No** (estado local de notificaciones) |
