@@ -10,6 +10,7 @@ import { inicializarVistaRecordatorio, inicializarRecordatorioAjustes, limpiarRe
 import { inicializarFaceIdAjustes, limpiarFaceIdAjustes } from './faceid-vista.js';
 import { inicializarVistaAlertas, inicializarAlertasAjustes, limpiarAlertasAjustes } from './alertas-vista.js';
 import { inicializarRespaldoAjustes, limpiarRespaldoAjustes } from './respaldo-ajustes.js';
+import { inicializarAparienciaAjustes } from './apariencia-ajustes-vista.js';
 import {
   inicializarCategoriasAjustes,
   prepararCategoriasAjustes,
@@ -112,6 +113,7 @@ export function inicializarVistaAjustes({ versionAplicacion = '', cerrarDialogoA
   }
 
   inicializarRespaldoAjustes({ abrirConfirmacionAjustes });
+  inicializarAparienciaAjustes();
   inicializarVistaRecordatorio({ dialogoAjustes });
   inicializarVistaAlertas({ dialogoAjustes });
   inicializarCategoriasAjustes({ abrirConfirmacionAjustes });

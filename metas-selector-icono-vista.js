@@ -1,6 +1,7 @@
 // Selector de ícono del modal de metas de ahorro (panel, búsqueda y selección).
 import { ICONO_META_PREDETERMINADO } from './metas.js';
 import { ICONOS, obtenerIcono } from './iconos.js';
+import { cerrarDialogoAnimado } from './dialogos-ui.js';
 
 let normalizarTexto;
 let limpiarErrorMeta = () => {};
@@ -10,6 +11,7 @@ const metaIconoPreview = document.querySelector('#meta-icono-preview');
 const metaIconoNombre = document.querySelector('#meta-icono-nombre');
 const metaIconoCategoria = document.querySelector('#meta-icono-categoria');
 const metaIconosPanel = document.querySelector('#meta-iconos-panel');
+const metaIconosCerrar = document.querySelector('#meta-iconos-cerrar');
 const metaIconosBuscar = document.querySelector('#meta-iconos-buscar');
 const metaIconosGrid = document.querySelector('#meta-iconos-grid');
 const metaIconosVacio = document.querySelector('#meta-iconos-vacio');
@@ -95,12 +97,13 @@ function posicionarIconoSeleccionadoMeta() {
 }
 
 function abrirPanelIconosMeta() {
-  if (!metaIconosPanel || !metaIconoBoton) {
+  if (!metaIconosPanel || !metaIconoBoton || metaIconosPanel.open) {
     return;
   }
 
   metaIconosPanelAbierto = true;
-  metaIconosPanel.hidden = false;
+  metaIconosPanel.classList.remove('cerrando');
+  metaIconosPanel.showModal();
   metaIconoBoton.setAttribute('aria-expanded', 'true');
 
   if (metaIconosBuscar) {
@@ -109,6 +112,10 @@ function abrirPanelIconosMeta() {
 
   renderizarIconosMeta('');
   posicionarIconoSeleccionadoMeta();
+
+  if (metaIconosBuscar) {
+    metaIconosBuscar.focus({ preventScroll: true });
+  }
 }
 
 function cerrarPanelIconosMeta({ enfocarBoton = true } = {}) {
@@ -117,8 +124,18 @@ function cerrarPanelIconosMeta({ enfocarBoton = true } = {}) {
   }
 
   metaIconosPanelAbierto = false;
-  metaIconosPanel.hidden = true;
   metaIconoBoton.setAttribute('aria-expanded', 'false');
+
+  if (metaIconosPanel.open) {
+    cerrarDialogoAnimado(metaIconosPanel, {
+      alCerrar: () => {
+        if (enfocarBoton) {
+          metaIconoBoton.focus({ preventScroll: true });
+        }
+      },
+    });
+    return;
+  }
 
   if (enfocarBoton) {
     metaIconoBoton.focus({ preventScroll: true });
@@ -131,6 +148,20 @@ function alternarPanelIconosMeta() {
   } else {
     abrirPanelIconosMeta();
   }
+}
+
+function esClickFueraDelPanel(dialogo, evento) {
+  if (!dialogo || evento.target !== dialogo) {
+    return false;
+  }
+
+  const rect = dialogo.getBoundingClientRect();
+  return (
+    evento.clientX < rect.left ||
+    evento.clientX > rect.right ||
+    evento.clientY < rect.top ||
+    evento.clientY > rect.bottom
+  );
 }
 
 function seleccionarIconoMeta(iconoId) {
@@ -152,7 +183,37 @@ function registrarEventosSelectorIconoMeta() {
   }
 
   if (metaIconosPanel) {
+    metaIconosPanel.addEventListener('cancel', (evento) => {
+      evento.preventDefault();
+      cerrarPanelIconosMeta();
+    });
+
+    metaIconosPanel.addEventListener('keydown', (evento) => {
+      if (evento.key !== 'Escape') {
+        return;
+      }
+      evento.preventDefault();
+      evento.stopPropagation();
+      cerrarPanelIconosMeta();
+    });
+
+    metaIconosPanel.addEventListener('close', () => {
+      metaIconosPanel.classList.remove('cerrando');
+      if (metaIconosPanel.open) {
+        return;
+      }
+      metaIconosPanelAbierto = false;
+      if (metaIconoBoton) {
+        metaIconoBoton.setAttribute('aria-expanded', 'false');
+      }
+    });
+
     metaIconosPanel.addEventListener('click', (evento) => {
+      if (esClickFueraDelPanel(metaIconosPanel, evento)) {
+        cerrarPanelIconosMeta();
+        return;
+      }
+
       const boton =
         evento.target && typeof evento.target.closest === 'function'
           ? evento.target.closest('.meta-icono-opcion')
@@ -161,6 +222,10 @@ function registrarEventosSelectorIconoMeta() {
         seleccionarIconoMeta(boton.dataset.iconoId);
       }
     });
+  }
+
+  if (metaIconosCerrar) {
+    metaIconosCerrar.addEventListener('click', () => cerrarPanelIconosMeta());
   }
 
   if (metaIconosBuscar) {

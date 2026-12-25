@@ -1,6 +1,6 @@
 # Datos y respaldo de Zent
 
-> Actualizado: 2026-12-23 · App 1.0.7 (build 14).
+> Actualizado: 2026-12-25 · App 1.0.8 (build 15).
 > Todo vive en `localStorage` del dispositivo. No hay backend ni sincronización entre dispositivos.
 
 ## 1. Claves de `localStorage`
@@ -20,6 +20,7 @@
 | `recurrentes.v1` | `recurrentes.js` (fechas/frecuencias en `recurrentes-fechas.js`) | Array `[{id, nombre, tipo, monto, icono, categoria, banco, frecuencia, proximaFecha, diaMes, activo}]`; `frecuencia`: `mensual`/`quincenal`/`semanal`. | Sí (opcional) |
 | `notificaciones.v1` | `notificaciones.js` | Objeto `{activo, hora, alertasActivas}` (`hora` `HH:MM`, por defecto `20:00`; `alertasActivas` por defecto `false`). | **No** (preferencia del dispositivo) |
 | `seguridad.v1` | `seguridad.js` | Objeto `{faceIdActivo: boolean}`. | **No** (preferencia del dispositivo) |
+| `tema.v1` | `tema.js` | Cadena `sistema` (por defecto), `claro` u `oscuro`. Preferencia de apariencia aplicada en `html[data-tema]`; no cambia datos de la app. | **No** (preferencia del dispositivo) |
 | `alertas.v1` | `alertas.js` | Objeto de estado local para deduplicar avisos ya enviados (`{presupuestos, recurrentes, metas: {completadas, fechas}}`). Se limpia al importar un respaldo. | **No** (estado local de notificaciones) |
 
 ## 2. Reglas de negocio que dependen de los datos
@@ -51,7 +52,7 @@
 
 - Un respaldo versión 1 sin las claves opcionales (`perfil.v1`, `presupuestos.v1`, `metas.v1`, `plantillas.v1`, `recurrentes.v1`) sigue siendo válido.
 - Al aplicar un respaldo, las claves opcionales ausentes se eliminan del dispositivo (comportamiento actual de `aplicarRespaldoAjustes`). Si el usuario importa una copia antigua, perderá el perfil/presupuestos/metas/plantillas/recurrentes que tuviera en ese momento.
-- Las claves `notificaciones.v1`, `seguridad.v1` y `alertas.v1` no forman parte del respaldo. Al importar, las preferencias de notificaciones y seguridad no se tocan, pero `alertas.v1` se limpia porque el estado de deduplicación puede haber quedado desactualizado.
+- Las claves `notificaciones.v1`, `seguridad.v1`, `tema.v1` y `alertas.v1` no forman parte del respaldo. Al importar, las preferencias de notificaciones, seguridad y tema no se tocan, pero `alertas.v1` se limpia porque el estado de deduplicación puede haber quedado desactualizado.
 
 ## 4. Copia de seguridad (Ajustes → Copia de seguridad)
 
@@ -84,4 +85,5 @@
 - `notificaciones.v1`: recordatorio diario y preferencia `alertasActivas` de avisos automáticos (se programan en el dispositivo con `ZentNotificacionesPlugin`).
 - `alertas.v1`: estado local de deduplicación de avisos ya enviados (presupuestos, recurrentes y metas); no se respalda y se limpia al importar una copia.
 - `seguridad.v1`: bloqueo opcional con Face ID (se gestiona con `ZentSeguridadPlugin`).
+- `tema.v1`: preferencia de apariencia (`sistema`, `claro` u `oscuro`) para el modo claro/oscuro de la interfaz.
 - Si se reinstala o cambia de dispositivo, estas preferencias vuelven a su estado por defecto.

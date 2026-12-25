@@ -2,6 +2,7 @@
 // El renderizado de controles/chips vive en historial-controles-vista.js.
 
 import { textoBusqueda } from './historial-render-vista.js';
+import { cerrarDialogoAnimado } from './dialogos-ui.js';
 
 const vistaInicio = document.querySelector('#vista-inicio');
 const vistaCards = document.querySelector('#vista-cards');
@@ -13,6 +14,7 @@ const lista = document.querySelector('#lista');
 const busquedaInput = document.querySelector('#busqueda');
 const panelFiltrosHistorial = document.querySelector('#historial-filtros-panel');
 const botonFiltrosHistorial = document.querySelector('#historial-filtros-toggle');
+const botonCerrarFiltrosHistorial = document.querySelector('#historial-filtros-cerrar');
 const contadorFiltrosHistorial = document.querySelector('#historial-filtros-contador');
 const botonesTipoFiltroHistorial = document.querySelectorAll('.filtro-tipo-boton');
 const selectCategoriaHistorial = document.querySelector('#filtro-categoria-historial');
@@ -48,14 +50,46 @@ let nombreVisibleBanco;
 let fechaComoInput;
 let renderizar;
 
-function abrirPanelFiltrosHistorial() {
-  if (!panelFiltrosHistorial) {
+let eventosPanelFiltrosRegistrados = false;
+
+function sincronizarEstadoBotonFiltros(abierto) {
+  if (!botonFiltrosHistorial) {
     return;
   }
 
-  panelFiltrosHistorial.hidden = false;
-  botonFiltrosHistorial.setAttribute('aria-expanded', 'true');
-  botonFiltrosHistorial.classList.add('abierto');
+  botonFiltrosHistorial.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+  botonFiltrosHistorial.classList.toggle('abierto', abierto);
+}
+
+function esClickFueraDelPanel(dialogo, evento) {
+  if (!dialogo || evento.target !== dialogo) {
+    return false;
+  }
+
+  const rect = dialogo.getBoundingClientRect();
+  return (
+    evento.clientX < rect.left ||
+    evento.clientX > rect.right ||
+    evento.clientY < rect.top ||
+    evento.clientY > rect.bottom
+  );
+}
+
+function abrirPanelFiltrosHistorial() {
+  if (!panelFiltrosHistorial || panelFiltrosHistorial.open) {
+    return;
+  }
+
+  panelFiltrosHistorial.classList.remove('cerrando');
+  panelFiltrosHistorial.showModal();
+  sincronizarEstadoBotonFiltros(true);
+
+  const focoInicial =
+    panelFiltrosHistorial.querySelector('.filtro-tipo-boton.activo') ||
+    panelFiltrosHistorial.querySelector('select, input, button');
+  if (focoInicial) {
+    focoInicial.focus({ preventScroll: true });
+  }
 }
 
 export function cerrarPanelFiltrosHistorial() {
@@ -63,16 +97,66 @@ export function cerrarPanelFiltrosHistorial() {
     return;
   }
 
-  panelFiltrosHistorial.hidden = true;
-  botonFiltrosHistorial.setAttribute('aria-expanded', 'false');
-  botonFiltrosHistorial.classList.remove('abierto');
+  sincronizarEstadoBotonFiltros(false);
+
+  if (!panelFiltrosHistorial.open) {
+    return;
+  }
+
+  cerrarDialogoAnimado(panelFiltrosHistorial, {
+    alCerrar: () => {
+      if (botonFiltrosHistorial && vistaHistorial && !vistaHistorial.hidden) {
+        botonFiltrosHistorial.focus({ preventScroll: true });
+      }
+    },
+  });
 }
 
 export function alternarPanelFiltrosHistorial() {
-  if (panelFiltrosHistorial.hidden) {
-    abrirPanelFiltrosHistorial();
-  } else {
+  if (panelFiltrosHistorial && panelFiltrosHistorial.open) {
     cerrarPanelFiltrosHistorial();
+  } else {
+    abrirPanelFiltrosHistorial();
+  }
+}
+
+function registrarEventosPanelFiltrosHistorial() {
+  if (eventosPanelFiltrosRegistrados || !panelFiltrosHistorial) {
+    return;
+  }
+
+  eventosPanelFiltrosRegistrados = true;
+
+  panelFiltrosHistorial.addEventListener('cancel', (evento) => {
+    evento.preventDefault();
+    cerrarPanelFiltrosHistorial();
+  });
+
+  panelFiltrosHistorial.addEventListener('keydown', (evento) => {
+    if (evento.key !== 'Escape') {
+      return;
+    }
+    evento.preventDefault();
+    evento.stopPropagation();
+    cerrarPanelFiltrosHistorial();
+  });
+
+  panelFiltrosHistorial.addEventListener('close', () => {
+    panelFiltrosHistorial.classList.remove('cerrando');
+    if (panelFiltrosHistorial.open) {
+      return;
+    }
+    sincronizarEstadoBotonFiltros(false);
+  });
+
+  panelFiltrosHistorial.addEventListener('click', (evento) => {
+    if (esClickFueraDelPanel(panelFiltrosHistorial, evento)) {
+      cerrarPanelFiltrosHistorial();
+    }
+  });
+
+  if (botonCerrarFiltrosHistorial) {
+    botonCerrarFiltrosHistorial.addEventListener('click', cerrarPanelFiltrosHistorial);
   }
 }
 
@@ -281,4 +365,5 @@ export function inicializarHistorialFiltrosVista(dependencias = {}) {
   nombreVisibleBanco = dependencias.nombreVisibleBanco;
   fechaComoInput = dependencias.fechaComoInput;
   renderizar = dependencias.renderizar;
+  registrarEventosPanelFiltrosHistorial();
 }

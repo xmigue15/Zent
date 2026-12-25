@@ -55,19 +55,29 @@ export default `    <section id="vista-historial" class="vista" hidden>
         </button>
       </div>
 
-      <div
-        id="historial-filtros-panel"
-        class="historial-filtros-panel"
-        role="region"
-        aria-label="Filtros del historial"
-        hidden
-      >
-        <div class="historial-filtros-cabecera">
-          <span class="historial-filtros-titulo">Filtrar movimientos</span>
+      <div id="historial-filtros-activos" class="historial-filtros-activos" hidden></div>
+      <p id="historial-resumen" class="historial-resumen" role="status" aria-live="polite" hidden></p>
+
+      <ul id="lista" class="historial historial-completo"></ul>
+    </section>
+
+    <dialog
+      id="historial-filtros-panel"
+      class="dialogo hoja-inferior historial-filtros-panel"
+      aria-labelledby="historial-filtros-titulo"
+    >
+      <div class="hoja-inferior-cabecera">
+        <div class="hoja-inferior-titulos">
+          <h2 id="historial-filtros-titulo" class="hoja-inferior-titulo">Filtrar movimientos</h2>
+          <p class="hoja-inferior-subtitulo">Los cambios se aplican al instante</p>
+        </div>
+        <div class="historial-filtros-acciones">
           <button type="button" id="historial-filtros-limpiar" class="historial-filtros-limpiar">
             Limpiar filtros
           </button>
+          <button type="button" id="historial-filtros-cerrar" class="hoja-inferior-cerrar" aria-label="Cerrar filtros">×</button>
         </div>
+      </div>
 
         <div class="filtro-grupo">
           <span class="filtro-etiqueta">Tipo</span>
@@ -173,13 +183,7 @@ export default `    <section id="vista-historial" class="vista" hidden>
         </div>
 
         <p id="historial-filtros-error" class="error historial-filtros-error" role="alert"></p>
-      </div>
-
-      <div id="historial-filtros-activos" class="historial-filtros-activos" hidden></div>
-      <p id="historial-resumen" class="historial-resumen" role="status" aria-live="polite" hidden></p>
-
-      <ul id="lista" class="historial historial-completo"></ul>
-    </section>
+    </dialog>
 
     <section id="vista-billetera" class="vista vista-billetera" hidden aria-label="Vista de billetera">
       <div class="billetera-pagina">

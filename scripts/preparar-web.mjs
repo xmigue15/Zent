@@ -85,6 +85,8 @@ const archivos = [
   'ajustes-vista.js',
   'ajustes-categorias-vista.js',
   'ajustes-categorias-iconos-vista.js',
+  'apariencia-ajustes-vista.js',
+  'tema.js',
   'respaldo-ajustes.js',
   'respaldo-datos.js',
   'iconos.js',

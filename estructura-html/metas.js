@@ -18,11 +18,6 @@ export default `    <dialog id="dialogo-meta" class="dialogo dialogo-meta" aria-
               <path d="m6 9 6 6 6-6"></path>
             </svg>
           </button>
-          <div id="meta-iconos-panel" class="meta-iconos-panel" hidden>
-            <input id="meta-iconos-buscar" class="meta-iconos-buscar" type="search" placeholder="Buscar ícono..." aria-label="Buscar ícono" autocomplete="off" spellcheck="false">
-            <div id="meta-iconos-grid" class="meta-iconos-grid" role="group" aria-label="Íconos disponibles"></div>
-            <p id="meta-iconos-vacio" class="meta-iconos-vacio" hidden>No se encontraron íconos.</p>
-          </div>
         </div>
         <div class="campo-meta">
           <label for="meta-objetivo">Monto objetivo</label>
@@ -43,6 +38,19 @@ export default `    <dialog id="dialogo-meta" class="dialogo dialogo-meta" aria-
           <button type="submit" id="guardar-meta" class="boton-primario">Crear meta</button>
         </div>
       </form>
+    </dialog>
+
+    <dialog id="meta-iconos-panel" class="dialogo hoja-inferior meta-iconos-panel" aria-labelledby="meta-iconos-titulo">
+      <div class="hoja-inferior-cabecera">
+        <div class="hoja-inferior-titulos">
+          <h2 id="meta-iconos-titulo" class="hoja-inferior-titulo">Elegir ícono</h2>
+          <p class="hoja-inferior-subtitulo">Toca un ícono para tu meta</p>
+        </div>
+        <button type="button" id="meta-iconos-cerrar" class="hoja-inferior-cerrar" aria-label="Cerrar selector de íconos">×</button>
+      </div>
+      <input id="meta-iconos-buscar" class="meta-iconos-buscar" type="search" placeholder="Buscar ícono..." aria-label="Buscar ícono" autocomplete="off" spellcheck="false">
+      <div id="meta-iconos-grid" class="meta-iconos-grid" role="group" aria-label="Íconos disponibles"></div>
+      <p id="meta-iconos-vacio" class="meta-iconos-vacio" hidden>No se encontraron íconos.</p>
     </dialog>
 
     <dialog id="dialogo-meta-movimiento" class="dialogo dialogo-meta" aria-labelledby="meta-movimiento-titulo">

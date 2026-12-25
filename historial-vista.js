@@ -250,8 +250,7 @@ export function cerrarPanelFiltrosHistorialSiAbierto() {
   if (
     vistaHistorial.hidden ||
     !panelFiltrosHistorial ||
-    panelFiltrosHistorial.hidden ||
-    document.querySelector('dialog[open]')
+    !panelFiltrosHistorial.open
   ) {
     return false;
   }

@@ -74,13 +74,16 @@ import {
   inicializarVistaNavegacion,
 } from './navegacion-vista.js';
 import { cerrarDialogoAnimado } from './dialogos-ui.js';
+import { inicializarTema } from './tema.js';
 import { procesarAlertasPresupuestos, procesarAlertasMetas } from './alertas.js';
 import {
   manejarClickMovimiento,
   inicializarDetalleMovimientoVista,
 } from './detalle-movimiento-vista.js';
 
-const VERSION_APLICACION_AJUSTES = '1.0.8';
+const VERSION_APLICACION_AJUSTES = '1.0.9';
+
+inicializarTema();
 
 function renderizar() {
   renderizarInicio();

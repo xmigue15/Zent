@@ -9,6 +9,23 @@ export default `    <dialog id="dialogo-ajustes" class="dialogo dialogo-ajustes"
       </div>
 
       <div id="ajustes-vista-principal" class="ajustes-vista">
+        <section class="ajustes-seccion ajustes-apariencia" aria-labelledby="ajustes-apariencia-titulo">
+          <h3 id="ajustes-apariencia-titulo" class="ajustes-seccion-titulo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"></path>
+            </svg>
+            Apariencia
+          </h3>
+          <p class="ajustes-seccion-descripcion">Elige cómo se ve Zent. Automático sigue el modo claro u oscuro del iPhone.</p>
+          <div id="ajustes-apariencia-opciones" class="ajustes-apariencia-opciones" role="group" aria-label="Tema de la aplicación">
+            <button type="button" class="ajustes-apariencia-boton activo" data-tema="sistema" aria-pressed="true">Automático</button>
+            <button type="button" class="ajustes-apariencia-boton" data-tema="claro" aria-pressed="false">Claro</button>
+            <button type="button" class="ajustes-apariencia-boton" data-tema="oscuro" aria-pressed="false">Oscuro</button>
+          </div>
+          <p id="ajustes-apariencia-resumen" class="ajustes-apariencia-resumen" role="status" aria-live="polite"></p>
+        </section>
+
         <section class="ajustes-seccion" aria-labelledby="ajustes-categorias-titulo">
           <h3 id="ajustes-categorias-titulo" class="ajustes-seccion-titulo">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -187,7 +204,7 @@ export default `    <dialog id="dialogo-ajustes" class="dialogo dialogo-ajustes"
             </svg>
             Acerca de
           </h3>
-          <p class="ajustes-version-linea"><strong>Gastos</strong><span id="ajustes-version">Versión 1.0.8</span></p>
+          <p class="ajustes-version-linea"><strong>Gastos</strong><span id="ajustes-version">Versión 1.0.9</span></p>
           <p class="ajustes-nota">Tus datos se guardan solo en este dispositivo.</p>
         </section>
       </div>

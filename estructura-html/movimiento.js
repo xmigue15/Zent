@@ -20,7 +20,7 @@ export default `      </div>
       </ul>
     </template>
 
-    <dialog id="dialogo-movimiento" class="dialogo" aria-labelledby="titulo-movimiento">
+    <dialog id="dialogo-movimiento" class="dialogo hoja-inferior" aria-labelledby="titulo-movimiento">
       <form id="form-movimiento" novalidate>
         <h2 id="titulo-movimiento">Nuevo gasto</h2>
 
