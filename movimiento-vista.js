@@ -21,6 +21,8 @@ import {
   aplicarModoFormulario,
   reiniciarFormulario,
   cerrarDialogoMovimiento,
+  limpiarOrigenExpansionMovimiento,
+  configurarExpansionMovimiento,
 } from './movimiento-formulario-vista.js';
 import { manejarEnvioFormulario } from './movimiento-envio-vista.js';
 
@@ -37,6 +39,7 @@ const montoInput = document.querySelector('#monto');
 const descripcionInput = document.querySelector('#descripcion');
 const errorParrafo = document.querySelector('#error');
 const botonAbrirFormulario = document.querySelector('#abrir-formulario');
+const botonAbrirFormularioBarra = document.querySelector('#abrir-formulario-barra');
 const dialogoMovimiento = document.querySelector('#dialogo-movimiento');
 const botonCancelarMovimiento = document.querySelector('#cancelar-movimiento');
 const botonesTipo = document.querySelectorAll('.opcion-tipo');
@@ -95,6 +98,8 @@ export function inicializarVistaMovimiento(opciones = {}) {
     reiniciarSelectorCategoria();
     dialogoMovimiento.classList.remove('cerrando');
     dialogoMovimiento.classList.remove('selector-abierto');
+    dialogoMovimiento.classList.remove('sin-animacion-apertura');
+    limpiarOrigenExpansionMovimiento();
     estado.modoFormulario = 'movimiento';
     estado.plantillaEditandoId = '';
     estado.recurrenteEditandoId = '';
@@ -108,6 +113,12 @@ export function inicializarVistaMovimiento(opciones = {}) {
   botonAbrirFormulario.addEventListener('click', () => {
     abrirNuevoMovimiento('gasto');
   });
+
+  if (botonAbrirFormularioBarra) {
+    botonAbrirFormularioBarra.addEventListener('click', () => {
+      abrirNuevoMovimiento('gasto', { origen: botonAbrirFormularioBarra });
+    });
+  }
 
   descripcionInput.addEventListener('input', () => {
     errorParrafo.textContent = '';
@@ -135,7 +146,7 @@ export function inicializarVistaMovimiento(opciones = {}) {
   formulario.addEventListener('submit', manejarEnvioFormulario);
 }
 
-export function abrirNuevoMovimiento(tipo = 'gasto') {
+export function abrirNuevoMovimiento(tipo = 'gasto', opciones = {}) {
   if (dialogoMovimiento.open || dialogoMovimiento.classList.contains('cerrando')) {
     return;
   }
@@ -146,11 +157,18 @@ export function abrirNuevoMovimiento(tipo = 'gasto') {
   estado.movimientoEnEdicion = null;
   estado.cerrandoMovimiento = false;
   dialogoMovimiento.classList.remove('cerrando');
+  limpiarOrigenExpansionMovimiento();
+  const usarOrigen = Boolean(opciones.origen);
+  dialogoMovimiento.classList.toggle('sin-animacion-apertura', usarOrigen);
   reiniciarFormulario();
   if (tipo === 'ingreso') {
     seleccionarTipoMovimiento('ingreso');
   }
   dialogoMovimiento.showModal();
+  if (usarOrigen) {
+    configurarExpansionMovimiento(opciones.origen);
+    dialogoMovimiento.classList.remove('sin-animacion-apertura');
+  }
 }
 
 export function obtenerTipoSeleccionadoMovimiento() {

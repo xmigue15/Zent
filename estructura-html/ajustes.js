@@ -204,7 +204,7 @@ export default `    <dialog id="dialogo-ajustes" class="dialogo dialogo-ajustes"
             </svg>
             Acerca de
           </h3>
-          <p class="ajustes-version-linea"><strong>Gastos</strong><span id="ajustes-version">Versión 1.0.10</span></p>
+          <p class="ajustes-version-linea"><strong>Gastos</strong><span id="ajustes-version">Versión 1.0.11</span></p>
           <p class="ajustes-nota">Tus datos se guardan solo en este dispositivo.</p>
         </section>
       </div>

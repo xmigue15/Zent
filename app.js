@@ -83,7 +83,7 @@ import {
   inicializarDetalleMovimientoVista,
 } from './detalle-movimiento-vista.js';
 
-const VERSION_APLICACION_AJUSTES = '1.0.10';
+const VERSION_APLICACION_AJUSTES = '1.0.11';
 
 inicializarTema();
 

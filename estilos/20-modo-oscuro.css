@@ -235,6 +235,21 @@ html[data-tema="oscuro"] .barra-inferior .opcion-navegacion.activo {
   color: #ffffff;
 }
 
+html[data-tema="oscuro"] .boton-agregar-barra {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: linear-gradient(135deg, rgba(58, 58, 64, 0.82) 0%, rgba(24, 24, 26, 0.74) 100%);
+  color: #ffffff;
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.4),
+    0 4px 10px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+}
+
+html[data-tema="oscuro"] .boton-agregar-barra:focus-visible {
+  outline-color: #f5f5f7;
+}
+
 /* ---------- Modal de movimiento y selectores ---------- */
 
 html[data-tema="oscuro"] #dialogo-movimiento {

@@ -1,78 +1,100 @@
 export default `  </main>
 
-  <nav class="barra-inferior" aria-label="Navegación principal" data-vista-activa="inicio">
-    <div class="barra-inferior-contenido">
-      <div class="indicador" aria-hidden="true"></div>
-      <button
-        type="button"
-        class="opcion-navegacion activo"
-        data-vista="inicio"
-        aria-controls="vista-inicio"
-        aria-current="page"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          focusable="false"
+  <div class="barra-inferior-contenedor">
+    <nav class="barra-inferior" aria-label="Navegación principal" data-vista-activa="inicio">
+      <div class="barra-inferior-contenido">
+        <div class="indicador" aria-hidden="true"></div>
+        <button
+          type="button"
+          class="opcion-navegacion activo"
+          data-vista="inicio"
+          aria-controls="vista-inicio"
+          aria-current="page"
         >
-          <path d="M3 10.5 12 3l9 7.5"></path>
-          <path d="M5 9.5V21h14V9.5"></path>
-          <path d="M9 21v-6h6v6"></path>
-        </svg>
-        <span>Inicio</span>
-      </button>
-      <button
-        type="button"
-        class="opcion-navegacion"
-        data-vista="cards"
-        aria-controls="vista-cards"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          focusable="false"
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M3 10.5 12 3l9 7.5"></path>
+            <path d="M5 9.5V21h14V9.5"></path>
+            <path d="M9 21v-6h6v6"></path>
+          </svg>
+          <span>Inicio</span>
+        </button>
+        <button
+          type="button"
+          class="opcion-navegacion"
+          data-vista="cards"
+          aria-controls="vista-cards"
         >
-          <rect x="3" y="5" width="18" height="14" rx="3"></rect>
-          <path d="M3 10h18"></path>
-          <path d="M7 15h3"></path>
-        </svg>
-        <span>Bancos</span>
-      </button>
-      <button
-        type="button"
-        class="opcion-navegacion"
-        data-vista="stats"
-        aria-controls="vista-stats"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          focusable="false"
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect x="3" y="5" width="18" height="14" rx="3"></rect>
+            <path d="M3 10h18"></path>
+            <path d="M7 15h3"></path>
+          </svg>
+          <span>Bancos</span>
+        </button>
+        <button
+          type="button"
+          class="opcion-navegacion"
+          data-vista="stats"
+          aria-controls="vista-stats"
         >
-          <path d="M4 20V10"></path>
-          <path d="M10 20V4"></path>
-          <path d="M16 20v-7"></path>
-          <path d="M22 20H2"></path>
-        </svg>
-        <span>Estadísticas</span>
-      </button>
-    </div>
-  </nav>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M4 20V10"></path>
+            <path d="M10 20V4"></path>
+            <path d="M16 20v-7"></path>
+            <path d="M22 20H2"></path>
+          </svg>
+          <span>Estadísticas</span>
+        </button>
+      </div>
+    </nav>
+    <button
+      type="button"
+      id="abrir-formulario-barra"
+      class="boton-agregar-barra"
+      aria-label="Agregar"
+      aria-haspopup="dialog"
+      aria-controls="dialogo-movimiento"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+    </button>
+  </div>
 
   <dialog id="dialogo-bloqueo" class="dialogo-bloqueo" aria-labelledby="bloqueo-titulo" aria-describedby="bloqueo-descripcion">
     <div class="bloqueo-contenido">

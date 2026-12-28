@@ -678,6 +678,18 @@ textarea {
   animation: dialogo-bajar 0.28s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
+#dialogo-movimiento[open][data-origen-expansion="boton"] {
+  animation: dialogo-expandir 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#dialogo-movimiento[open][data-origen-expansion="boton"].cerrando {
+  animation: dialogo-contraer 0.28s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+#dialogo-movimiento.sin-animacion-apertura[open] {
+  animation: none;
+}
+
 @keyframes dialogo-bajar {
   from {
     transform: translateY(0);
@@ -687,8 +699,98 @@ textarea {
   }
 }
 
+@keyframes dialogo-expandir {
+  from {
+    transform: translate(var(--origen-expansion-dx, 0px), var(--origen-expansion-dy, 0px)) scale(var(--origen-expansion-sx, 0.15), var(--origen-expansion-sy, 0.15));
+    border-radius: 50%;
+  }
+  to {
+    transform: translate(0, 0) scale(1, 1);
+    border-radius: 28px;
+  }
+}
+
+@keyframes dialogo-contraer {
+  from {
+    transform: translate(0, 0) scale(1, 1);
+    border-radius: 28px;
+  }
+  to {
+    transform: translate(var(--origen-expansion-dx, 0px), var(--origen-expansion-dy, 0px)) scale(var(--origen-expansion-sx, 0.15), var(--origen-expansion-sy, 0.15));
+    border-radius: 50%;
+  }
+}
+
+@keyframes dialogo-fondo-aparecer {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dialogo-fondo-desaparecer {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes dialogo-contenido-aparecer {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dialogo-contenido-desaparecer {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+#dialogo-movimiento[open][data-origen-expansion="boton"] > * {
+  animation: dialogo-contenido-aparecer 0.22s ease-out 0.14s both;
+}
+
+#dialogo-movimiento[open][data-origen-expansion="boton"].cerrando > * {
+  animation: dialogo-contenido-desaparecer 0.12s ease-in forwards;
+}
+
+.boton-agregar-barra.origen-expansion-oculto {
+  visibility: hidden;
+}
+
+#dialogo-movimiento[open][data-origen-expansion="boton"]::backdrop {
+  animation: dialogo-fondo-aparecer 0.3s ease-out;
+}
+
+#dialogo-movimiento[open][data-origen-expansion="boton"].cerrando::backdrop {
+  animation: dialogo-fondo-desaparecer 0.28s ease-in forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  #dialogo-movimiento[open].cerrando {
+  #dialogo-movimiento[open].cerrando,
+  #dialogo-movimiento[open][data-origen-expansion="boton"],
+  #dialogo-movimiento[open][data-origen-expansion="boton"].cerrando {
+    animation: none;
+  }
+
+  #dialogo-movimiento[open][data-origen-expansion="boton"]::backdrop,
+  #dialogo-movimiento[open][data-origen-expansion="boton"].cerrando::backdrop {
+    animation: none;
+  }
+
+  #dialogo-movimiento[open][data-origen-expansion="boton"] > *,
+  #dialogo-movimiento[open][data-origen-expansion="boton"].cerrando > * {
     animation: none;
   }
 }
@@ -734,6 +836,91 @@ textarea {
 
 .barra-inferior .opcion-navegacion.activo {
   color: #ffffff;
+}
+
+/* Botón «Agregar» flotante junto a la barra inferior */
+.barra-inferior-contenedor {
+  position: fixed;
+  right: 16px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  width: auto;
+  max-width: 440px;
+  margin: 0 auto;
+  pointer-events: none;
+}
+
+.barra-inferior-contenedor .barra-inferior {
+  position: static;
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  pointer-events: auto;
+  box-shadow:
+    0 14px 34px rgba(31, 31, 31, 0.22),
+    0 4px 10px rgba(31, 31, 31, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.boton-agregar-barra {
+  display: grid;
+  place-items: center;
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(214, 218, 230, 0.58) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  color: #1d1d1f;
+  box-shadow:
+    0 14px 30px rgba(31, 31, 31, 0.28),
+    0 4px 10px rgba(31, 31, 31, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.boton-agregar-barra svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+}
+
+.boton-agregar-barra:active {
+  transform: scale(0.95);
+}
+
+.boton-agregar-barra:focus {
+  outline: none;
+}
+
+.boton-agregar-barra:focus-visible {
+  outline: 2px solid #1f1f1f;
+  outline-offset: 3px;
+}
+
+.barra-inferior[hidden] + .boton-agregar-barra,
+body.billetera-abierta .boton-agregar-barra {
+  display: none;
+}
+
+body.bloqueo-faceid-activo .boton-agregar-barra {
+  visibility: hidden;
 }
 
 /* ---------- Bottom sheet «Más acciones» de Inicio ---------- */

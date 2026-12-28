@@ -36,6 +36,7 @@ const montoInput = document.querySelector('#monto');
 const fechaInput = document.querySelector('#fecha');
 const descripcionInput = document.querySelector('#descripcion');
 const errorParrafo = document.querySelector('#error');
+let origenExpansionActual = null;
 const dialogoMovimiento = document.querySelector('#dialogo-movimiento');
 const botonAgregar = document.querySelector('#boton-agregar');
 const tipoSlider = document.querySelector('.tipo-slider');
@@ -150,6 +151,7 @@ export function abrirEdicionMovimiento(movimiento) {
   estado.movimientoEnEdicion = movimiento;
   estado.cerrandoMovimiento = false;
   dialogoMovimiento.classList.remove('cerrando');
+  limpiarOrigenExpansionMovimiento();
   reiniciarFormulario();
   seleccionarTipoMovimiento(movimiento.tipo === 'ingreso' ? 'ingreso' : 'gasto');
 
@@ -192,6 +194,9 @@ export function cerrarDialogoMovimiento() {
 
   estado.cerrandoMovimiento = true;
   dialogoMovimiento.classList.add('cerrando');
+  const nombreAnimacion = dialogoMovimiento.dataset.origenExpansion === 'boton'
+    ? 'dialogo-contraer'
+    : 'dialogo-bajar';
 
   const cerrar = () => {
     if (dialogoMovimiento.open) {
@@ -202,7 +207,7 @@ export function cerrarDialogoMovimiento() {
   dialogoMovimiento.addEventListener(
     'animationend',
     (evento) => {
-      if (evento.animationName === 'dialogo-bajar') {
+      if (evento.animationName === nombreAnimacion) {
         cerrar();
       }
     },
@@ -210,6 +215,50 @@ export function cerrarDialogoMovimiento() {
   );
 
   setTimeout(cerrar, 320);
+}
+
+export function limpiarOrigenExpansionMovimiento() {
+  dialogoMovimiento.removeAttribute('data-origen-expansion');
+  for (const variable of [
+    '--origen-expansion-dx',
+    '--origen-expansion-dy',
+    '--origen-expansion-sx',
+    '--origen-expansion-sy',
+  ]) {
+    dialogoMovimiento.style.removeProperty(variable);
+  }
+  if (origenExpansionActual) {
+    origenExpansionActual.classList.remove('origen-expansion-oculto');
+    origenExpansionActual = null;
+  }
+}
+
+export function configurarExpansionMovimiento(origen) {
+  limpiarOrigenExpansionMovimiento();
+  if (!origen || !dialogoMovimiento.open) {
+    return;
+  }
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return;
+  }
+
+  const rectDialogo = dialogoMovimiento.getBoundingClientRect();
+  const rectOrigen = origen.getBoundingClientRect();
+  if (!rectDialogo.width || !rectDialogo.height || !rectOrigen.width || !rectOrigen.height) {
+    return;
+  }
+
+  const centroDialogoX = rectDialogo.left + rectDialogo.width / 2;
+  const centroDialogoY = rectDialogo.top + rectDialogo.height / 2;
+  const centroOrigenX = rectOrigen.left + rectOrigen.width / 2;
+  const centroOrigenY = rectOrigen.top + rectOrigen.height / 2;
+  dialogoMovimiento.style.setProperty('--origen-expansion-dx', `${centroOrigenX - centroDialogoX}px`);
+  dialogoMovimiento.style.setProperty('--origen-expansion-dy', `${centroOrigenY - centroDialogoY}px`);
+  dialogoMovimiento.style.setProperty('--origen-expansion-sx', String(rectOrigen.width / rectDialogo.width));
+  dialogoMovimiento.style.setProperty('--origen-expansion-sy', String(rectOrigen.height / rectDialogo.height));
+  dialogoMovimiento.dataset.origenExpansion = 'boton';
+  origen.classList.add('origen-expansion-oculto');
+  origenExpansionActual = origen;
 }
 
 export function aplicarPlantillaAlFormulario(plantilla) {
@@ -249,6 +298,7 @@ export function abrirEditorPlantilla(id = '') {
   estado.movimientoEnEdicion = null;
   estado.cerrandoMovimiento = false;
   dialogoMovimiento.classList.remove('cerrando');
+  limpiarOrigenExpansionMovimiento();
   reiniciarFormulario();
 
   if (plantilla) {
@@ -286,6 +336,7 @@ export function abrirEditorRecurrente(id = '') {
   estado.movimientoEnEdicion = null;
   estado.cerrandoMovimiento = false;
   dialogoMovimiento.classList.remove('cerrando');
+  limpiarOrigenExpansionMovimiento();
   reiniciarFormulario();
 
   if (regla) {
