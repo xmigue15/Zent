@@ -19,6 +19,7 @@ import {
   transferirSaldoBancos,
 } from './bancos.js';
 import { totalApartadoCentavosBanco, eliminarAportesBanco } from './metas.js';
+import { LIMITE_MONTO, LIMITE_MONTO_TEXTO } from './dinero.js';
 import {
   NUMEROS_TARJETA_BANCO,
   inicialesBanco,
@@ -141,8 +142,8 @@ function confirmarNuevoBanco() {
     if (saldo < 0) {
       throw new Error('El saldo inicial no puede ser negativo.');
     }
-    if (saldo > 900_000_000) {
-      throw new Error('El saldo inicial no puede superar los $900.000.000.');
+    if (saldo > LIMITE_MONTO) {
+      throw new Error(`El saldo inicial no puede superar los $${LIMITE_MONTO_TEXTO}.`);
     }
 
     campoEnfocar = agregarBancoColorInput;

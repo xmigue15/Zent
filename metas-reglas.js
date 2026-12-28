@@ -9,8 +9,9 @@ import {
   parsearFechaISO,
   normalizarFechaLimiteOpcional,
 } from './metas-fechas.js';
+import { LIMITE_MONTO, LIMITE_MONTO_TEXTO } from './dinero.js';
 
-export const LIMITE_MONTO_META = 900_000_000;
+export const LIMITE_MONTO_META = LIMITE_MONTO;
 export const MAX_NOMBRE_META = 30;
 export const ICONO_META_PREDETERMINADO = 'piggy-bank';
 
@@ -203,7 +204,7 @@ export function validarObjetivoMeta(objetivoCentavos) {
     throw new Error('El monto objetivo debe ser mayor que cero.');
   }
   if (objetivoCentavos > LIMITE_CENTAVOS) {
-    throw new Error(`El monto objetivo no puede superar ${LIMITE_MONTO_META.toLocaleString('es-CO')}.`);
+    throw new Error(`El monto objetivo no puede superar ${LIMITE_MONTO_TEXTO}.`);
   }
   return objetivoCentavos;
 }

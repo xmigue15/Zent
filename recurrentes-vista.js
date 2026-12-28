@@ -11,8 +11,8 @@ import {
   avanzarRecurrente,
 } from './recurrentes.js';
 import { obtenerBancosActivos } from './bancos.js';
-import { registrarGasto, registrarIngreso } from './expenses.js';
-import { notificarEventosRecurrentes } from './alertas.js';
+import { registrarGasto, registrarIngreso, existeMovimientoRecurrente } from './expenses.js';
+import { notificarEventosRecurrentes, manejarErrorAvisos } from './alertas.js';
 import { obtenerIcono } from './iconos.js';
 import {
   SVG_ICONO_VACIO,
@@ -184,6 +184,7 @@ export function procesarRecurrentesPendientes() {
 
   procesandoRecurrentes = true;
   let creados = 0;
+  let cambios = 0;
   const eventos = [];
 
   try {
@@ -213,45 +214,62 @@ export function procesarRecurrentesPendientes() {
 
         vueltas += 1;
 
+        // Si una pasada anterior registró el movimiento pero no pudo avanzar la regla,
+        // el movimiento guarda el id y la fecha programada: no se vuelve a registrar.
+        let yaRegistrado = false;
         try {
-          const fecha = fechaLocalDesdeInput(regla.proximaFecha);
-          if (regla.tipo === 'ingreso') {
-            registrarIngreso(
-              regla.monto,
-              fecha,
-              regla.nombre,
-              regla.icono,
-              regla.categoria,
-              regla.banco
-            );
-          } else {
-            registrarGasto(
-              regla.monto,
-              fecha,
-              regla.nombre,
-              regla.icono,
-              regla.categoria,
-              regla.banco
-            );
-          }
+          yaRegistrado = existeMovimientoRecurrente(regla.id, regla.proximaFecha);
         } catch (error) {
-          eventos.push({
-            tipo: 'pendiente',
-            regla: { ...regla },
-            fecha: regla.proximaFecha,
-            motivo:
-              error && typeof error.message === 'string'
-                ? error.message
-                : 'No se pudo registrar el movimiento.',
-          });
-          break;
+          console.error('Zent: no se pudo comprobar el movimiento recurrente.', error);
+          yaRegistrado = false;
         }
 
-        eventos.push({
-          tipo: 'registrado',
-          regla: { ...regla },
-          fecha: regla.proximaFecha,
-        });
+        if (!yaRegistrado) {
+          try {
+            const fecha = fechaLocalDesdeInput(regla.proximaFecha);
+            const datosRecurrente = { id: regla.id, fecha: regla.proximaFecha };
+            if (regla.tipo === 'ingreso') {
+              registrarIngreso(
+                regla.monto,
+                fecha,
+                regla.nombre,
+                regla.icono,
+                regla.categoria,
+                regla.banco,
+                datosRecurrente
+              );
+            } else {
+              registrarGasto(
+                regla.monto,
+                fecha,
+                regla.nombre,
+                regla.icono,
+                regla.categoria,
+                regla.banco,
+                datosRecurrente
+              );
+            }
+          } catch (error) {
+            eventos.push({
+              tipo: 'pendiente',
+              regla: { ...regla },
+              fecha: regla.proximaFecha,
+              motivo:
+                error && typeof error.message === 'string'
+                  ? error.message
+                  : 'No se pudo registrar el movimiento.',
+            });
+            break;
+          }
+
+          creados += 1;
+          cambios += 1;
+          eventos.push({
+            tipo: 'registrado',
+            regla: { ...regla },
+            fecha: regla.proximaFecha,
+          });
+        }
 
         try {
           const actualizada = avanzarRecurrente(regla.id);
@@ -259,25 +277,26 @@ export function procesarRecurrentesPendientes() {
             break;
           }
           regla = actualizada;
-          creados += 1;
+          cambios += 1;
         } catch (error) {
+          console.error('Zent: no se pudo avanzar el movimiento recurrente.', error);
           break;
         }
       }
     }
 
-    if (creados > 0) {
+    if (cambios > 0) {
       renderizarBancos();
       renderizar();
     }
   } catch (error) {
-    // No se interrumpe la app si una regla no se puede procesar.
+    console.error('Zent: no se pudieron procesar los movimientos recurrentes.', error);
   } finally {
     procesandoRecurrentes = false;
   }
 
   if (eventos.length > 0) {
-    notificarEventosRecurrentes(eventos).catch(() => {});
+    notificarEventosRecurrentes(eventos).catch(manejarErrorAvisos);
   }
 
   return creados;

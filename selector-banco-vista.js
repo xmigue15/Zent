@@ -83,7 +83,7 @@ export function actualizarCampoBanco() {
     bancoVista.classList.toggle('con-imagen', esImagen);
     bancoVista.classList.toggle('logo-medio', !esImagen && cantidadLogo === 3);
     bancoVista.classList.toggle('logo-largo', !esImagen && cantidadLogo >= 4);
-    pintarLogoEnContenedor(bancoVista, logoVisible);
+    pintarLogoEnContenedor(bancoVista, logoVisible, bancoSeleccionado);
     bancoNombre.textContent = nombreVisible;
     campoBanco.setAttribute(
       'aria-label',

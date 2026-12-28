@@ -4,7 +4,6 @@
 
 import {
   BANCOS,
-  LIMITE_MONTO,
   LOGOS_BANCOS,
   MAX_LOGO_DATA_URL,
   MAX_NOMBRE_BANCO,
@@ -23,6 +22,8 @@ import {
   guardarPersonalizados,
   obtenerBancosActivos,
 } from './bancos-registro.js';
+import { respaldarDatoDanado } from './datos-danados.js';
+import { LIMITE_MONTO, LIMITE_MONTO_TEXTO, aCentavos } from './dinero.js';
 
 // Las personalizaciones se guardan por banco canónico: { nombre?: string, logo?: data URL de imagen }.
 // Los logos de texto de versiones anteriores se ignoran y se usa el fallback de iniciales.
@@ -32,7 +33,10 @@ function leerPersonalizaciones() {
 
   try {
     const datos = JSON.parse(crudo);
-    if (!datos || typeof datos !== 'object' || Array.isArray(datos)) return {};
+    if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
+      respaldarDatoDanado(STORAGE_KEY_PERSONALIZACIONES, crudo);
+      return {};
+    }
 
     const personalizaciones = {};
 
@@ -61,6 +65,7 @@ function leerPersonalizaciones() {
 
     return personalizaciones;
   } catch {
+    respaldarDatoDanado(STORAGE_KEY_PERSONALIZACIONES, crudo);
     return {};
   }
 }
@@ -279,10 +284,10 @@ export function validarMontoSaldoInicial(monto) {
   }
 
   if (valor > LIMITE_MONTO) {
-    throw new Error('El saldo inicial no puede superar los $900.000.000.');
+    throw new Error(`El saldo inicial no puede superar los $${LIMITE_MONTO_TEXTO}.`);
   }
 
-  const montoCentavos = Math.round(valor * 100);
+  const montoCentavos = aCentavos(valor);
   if (!Number.isSafeInteger(montoCentavos)) {
     throw new Error('El saldo inicial no es válido.');
   }

@@ -117,6 +117,12 @@
   letter-spacing: -0.4px;
 }
 
+.banco-eliminar-avatar.con-icono svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
 .banco-eliminar-nombre {
   max-width: 100%;
   margin: 0;

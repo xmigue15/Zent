@@ -47,6 +47,8 @@ import {
   selectorCategoriaAbierto,
 } from './selector-categoria-vista.js';
 import { inicializarVistaAjustes, abrirConfirmacionAjustes } from './ajustes-vista.js';
+import { inicializarMasInicioVista } from './mas-inicio-vista.js';
+import { inicializarDatosDanadosVista } from './datos-danados-vista.js';
 import {
   formatoNumero,
   formatearMonto,
@@ -75,20 +77,20 @@ import {
 } from './navegacion-vista.js';
 import { cerrarDialogoAnimado } from './dialogos-ui.js';
 import { inicializarTema } from './tema.js';
-import { procesarAlertasPresupuestos, procesarAlertasMetas } from './alertas.js';
+import { procesarAlertasPresupuestos, procesarAlertasMetas, manejarErrorAvisos } from './alertas.js';
 import {
   manejarClickMovimiento,
   inicializarDetalleMovimientoVista,
 } from './detalle-movimiento-vista.js';
 
-const VERSION_APLICACION_AJUSTES = '1.0.9';
+const VERSION_APLICACION_AJUSTES = '1.0.10';
 
 inicializarTema();
 
 function renderizar() {
   renderizarInicio();
-  procesarAlertasPresupuestos().catch(() => {});
-  procesarAlertasMetas().catch(() => {});
+  procesarAlertasPresupuestos().catch(manejarErrorAvisos);
+  procesarAlertasMetas().catch(manejarErrorAvisos);
 }
 
 /* ============================================================
@@ -237,6 +239,9 @@ inicializarVistaAjustes({
   cerrarDialogoAnimado,
 });
 
+inicializarMasInicioVista();
+inicializarDatosDanadosVista();
+
 inicializarVistaNavegacion();
 
 inicializarDetalleMovimientoVista({
@@ -251,8 +256,8 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
     actualizarSaludo();
     procesarRecurrentesPendientes();
-    procesarAlertasPresupuestos().catch(() => {});
-    procesarAlertasMetas().catch(() => {});
+    procesarAlertasPresupuestos().catch(manejarErrorAvisos);
+    procesarAlertasMetas().catch(manejarErrorAvisos);
   }
 });
 

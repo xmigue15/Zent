@@ -19,6 +19,7 @@ import {
   transferirSaldoBancos,
 } from './bancos.js';
 import { totalApartadoCentavosBanco, eliminarAportesBanco } from './metas.js';
+import { aCentavos, calcularCuatroPorMilCentavos } from './dinero.js';
 import {
   NUMEROS_TARJETA_BANCO,
   inicialesBanco,
@@ -87,13 +88,13 @@ function actualizarDisponibleTransferencia() {
 
   const disponibleCentavos = Math.max(
     0,
-    Math.round(obtenerSaldoBanco(origen) * 100) - totalApartadoCentavosBanco(origen)
+    aCentavos(obtenerSaldoBanco(origen)) - totalApartadoCentavosBanco(origen)
   );
   transferirBancoDisponible.textContent = `Disponible para transferir desde ${nombreVisibleBanco(origen)}: ${formatearMonto(disponibleCentavos / 100)}.`;
 }
 
 function calcularCuatroPorMilTransferenciaCentavos(montoCentavos) {
-  return Math.max(0, Math.round(montoCentavos * 0.004));
+  return calcularCuatroPorMilCentavos(montoCentavos);
 }
 
 function actualizarValorCuatroPorMilTransferencia() {
@@ -103,7 +104,7 @@ function actualizarValorCuatroPorMilTransferencia() {
 
   const texto = transferirBancoMonto ? transferirBancoMonto.value.trim() : '';
   const monto = texto ? Number(texto.replace(/\./g, '').replace(',', '.')) : 0;
-  const montoCentavos = Number.isFinite(monto) && monto > 0 ? Math.round(monto * 100) : 0;
+  const montoCentavos = Number.isFinite(monto) && monto > 0 ? aCentavos(monto) : 0;
   const valorCentavos = calcularCuatroPorMilTransferenciaCentavos(montoCentavos);
   transferirBancoCuatroPorMilValor.textContent = `+${formatearMonto(valorCentavos / 100)}`;
 
@@ -115,7 +116,7 @@ function actualizarValorCuatroPorMilTransferencia() {
   }
 }
 
-function abrirDialogoTransferirBanco() {
+export function abrirDialogoTransferirBanco() {
   if (
     !dialogoTransferirBanco ||
     dialogoTransferirBanco.open ||
@@ -201,7 +202,7 @@ function confirmarTransferenciaBanco() {
       throw new Error('El monto a transferir debe ser mayor que cero.');
     }
 
-    const montoCentavos = Math.round(monto * 100);
+    const montoCentavos = aCentavos(monto);
     if (!Number.isSafeInteger(montoCentavos) || montoCentavos <= 0) {
       throw new Error('El monto a transferir debe ser mayor que cero.');
     }
@@ -215,7 +216,7 @@ function confirmarTransferenciaBanco() {
     const totalDebitoCentavos = montoCentavos + cuatroPorMilCentavos;
     const disponibleCentavos = Math.max(
       0,
-      Math.round(obtenerSaldoBanco(origen) * 100) - totalApartadoCentavosBanco(origen)
+      aCentavos(obtenerSaldoBanco(origen)) - totalApartadoCentavosBanco(origen)
     );
     if (montoCentavos > disponibleCentavos) {
       throw new Error(

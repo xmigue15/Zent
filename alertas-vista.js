@@ -11,7 +11,7 @@ import {
   solicitarPermisoNotificaciones,
   abrirAjustesNotificaciones,
 } from './notificaciones.js';
-import { procesarAlertasPresupuestos, procesarAlertasMetas } from './alertas.js';
+import { procesarAlertasPresupuestos, procesarAlertasMetas, manejarErrorAvisos } from './alertas.js';
 
 const ajustesAlertasActivo = document.querySelector('#ajustes-alertas-activo');
 const ajustesAlertasResumen = document.querySelector('#ajustes-alertas-resumen');
@@ -134,8 +134,8 @@ async function manejarCambioAlertasActivo() {
       });
       ajustesAlertasActivo.checked = true;
       mostrarMensajeAlertas('Avisos automáticos activados.');
-      procesarAlertasPresupuestos().catch(() => {});
-      procesarAlertasMetas().catch(() => {});
+      procesarAlertasPresupuestos().catch(manejarErrorAvisos);
+      procesarAlertasMetas().catch(manejarErrorAvisos);
     } else {
       preferenciasAlertas = guardarPreferenciasRecordatorio({
         ...obtenerPreferenciasRecordatorio(),

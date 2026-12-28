@@ -13,7 +13,8 @@ import {
 import { obtenerCategorias, obtenerCategoria } from './categorias.js';
 import { obtenerMovimientos } from './expenses.js';
 import { obtenerIcono } from './iconos.js';
-import { procesarAlertasPresupuestos } from './alertas.js';
+import { LIMITE_MONTO_TEXTO, aCentavos } from './dinero.js';
+import { procesarAlertasPresupuestos, manejarErrorAvisos } from './alertas.js';
 
 let formatearMonto;
 let formatearMontoEditable;
@@ -271,7 +272,7 @@ function renderizarEditorPresupuestosAjustes() {
   }
 }
 
-function abrirEditorPresupuestosAjustes() {
+export function abrirEditorPresupuestosAjustes() {
   ajustesVistaPrincipal.hidden = true;
   ajustesEditorCategoria.hidden = true;
   ajustesEditorPresupuestos.hidden = false;
@@ -311,7 +312,7 @@ function guardarPresupuestosAjustes() {
     }
 
     const numero = Number(texto.replace(/\./g, '').replace(',', '.'));
-    const centavos = Number.isFinite(numero) ? Math.round(numero * 100) : 0;
+    const centavos = Number.isFinite(numero) ? aCentavos(numero) : 0;
 
     if (centavos <= 0) {
       if (!primerError) {
@@ -321,9 +322,9 @@ function guardarPresupuestosAjustes() {
       continue;
     }
 
-    if (centavos > Math.round(LIMITE_MONTO_PRESUPUESTO * 100)) {
+    if (centavos > aCentavos(LIMITE_MONTO_PRESUPUESTO)) {
       if (!primerError) {
-        primerError = `El límite de «${categoria.nombre}» no puede superar $900.000.000,00.`;
+        primerError = `El límite de «${categoria.nombre}» no puede superar $${LIMITE_MONTO_TEXTO},00.`;
         primerInput = input;
       }
       continue;
@@ -343,7 +344,7 @@ function guardarPresupuestosAjustes() {
     renderizarResumenPresupuestosAjustes();
     renderizarPresupuestosInicio();
     renderizarPresupuestosStats();
-    procesarAlertasPresupuestos().catch(() => {});
+    procesarAlertasPresupuestos().catch(manejarErrorAvisos);
     ajustesEditorPresupuestos.hidden = true;
     ajustesVistaPrincipal.hidden = false;
     dialogoAjustes.scrollTop = 0;

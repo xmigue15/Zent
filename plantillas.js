@@ -5,10 +5,18 @@
 
 import { normalizarBanco } from './bancos.js';
 import { obtenerIcono } from './iconos.js';
+import { respaldarDatoDanado } from './datos-danados.js';
+import {
+  LIMITE_MONTO,
+  LIMITE_MONTO_TEXTO,
+  LIMITE_MONTO_CENTAVOS,
+  aCentavos,
+  redondearMonto,
+} from './dinero.js';
 
 export const STORAGE_KEY_PLANTILLAS = 'plantillas.v1';
 export const MAX_NOMBRE_PLANTILLA = 60;
-export const LIMITE_MONTO_PLANTILLA = 900_000_000;
+export const LIMITE_MONTO_PLANTILLA = LIMITE_MONTO;
 
 function generarIdPlantilla() {
   return `plantilla-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -36,8 +44,20 @@ function sanitizarPlantilla(dato) {
   const id = typeof dato.id === 'string' ? dato.id.trim() : '';
   const nombre = normalizarNombrePlantilla(dato.nombre);
   const tipo = dato.tipo === 'ingreso' || dato.tipo === 'gasto' ? dato.tipo : '';
-  const montoNumero = Number(dato.monto);
-  const monto = Number.isFinite(montoNumero) ? Math.round(montoNumero * 100) / 100 : 0;
+  let montoCentavos = 0;
+
+  if (dato.montoCentavos !== undefined) {
+    if (Number.isSafeInteger(dato.montoCentavos)) {
+      montoCentavos = dato.montoCentavos;
+    }
+  } else {
+    // Formato anterior: monto en pesos con decimales.
+    const montoNumero = Number(dato.monto);
+    if (Number.isFinite(montoNumero)) {
+      montoCentavos = aCentavos(redondearMonto(montoNumero));
+    }
+  }
+
   const banco = typeof dato.banco === 'string' ? normalizarBanco(dato.banco) : '';
   const icono = typeof dato.icono === 'string' && obtenerIcono(dato.icono) ? dato.icono : '';
   const categoria = normalizarCategoriaPlantilla(dato.categoria);
@@ -47,14 +67,26 @@ function sanitizarPlantilla(dato) {
     !nombre ||
     nombre.length > MAX_NOMBRE_PLANTILLA ||
     !tipo ||
-    monto <= 0 ||
-    monto > LIMITE_MONTO_PLANTILLA ||
+    montoCentavos <= 0 ||
+    montoCentavos > LIMITE_MONTO_CENTAVOS ||
     !banco
   ) {
     return null;
   }
 
-  return { id, nombre, tipo, monto, icono, categoria, banco };
+  return { id, nombre, tipo, montoCentavos, icono, categoria, banco };
+}
+
+function aPlantillaPublica(plantilla) {
+  return {
+    id: plantilla.id,
+    nombre: plantilla.nombre,
+    tipo: plantilla.tipo,
+    monto: plantilla.montoCentavos / 100,
+    icono: plantilla.icono,
+    categoria: plantilla.categoria,
+    banco: plantilla.banco,
+  };
 }
 
 function leerPlantillas() {
@@ -75,10 +107,12 @@ function leerPlantillas() {
   try {
     datos = JSON.parse(crudo);
   } catch (error) {
+    respaldarDatoDanado(STORAGE_KEY_PLANTILLAS, crudo);
     return [];
   }
 
   if (!Array.isArray(datos)) {
+    respaldarDatoDanado(STORAGE_KEY_PLANTILLAS, crudo);
     return [];
   }
 
@@ -96,6 +130,27 @@ function leerPlantillas() {
     resultado.push(plantilla);
   }
 
+  const huboDescarte = resultado.length !== datos.length;
+  if (huboDescarte) {
+    respaldarDatoDanado(STORAGE_KEY_PLANTILLAS, crudo);
+  }
+
+  const necesitaMigracion = datos.some(
+    (dato) =>
+      dato &&
+      typeof dato === 'object' &&
+      (!Number.isSafeInteger(dato.montoCentavos) ||
+        Object.prototype.hasOwnProperty.call(dato, 'monto'))
+  );
+
+  if (necesitaMigracion && !huboDescarte) {
+    try {
+      escribirPlantillas(resultado);
+    } catch (error) {
+      console.warn('Zent: no se pudieron migrar las plantillas al formato en centavos.', error);
+    }
+  }
+
   return resultado;
 }
 
@@ -109,10 +164,6 @@ function escribirPlantillas(plantillas) {
   } catch (error) {
     throw new Error('No se pudieron guardar las plantillas en este dispositivo.');
   }
-}
-
-function clonarPlantilla(plantilla) {
-  return { ...plantilla };
 }
 
 function validarNombrePlantilla(nombre) {
@@ -144,13 +195,13 @@ function validarMontoPlantilla(monto) {
     throw new Error('El monto de la plantilla debe ser mayor que cero.');
   }
 
-  const redondeado = Math.round(numero * 100) / 100;
+  const redondeado = redondearMonto(numero);
 
   if (redondeado > LIMITE_MONTO_PLANTILLA) {
-    throw new Error('El monto de la plantilla no puede superar $900.000.000.');
+    throw new Error(`El monto de la plantilla no puede superar $${LIMITE_MONTO_TEXTO}.`);
   }
 
-  return redondeado;
+  return aCentavos(redondeado);
 }
 
 function validarBancoPlantilla(banco) {
@@ -168,12 +219,12 @@ function validarIconoPlantilla(icono) {
 }
 
 export function obtenerPlantillas() {
-  return leerPlantillas().map(clonarPlantilla);
+  return leerPlantillas().map(aPlantillaPublica);
 }
 
 export function obtenerPlantilla(id) {
   const plantilla = leerPlantillas().find((entrada) => entrada.id === id);
-  return plantilla ? clonarPlantilla(plantilla) : null;
+  return plantilla ? aPlantillaPublica(plantilla) : null;
 }
 
 export function crearPlantilla({ nombre, tipo, monto, icono = '', categoria = '', banco } = {}) {
@@ -181,7 +232,7 @@ export function crearPlantilla({ nombre, tipo, monto, icono = '', categoria = ''
     id: generarIdPlantilla(),
     nombre: validarNombrePlantilla(nombre),
     tipo: validarTipoPlantilla(tipo),
-    monto: validarMontoPlantilla(monto),
+    montoCentavos: validarMontoPlantilla(monto),
     icono: validarIconoPlantilla(icono),
     categoria: normalizarCategoriaPlantilla(categoria),
     banco: validarBancoPlantilla(banco),
@@ -190,7 +241,7 @@ export function crearPlantilla({ nombre, tipo, monto, icono = '', categoria = ''
   const plantillas = leerPlantillas();
   plantillas.unshift(plantilla);
   escribirPlantillas(plantillas);
-  return clonarPlantilla(plantilla);
+  return aPlantillaPublica(plantilla);
 }
 
 export function actualizarPlantilla(id, datos = {}) {
@@ -206,7 +257,9 @@ export function actualizarPlantilla(id, datos = {}) {
     id: actual.id,
     nombre: validarNombrePlantilla(datos.nombre !== undefined ? datos.nombre : actual.nombre),
     tipo: validarTipoPlantilla(datos.tipo !== undefined ? datos.tipo : actual.tipo),
-    monto: validarMontoPlantilla(datos.monto !== undefined ? datos.monto : actual.monto),
+    montoCentavos: validarMontoPlantilla(
+      datos.monto !== undefined ? datos.monto : actual.montoCentavos / 100
+    ),
     icono: validarIconoPlantilla(datos.icono !== undefined ? datos.icono : actual.icono),
     categoria:
       datos.categoria !== undefined
@@ -217,7 +270,7 @@ export function actualizarPlantilla(id, datos = {}) {
 
   plantillas[indice] = actualizada;
   escribirPlantillas(plantillas);
-  return clonarPlantilla(actualizada);
+  return aPlantillaPublica(actualizada);
 }
 
 export function eliminarPlantilla(id) {
@@ -240,7 +293,14 @@ export function esPlantillaValidaParaRespaldo(entrada) {
   const id = typeof entrada.id === 'string' ? entrada.id.trim() : '';
   const nombre = typeof entrada.nombre === 'string' ? entrada.nombre.trim() : '';
   const tipo = entrada.tipo;
-  const monto = entrada.monto;
+  const montoValido =
+    (Number.isSafeInteger(entrada.montoCentavos) &&
+      entrada.montoCentavos > 0 &&
+      entrada.montoCentavos <= LIMITE_MONTO_CENTAVOS) ||
+    (typeof entrada.monto === 'number' &&
+      Number.isFinite(entrada.monto) &&
+      entrada.monto > 0 &&
+      entrada.monto <= LIMITE_MONTO_PLANTILLA);
   const banco = typeof entrada.banco === 'string' ? entrada.banco.trim() : '';
   const iconoValido =
     entrada.icono === undefined ||
@@ -252,10 +312,7 @@ export function esPlantillaValidaParaRespaldo(entrada) {
     Boolean(id) &&
     Boolean(nombre) &&
     (tipo === 'gasto' || tipo === 'ingreso') &&
-    typeof monto === 'number' &&
-    Number.isFinite(monto) &&
-    monto > 0 &&
-    monto <= LIMITE_MONTO_PLANTILLA &&
+    montoValido &&
     Boolean(banco) &&
     iconoValido &&
     categoriaValida

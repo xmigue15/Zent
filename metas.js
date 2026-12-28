@@ -30,6 +30,7 @@ import {
   validarFechaLimiteMeta,
   formatearFechaLimiteMeta,
 } from './metas-fechas.js';
+import { respaldarDatoDanado } from './datos-danados.js';
 
 export {
   LIMITE_MONTO_META,
@@ -102,13 +103,16 @@ function escribirMetas(metas) {
 }
 
 function leerMetas() {
+  let crudo = null;
+
   try {
-    const crudo = localStorage.getItem(STORAGE_KEY_METAS);
+    crudo = localStorage.getItem(STORAGE_KEY_METAS);
     if (!crudo) {
       return [];
     }
     const datos = JSON.parse(crudo);
     if (!Array.isArray(datos)) {
+      respaldarDatoDanado(STORAGE_KEY_METAS, crudo);
       return [];
     }
     const ids = new Set();
@@ -134,8 +138,12 @@ function leerMetas() {
         // Si no se puede persistir la migración, se sigue usando el formato normalizado en memoria.
       }
     }
+    if (metas.length !== datos.length) {
+      respaldarDatoDanado(STORAGE_KEY_METAS, crudo);
+    }
     return metas;
   } catch (error) {
+    if (crudo) respaldarDatoDanado(STORAGE_KEY_METAS, crudo);
     return [];
   }
 }

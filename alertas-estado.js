@@ -70,7 +70,7 @@ export function guardarEstadoAlertas(estado) {
   try {
     localStorage.setItem(STORAGE_KEY_ALERTAS, JSON.stringify(estado));
   } catch (error) {
-    // Si no se puede guardar, la próxima comprobación podría repetir el aviso.
+    console.error('Zent: no se pudo guardar el estado de los avisos.', error);
   }
 }
 
@@ -78,7 +78,7 @@ export function limpiarEstadoAlertas() {
   try {
     localStorage.removeItem(STORAGE_KEY_ALERTAS);
   } catch (error) {
-    // Sin acción.
+    console.error('Zent: no se pudo limpiar el estado de los avisos.', error);
   }
 }
 
@@ -113,6 +113,7 @@ export async function permisoConcedidoParaAlertas() {
     const permiso = await obtenerEstadoPermisoNotificaciones();
     return permiso === 'granted';
   } catch (error) {
+    console.error('Zent: no se pudo comprobar el permiso de notificaciones para los avisos.', error);
     return false;
   }
 }

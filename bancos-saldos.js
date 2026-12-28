@@ -17,6 +17,8 @@ import {
   obtenerBancosActivos,
 } from './bancos-registro.js';
 import { validarMontoSaldoInicial } from './bancos-personalizados.js';
+import { respaldarDatoDanado } from './datos-danados.js';
+import { aCentavos, calcularCuatroPorMilCentavos } from './dinero.js';
 
 // Los saldos se guardan en centavos (enteros) para evitar errores de redondeo.
 function leerSaldosCentavos() {
@@ -24,21 +26,33 @@ function leerSaldosCentavos() {
   const crudo = localStorage.getItem(STORAGE_KEY);
   if (!crudo) return saldos;
 
+  let datos = null;
   try {
-    const datos = JSON.parse(crudo);
-    if (!datos || typeof datos !== 'object' || Array.isArray(datos)) return saldos;
-
-    for (const banco of BANCOS) {
-      const valor = datos[banco];
-      if (typeof valor !== 'number' || !Number.isFinite(valor)) continue;
-
-      const centavos = Math.round(valor);
-      if (Number.isSafeInteger(centavos)) {
-        saldos[banco] = centavos;
-      }
-    }
+    datos = JSON.parse(crudo);
   } catch {
+    datos = null;
+  }
+
+  if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
+    respaldarDatoDanado(STORAGE_KEY, crudo);
     return saldos;
+  }
+
+  let hayValoresInvalidos = false;
+  for (const banco of BANCOS) {
+    const valor = datos[banco];
+    if (valor === undefined) continue;
+
+    const centavos = Math.round(valor);
+    if (typeof valor !== 'number' || !Number.isSafeInteger(centavos)) {
+      hayValoresInvalidos = true;
+      continue;
+    }
+    saldos[banco] = centavos;
+  }
+
+  if (hayValoresInvalidos) {
+    respaldarDatoDanado(STORAGE_KEY, crudo);
   }
 
   return saldos;
@@ -124,7 +138,7 @@ function ajustarSaldoBanco(banco, signo, monto) {
   const valor = Number(monto);
   if (!Number.isFinite(valor) || valor < 0) return null;
 
-  const montoCentavos = Math.round(valor * 100);
+  const montoCentavos = aCentavos(valor);
   if (!Number.isSafeInteger(montoCentavos)) return null;
 
   if (esIdPersonalizado(nombre)) {
@@ -202,18 +216,18 @@ export function transferirSaldoBancos(origen, destino, monto, opciones = {}) {
     throw new Error('El monto a transferir debe ser mayor que cero.');
   }
 
-  const montoCentavos = Math.round(valor * 100);
+  const montoCentavos = aCentavos(valor);
   if (!Number.isSafeInteger(montoCentavos) || montoCentavos <= 0) {
     throw new Error('El monto a transferir debe ser mayor que cero.');
   }
 
   const aplicarCuatroPorMil = Boolean(opciones && opciones.cuatroPorMil === true);
   const cuatroPorMilCentavos = aplicarCuatroPorMil
-    ? Math.max(0, Math.round(montoCentavos * 0.004))
+    ? calcularCuatroPorMilCentavos(montoCentavos)
     : 0;
   const totalDebitoCentavos = montoCentavos + cuatroPorMilCentavos;
 
-  const saldoOrigenCentavos = Math.round(obtenerSaldoBanco(origenValido) * 100);
+  const saldoOrigenCentavos = aCentavos(obtenerSaldoBanco(origenValido));
   if (totalDebitoCentavos > Math.max(0, saldoOrigenCentavos)) {
     throw new Error('No hay saldo suficiente en el banco de origen.');
   }

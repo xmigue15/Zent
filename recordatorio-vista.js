@@ -87,9 +87,12 @@ async function refrescarPermisoRecordatorio() {
     if (ajustesRecordatorioPermiso === 'granted' && ajustesRecordatorioPreferencias.activo) {
       try {
         await programarRecordatorioDiario(ajustesRecordatorioPreferencias.hora);
-      } catch (errorProgramar) {}
+      } catch (errorProgramar) {
+        console.error('Zent: no se pudo programar el recordatorio diario.', errorProgramar);
+      }
     }
   } catch (error) {
+    console.error('Zent: no se pudo comprobar el permiso de notificaciones.', error);
     // Se conserva el último estado conocido y se reintenta en la siguiente acción.
   }
 
@@ -167,12 +170,16 @@ async function manejarCambioRecordatorioActivo() {
       ajustesRecordatorioActivo.checked = false;
       try {
         await cancelarRecordatorioDiario();
-      } catch (errorCancelar) {}
+      } catch (errorCancelar) {
+        console.error('Zent: no se pudo cancelar el recordatorio tras un error.', errorCancelar);
+      }
     } else {
       ajustesRecordatorioActivo.checked = ajustesRecordatorioPreferencias.activo;
       try {
         await programarRecordatorioDiario(ajustesRecordatorioPreferencias.hora);
-      } catch (errorProgramar) {}
+      } catch (errorProgramar) {
+        console.error('Zent: no se pudo restaurar el recordatorio tras un error.', errorProgramar);
+      }
     }
     mostrarMensajeRecordatorio(obtenerMensajeErrorRecordatorio(error), true);
   } finally {
@@ -234,7 +241,9 @@ async function manejarCambioHoraRecordatorio() {
     ajustesRecordatorioHora.value = horaAnterior;
     try {
       await programarRecordatorioDiario(horaAnterior);
-    } catch (errorRestaurar) {}
+    } catch (errorRestaurar) {
+      console.error('Zent: no se pudo restaurar la hora anterior del recordatorio.', errorRestaurar);
+    }
     mostrarMensajeRecordatorio(obtenerMensajeErrorRecordatorio(error), true);
   } finally {
     ajustesRecordatorioProcesando = false;
@@ -295,7 +304,7 @@ async function sincronizarRecordatorioAlIniciar() {
       await programarRecordatorioDiario(ajustesRecordatorioPreferencias.hora);
     }
   } catch (error) {
-    // Si falla la comprobación inicial, se reintenta al abrir Ajustes.
+    console.error('Zent: no se pudo programar el recordatorio al iniciar.', error);
   }
 
   actualizarControlesRecordatorio();

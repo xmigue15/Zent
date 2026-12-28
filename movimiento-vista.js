@@ -106,14 +106,7 @@ export function inicializarVistaMovimiento(opciones = {}) {
   });
 
   botonAbrirFormulario.addEventListener('click', () => {
-    estado.modoFormulario = 'movimiento';
-    estado.plantillaEditandoId = '';
-    estado.recurrenteEditandoId = '';
-    estado.movimientoEnEdicion = null;
-    estado.cerrandoMovimiento = false;
-    dialogoMovimiento.classList.remove('cerrando');
-    reiniciarFormulario();
-    dialogoMovimiento.showModal();
+    abrirNuevoMovimiento('gasto');
   });
 
   descripcionInput.addEventListener('input', () => {
@@ -140,6 +133,24 @@ export function inicializarVistaMovimiento(opciones = {}) {
   cuatroPorMilInput.addEventListener('change', actualizarOpcionCuatroPorMil);
 
   formulario.addEventListener('submit', manejarEnvioFormulario);
+}
+
+export function abrirNuevoMovimiento(tipo = 'gasto') {
+  if (dialogoMovimiento.open || dialogoMovimiento.classList.contains('cerrando')) {
+    return;
+  }
+
+  estado.modoFormulario = 'movimiento';
+  estado.plantillaEditandoId = '';
+  estado.recurrenteEditandoId = '';
+  estado.movimientoEnEdicion = null;
+  estado.cerrandoMovimiento = false;
+  dialogoMovimiento.classList.remove('cerrando');
+  reiniciarFormulario();
+  if (tipo === 'ingreso') {
+    seleccionarTipoMovimiento('ingreso');
+  }
+  dialogoMovimiento.showModal();
 }
 
 export function obtenerTipoSeleccionadoMovimiento() {

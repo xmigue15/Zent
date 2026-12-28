@@ -24,6 +24,7 @@ import {
 } from './metas.js';
 import { ICONOS, obtenerIcono } from './iconos.js';
 import { obtenerBancosActivos } from './bancos.js';
+import { LIMITE_MONTO_TEXTO } from './dinero.js';
 import {
   inicializarTarjetasMetaVista,
   renderizarMetasInicio,
@@ -142,7 +143,7 @@ function confirmarMeta() {
 
     if (objetivoCentavos > LIMITE_MONTO_META * 100) {
       campoEnfocar = metaObjetivo;
-      throw new Error('El monto objetivo no puede superar 900.000.000.');
+      throw new Error(`El monto objetivo no puede superar ${LIMITE_MONTO_TEXTO}.`);
     }
 
     let fechaLimite = '';

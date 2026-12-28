@@ -8,6 +8,9 @@ import {
   obtenerLogoPredeterminadoBanco,
   validarLogoBancoPersonalizado,
 } from './bancos.js';
+import { obtenerIcono } from './iconos.js';
+
+const SVG_EFECTIVO = obtenerIcono('banknote')?.svg || '';
 
 let colorAvatarUi = () => '#f3c5a5';
 
@@ -110,8 +113,17 @@ function esLogoImagen(logo) {
   );
 }
 
-function pintarLogoEnContenedor(elemento, logo) {
+function esIconoEfectivo(banco, logo) {
+  return banco === 'Efectivo' && !esLogoImagen(logo) && Boolean(SVG_EFECTIVO);
+}
+
+function pintarLogoEnContenedor(elemento, logo, banco = '') {
   elemento.textContent = '';
+
+  if (esIconoEfectivo(banco, logo)) {
+    elemento.innerHTML = SVG_EFECTIVO;
+    return true;
+  }
 
   if (!esLogoImagen(logo)) {
     elemento.textContent = logo;
@@ -128,13 +140,15 @@ function pintarLogoEnContenedor(elemento, logo) {
 
 function pintarAvatarBanco(elemento, banco, logo) {
   const esImagen = esLogoImagen(logo);
+  const esEfectivo = esIconoEfectivo(banco, logo);
   const cantidad = Array.from(logo).length;
 
   elemento.style.background = esImagen ? '#ffffff' : colorAvatarUi(banco);
   elemento.classList.toggle('con-imagen', esImagen);
-  elemento.classList.toggle('logo-medio', !esImagen && cantidad === 3);
-  elemento.classList.toggle('logo-largo', !esImagen && cantidad >= 4);
-  pintarLogoEnContenedor(elemento, logo);
+  elemento.classList.toggle('con-icono', esEfectivo);
+  elemento.classList.toggle('logo-medio', !esImagen && !esEfectivo && cantidad === 3);
+  elemento.classList.toggle('logo-largo', !esImagen && !esEfectivo && cantidad >= 4);
+  pintarLogoEnContenedor(elemento, logo, banco);
 }
 
 function cargarImagenLogo(archivo) {

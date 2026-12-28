@@ -1,6 +1,7 @@
 import {
   prepararPresupuestosAjustes,
   editorPresupuestosAbierto,
+  abrirEditorPresupuestosAjustes,
   volverDeEditorPresupuestosAjustes,
   limpiarPresupuestosAjustes,
 } from './presupuestos-vista.js';
@@ -90,6 +91,14 @@ function abrirDialogoAjustes() {
   dialogoAjustes.classList.remove('cerrando');
   dialogoAjustes.showModal();
   ajustesTitulo.focus({ preventScroll: true });
+}
+
+export function abrirAjustesEnPresupuestos() {
+  abrirDialogoAjustes();
+  if (!dialogoAjustes.open) {
+    return;
+  }
+  abrirEditorPresupuestosAjustes();
 }
 
 /* ---------- Eventos de Ajustes ---------- */

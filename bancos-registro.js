@@ -16,6 +16,7 @@ import {
   normalizarEspacios,
   normalizarNumeroTarjeta,
 } from './bancos-base.js';
+import { respaldarDatoDanado } from './datos-danados.js';
 
 // Los bancos personalizados se guardan como lista de registros con id propio.
 // El borrado es lógico (eliminado: true) para conservar nombre y logo en movimientos antiguos.
@@ -25,7 +26,10 @@ export function leerPersonalizados() {
 
   try {
     const datos = JSON.parse(crudo);
-    if (!Array.isArray(datos)) return [];
+    if (!Array.isArray(datos)) {
+      respaldarDatoDanado(STORAGE_KEY_PERSONALIZADOS, crudo);
+      return [];
+    }
 
     const vistos = new Set();
     const numerosVistos = new Set();
@@ -72,8 +76,12 @@ export function leerPersonalizados() {
       }
     }
 
+    if (bancos.length !== datos.length) {
+      respaldarDatoDanado(STORAGE_KEY_PERSONALIZADOS, crudo);
+    }
     return bancos;
   } catch {
+    respaldarDatoDanado(STORAGE_KEY_PERSONALIZADOS, crudo);
     return [];
   }
 }
@@ -118,17 +126,26 @@ export function leerEliminados() {
 
   try {
     const datos = JSON.parse(crudo);
-    if (!Array.isArray(datos)) return [];
+    if (!Array.isArray(datos)) {
+      respaldarDatoDanado(STORAGE_KEY_ELIMINADOS, crudo);
+      return [];
+    }
 
     const eliminados = new Set();
+    let hayInvalidos = false;
 
     for (const item of datos) {
       const nombre = normalizarBanco(item);
       if (nombre) eliminados.add(nombre);
+      else hayInvalidos = true;
     }
 
+    if (hayInvalidos) {
+      respaldarDatoDanado(STORAGE_KEY_ELIMINADOS, crudo);
+    }
     return BANCOS.filter((banco) => eliminados.has(banco));
   } catch {
+    respaldarDatoDanado(STORAGE_KEY_ELIMINADOS, crudo);
     return [];
   }
 }

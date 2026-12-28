@@ -3,6 +3,8 @@
  * Persistencia: localStorage en una clave propia, independiente de movimientos y bancos.
  */
 
+import { respaldarDatoDanado } from './datos-danados.js';
+
 export const STORAGE_KEY_PERFIL = 'perfil.v1';
 export const MAX_NOMBRE_PERFIL = 30;
 const MAX_FOTO_LONGITUD = 300_000;
@@ -50,14 +52,17 @@ function normalizarFoto(valor) {
 }
 
 export function obtenerPerfil() {
+  let crudo = null;
+
   try {
-    const crudo = localStorage.getItem(STORAGE_KEY_PERFIL);
+    crudo = localStorage.getItem(STORAGE_KEY_PERFIL);
     if (!crudo) {
       return { ...PERFIL_VACIO };
     }
 
     const datos = JSON.parse(crudo);
     if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
+      respaldarDatoDanado(STORAGE_KEY_PERFIL, crudo);
       return { ...PERFIL_VACIO };
     }
 
@@ -66,6 +71,7 @@ export function obtenerPerfil() {
       foto: normalizarFoto(datos.foto),
     };
   } catch (error) {
+    if (crudo) respaldarDatoDanado(STORAGE_KEY_PERFIL, crudo);
     return { ...PERFIL_VACIO };
   }
 }
@@ -102,7 +108,10 @@ export function guardarPerfil(perfil) {
 export function restablecerPerfil() {
   try {
     localStorage.removeItem(STORAGE_KEY_PERFIL);
-  } catch (error) {}
+  } catch (error) {
+    console.error('Zent: no se pudo restablecer el perfil.', error);
+    throw new Error('No se pudo restablecer el perfil en este dispositivo. Inténtalo de nuevo.');
+  }
 }
 
 export function inicialesPerfil(nombre) {

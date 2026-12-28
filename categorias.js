@@ -5,6 +5,7 @@
  */
 
 import { obtenerIcono } from './iconos.js';
+import { respaldarDatoDanado } from './datos-danados.js';
 
 const STORAGE_KEY = 'gastos.categorias.v1';
 const MAX_NOMBRE = 30;
@@ -61,7 +62,10 @@ function leerCategorias() {
 
   try {
     const datos = JSON.parse(crudo);
-    if (!Array.isArray(datos)) return [];
+    if (!Array.isArray(datos)) {
+      respaldarDatoDanado(STORAGE_KEY, crudo);
+      return [];
+    }
 
     const ids = new Set();
     const claves = new Set();
@@ -79,8 +83,12 @@ function leerCategorias() {
       categorias.push(categoria);
     }
 
+    if (categorias.length !== datos.length) {
+      respaldarDatoDanado(STORAGE_KEY, crudo);
+    }
     return categorias;
   } catch {
+    respaldarDatoDanado(STORAGE_KEY, crudo);
     return [];
   }
 }

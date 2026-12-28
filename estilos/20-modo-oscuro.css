@@ -1561,3 +1561,48 @@ html[data-tema="oscuro"] #dialogo-movimiento .boton-cancelar-categoria {
 html[data-tema="oscuro"] #dialogo-movimiento .panel-categoria-error {
   color: #ff9a94;
 }
+
+html[data-tema="oscuro"] .datos-danados-aviso {
+  border-color: rgba(255, 159, 10, 0.24);
+  background: rgba(255, 159, 10, 0.12);
+  color: #ffcc66;
+}
+
+html[data-tema="oscuro"] .datos-danados-cerrar {
+  background: #ffcc66;
+  color: #1d1d1f;
+}
+
+/* ---------- Bottom sheet «Más acciones» de Inicio ---------- */
+
+html[data-tema="oscuro"] .mas-inicio-accion {
+  border-color: rgba(255, 255, 255, 0.06);
+  background: #232329;
+  color: #f5f5f7;
+}
+
+html[data-tema="oscuro"] .mas-inicio-accion:active {
+  background: #2c2c33;
+}
+
+html[data-tema="oscuro"] .mas-inicio-accion:focus-visible {
+  outline-color: #f5f5f7;
+}
+
+html[data-tema="oscuro"] .mas-inicio-accion-icono {
+  background: #33333b;
+  color: #f5f5f7;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+html[data-tema="oscuro"] .mas-inicio-accion-titulo {
+  color: #f5f5f7;
+}
+
+html[data-tema="oscuro"] .mas-inicio-accion-detalle {
+  color: #a1a1aa;
+}
+
+html[data-tema="oscuro"] .mas-inicio-accion-flecha {
+  color: #8e8e93;
+}

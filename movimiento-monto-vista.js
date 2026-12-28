@@ -1,6 +1,7 @@
 // Monto, formato editable y 4x1000 del modal de movimiento.
 
 import { estado, dependencias, formatoNumero } from './movimiento-base-vista.js';
+import { aCentavos, calcularCuatroPorMilCentavos } from './dinero.js';
 
 const montoInput = document.querySelector('#monto');
 const montoCampo = document.querySelector('.monto-campo');
@@ -17,12 +18,10 @@ function obtenerMontoCentavosActual() {
   }
 
   const numero = Number(texto.replace(/\./g, '').replace(',', '.'));
-  return Number.isFinite(numero) ? Math.round(numero * 100) : 0;
+  return Number.isFinite(numero) ? aCentavos(numero) : 0;
 }
 
-export function calcularCuatroPorMilCentavos(montoCentavos) {
-  return Math.max(0, Math.round(montoCentavos * 0.004));
-}
+export { calcularCuatroPorMilCentavos };
 
 function actualizarValorCuatroPorMil() {
   if (!cuatroPorMilValor) {

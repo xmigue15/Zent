@@ -225,7 +225,9 @@ function confirmarEliminarCategoriaAjustes(id) {
       if (eliminada && categoria.tipo === 'gasto') {
         try {
           eliminarPresupuestoCategoria(categoria.nombre);
-        } catch (error) {}
+        } catch (error) {
+          console.error('Zent: no se pudo eliminar el presupuesto de la categoría eliminada.', error);
+        }
       }
       renderizarCategoriasAjustes();
       if (typeof renderizarCategoriasPropias === 'function') {

@@ -5,6 +5,14 @@
 
 import { normalizarBanco } from './bancos.js';
 import { obtenerIcono } from './iconos.js';
+import { respaldarDatoDanado } from './datos-danados.js';
+import {
+  LIMITE_MONTO,
+  LIMITE_MONTO_TEXTO,
+  LIMITE_MONTO_CENTAVOS,
+  aCentavos,
+  redondearMonto,
+} from './dinero.js';
 import {
   FRECUENCIAS_VALIDAS,
   parsearFechaISO,
@@ -15,41 +23,46 @@ import {
 export { calcularSiguienteFechaRecurrente } from './recurrentes-fechas.js';
 
 export const STORAGE_KEY_RECURRENTES = 'recurrentes.v1';
-export const LIMITE_MONTO_RECURRENTE = 900_000_000;
+export const LIMITE_MONTO_RECURRENTE = LIMITE_MONTO;
 export const MAX_NOMBRE_RECURRENTE = 60;
 
 function generarIdRecurrente() {
   return `recurrente-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function normalizarNombreRecurrente(valor) {
+function normalizarTextoRecurrente(valor) {
   return String(valor ?? '')
     .replace(/[\u0000-\u001f\u007f]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
-function normalizarCategoriaRecurrente(valor) {
-  return String(valor ?? '')
-    .replace(/[\u0000-\u001f\u007f]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+function esIconoRecurrenteValido(icono) {
+  return (
+    icono === undefined ||
+    icono === '' ||
+    (typeof icono === 'string' && Boolean(obtenerIcono(icono)))
+  );
 }
 
-function sanitizarRecurrente(dato) {
-  if (!dato || typeof dato !== 'object' || Array.isArray(dato)) {
-    return null;
+function esCategoriaRecurrenteValida(categoria) {
+  return categoria === undefined || typeof categoria === 'string';
+}
+
+// Normaliza todos los campos de una regla una sola vez. Las tres validaciones
+// (al leer, al escribir y en el respaldo) parten de estas mismas reglas.
+function normalizarCamposRecurrente(dato) {
+  let montoCentavos = NaN;
+  if (dato.montoCentavos !== undefined) {
+    if (Number.isSafeInteger(dato.montoCentavos)) {
+      montoCentavos = dato.montoCentavos;
+    }
+  } else {
+    // Formato anterior: monto en pesos con decimales.
+    const montoNumero = Number(dato.monto);
+    montoCentavos = Number.isFinite(montoNumero) ? aCentavos(redondearMonto(montoNumero)) : NaN;
   }
 
-  const id = typeof dato.id === 'string' ? dato.id.trim() : '';
-  const nombre = normalizarNombreRecurrente(dato.nombre);
-  const tipo = dato.tipo === 'ingreso' || dato.tipo === 'gasto' ? dato.tipo : '';
-  const montoNumero = Number(dato.monto);
-  const monto = Number.isFinite(montoNumero) ? Math.round(montoNumero * 100) / 100 : 0;
-  const banco = typeof dato.banco === 'string' ? normalizarBanco(dato.banco) : '';
-  const icono = typeof dato.icono === 'string' && obtenerIcono(dato.icono) ? dato.icono : '';
-  const categoria = normalizarCategoriaRecurrente(dato.categoria);
-  const frecuencia = FRECUENCIAS_VALIDAS.includes(dato.frecuencia) ? dato.frecuencia : '';
   const proximaFecha = esFechaISOValida(dato.proximaFecha) ? dato.proximaFecha.trim() : '';
   const fechaObjeto = parsearFechaISO(proximaFecha);
   const diaDato = Number(dato.diaMes);
@@ -59,34 +72,55 @@ function sanitizarRecurrente(dato) {
       : fechaObjeto
         ? fechaObjeto.getDate()
         : 0;
-  const activo = typeof dato.activo === 'boolean' ? dato.activo : true;
+
+  return {
+    nombre: normalizarTextoRecurrente(dato.nombre),
+    tipo: dato.tipo === 'ingreso' || dato.tipo === 'gasto' ? dato.tipo : '',
+    montoCentavos,
+    banco: typeof dato.banco === 'string' ? normalizarBanco(dato.banco) : '',
+    icono: typeof dato.icono === 'string' && obtenerIcono(dato.icono) ? dato.icono : '',
+    categoria: normalizarTextoRecurrente(dato.categoria),
+    frecuencia: FRECUENCIAS_VALIDAS.includes(dato.frecuencia) ? dato.frecuencia : '',
+    proximaFecha,
+    diaMes,
+    activo: typeof dato.activo === 'boolean' ? dato.activo : true,
+  };
+}
+
+function sanitizarRecurrente(dato) {
+  if (!dato || typeof dato !== 'object' || Array.isArray(dato)) {
+    return null;
+  }
+
+  const id = typeof dato.id === 'string' ? dato.id.trim() : '';
+  const campos = normalizarCamposRecurrente(dato);
 
   if (
     !id ||
-    !tipo ||
-    monto <= 0 ||
-    monto > LIMITE_MONTO_RECURRENTE ||
-    !banco ||
-    !frecuencia ||
-    !proximaFecha ||
-    !diaMes ||
-    nombre.length > MAX_NOMBRE_RECURRENTE
+    !campos.tipo ||
+    !(campos.montoCentavos > 0) ||
+    campos.montoCentavos > LIMITE_MONTO_CENTAVOS ||
+    !campos.banco ||
+    !campos.frecuencia ||
+    !campos.proximaFecha ||
+    !campos.diaMes ||
+    campos.nombre.length > MAX_NOMBRE_RECURRENTE
   ) {
     return null;
   }
 
   return {
     id,
-    nombre,
-    tipo,
-    monto,
-    icono,
-    categoria,
-    banco,
-    frecuencia,
-    proximaFecha,
-    diaMes,
-    activo,
+    nombre: campos.nombre,
+    tipo: campos.tipo,
+    montoCentavos: campos.montoCentavos,
+    icono: campos.icono,
+    categoria: campos.categoria,
+    banco: campos.banco,
+    frecuencia: campos.frecuencia,
+    proximaFecha: campos.proximaFecha,
+    diaMes: campos.diaMes,
+    activo: campos.activo,
   };
 }
 
@@ -108,10 +142,12 @@ function leerRecurrentes() {
   try {
     datos = JSON.parse(crudo);
   } catch (error) {
+    respaldarDatoDanado(STORAGE_KEY_RECURRENTES, crudo);
     return [];
   }
 
   if (!Array.isArray(datos)) {
+    respaldarDatoDanado(STORAGE_KEY_RECURRENTES, crudo);
     return [];
   }
 
@@ -129,7 +165,44 @@ function leerRecurrentes() {
     resultado.push(recurrente);
   }
 
+  const huboDescarte = resultado.length !== datos.length;
+  if (huboDescarte) {
+    respaldarDatoDanado(STORAGE_KEY_RECURRENTES, crudo);
+  }
+
+  const necesitaMigracion = datos.some(
+    (dato) =>
+      dato &&
+      typeof dato === 'object' &&
+      (!Number.isSafeInteger(dato.montoCentavos) ||
+        Object.prototype.hasOwnProperty.call(dato, 'monto'))
+  );
+
+  if (necesitaMigracion && !huboDescarte) {
+    try {
+      escribirRecurrentes(resultado);
+    } catch (error) {
+      console.warn('Zent: no se pudieron migrar los recurrentes al formato en centavos.', error);
+    }
+  }
+
   return resultado;
+}
+
+function aRecurrentePublico(recurrente) {
+  return {
+    id: recurrente.id,
+    nombre: recurrente.nombre,
+    tipo: recurrente.tipo,
+    monto: recurrente.montoCentavos / 100,
+    icono: recurrente.icono,
+    categoria: recurrente.categoria,
+    banco: recurrente.banco,
+    frecuencia: recurrente.frecuencia,
+    proximaFecha: recurrente.proximaFecha,
+    diaMes: recurrente.diaMes,
+    activo: recurrente.activo,
+  };
 }
 
 function escribirRecurrentes(recurrentes) {
@@ -144,69 +217,56 @@ function escribirRecurrentes(recurrentes) {
   }
 }
 
-function clonarRecurrente(recurrente) {
-  return { ...recurrente };
-}
-
 function validarDatosRecurrente(datos) {
-  const nombre = normalizarNombreRecurrente(datos.nombre);
+  const campos = normalizarCamposRecurrente(datos);
 
-  if (nombre.length > MAX_NOMBRE_RECURRENTE) {
+  if (campos.nombre.length > MAX_NOMBRE_RECURRENTE) {
     throw new Error('El nombre del recurrente no puede superar los 60 caracteres.');
   }
 
-  if (datos.tipo !== 'gasto' && datos.tipo !== 'ingreso') {
+  if (!campos.tipo) {
     throw new Error('El tipo del movimiento recurrente no es válido.');
   }
 
-  const montoNumero = Number(datos.monto);
-
-  if (!Number.isFinite(montoNumero) || montoNumero <= 0) {
+  if (!(campos.montoCentavos > 0)) {
     throw new Error('El monto del recurrente debe ser mayor que cero.');
   }
 
-  const monto = Math.round(montoNumero * 100) / 100;
-
-  if (monto > LIMITE_MONTO_RECURRENTE) {
-    throw new Error('El monto del recurrente no puede superar $900.000.000.');
+  if (campos.montoCentavos > LIMITE_MONTO_CENTAVOS) {
+    throw new Error(`El monto del recurrente no puede superar $${LIMITE_MONTO_TEXTO}.`);
   }
 
-  const banco = typeof datos.banco === 'string' ? normalizarBanco(datos.banco) : '';
-
-  if (!banco) {
+  if (!campos.banco) {
     throw new Error('Selecciona un banco para el movimiento recurrente.');
   }
 
-  if (!FRECUENCIAS_VALIDAS.includes(datos.frecuencia)) {
+  if (!campos.frecuencia) {
     throw new Error('Selecciona una frecuencia válida.');
   }
 
-  if (!esFechaISOValida(datos.proximaFecha)) {
+  if (!campos.proximaFecha) {
     throw new Error('Elige una fecha válida para el próximo movimiento.');
   }
 
-  const icono = typeof datos.icono === 'string' && obtenerIcono(datos.icono) ? datos.icono : '';
-  const categoria = normalizarCategoriaRecurrente(datos.categoria);
-
   return {
-    nombre,
-    tipo: datos.tipo,
-    monto,
-    icono,
-    categoria,
-    banco,
-    frecuencia: datos.frecuencia,
-    proximaFecha: datos.proximaFecha.trim(),
+    nombre: campos.nombre,
+    tipo: campos.tipo,
+    montoCentavos: campos.montoCentavos,
+    icono: campos.icono,
+    categoria: campos.categoria,
+    banco: campos.banco,
+    frecuencia: campos.frecuencia,
+    proximaFecha: campos.proximaFecha,
   };
 }
 
 export function obtenerRecurrentes() {
-  return leerRecurrentes().map(clonarRecurrente);
+  return leerRecurrentes().map(aRecurrentePublico);
 }
 
 export function obtenerRecurrente(id) {
   const recurrente = leerRecurrentes().find((entrada) => entrada.id === id);
-  return recurrente ? clonarRecurrente(recurrente) : null;
+  return recurrente ? aRecurrentePublico(recurrente) : null;
 }
 
 export function crearRecurrente(datos = {}) {
@@ -222,7 +282,7 @@ export function crearRecurrente(datos = {}) {
   const recurrentes = leerRecurrentes();
   recurrentes.unshift(recurrente);
   escribirRecurrentes(recurrentes);
-  return clonarRecurrente(recurrente);
+  return aRecurrentePublico(recurrente);
 }
 
 export function actualizarRecurrente(id, datos = {}) {
@@ -237,7 +297,7 @@ export function actualizarRecurrente(id, datos = {}) {
   const validados = validarDatosRecurrente({
     nombre: datos.nombre !== undefined ? datos.nombre : actual.nombre,
     tipo: datos.tipo !== undefined ? datos.tipo : actual.tipo,
-    monto: datos.monto !== undefined ? datos.monto : actual.monto,
+    monto: datos.monto !== undefined ? datos.monto : actual.montoCentavos / 100,
     icono: datos.icono !== undefined ? datos.icono : actual.icono,
     categoria: datos.categoria !== undefined ? datos.categoria : actual.categoria,
     banco: datos.banco !== undefined ? datos.banco : actual.banco,
@@ -254,7 +314,7 @@ export function actualizarRecurrente(id, datos = {}) {
 
   recurrentes[indice] = actualizado;
   escribirRecurrentes(recurrentes);
-  return clonarRecurrente(actualizado);
+  return aRecurrentePublico(actualizado);
 }
 
 export function eliminarRecurrente(id) {
@@ -279,7 +339,7 @@ export function cambiarEstadoRecurrente(id, activo) {
 
   recurrentes[indice] = { ...recurrentes[indice], activo: Boolean(activo) };
   escribirRecurrentes(recurrentes);
-  return clonarRecurrente(recurrentes[indice]);
+  return aRecurrentePublico(recurrentes[indice]);
 }
 
 export function avanzarRecurrente(id) {
@@ -304,7 +364,7 @@ export function avanzarRecurrente(id) {
   const actualizado = { ...actual, proximaFecha: siguienteFecha };
   recurrentes[indice] = actualizado;
   escribirRecurrentes(recurrentes);
-  return clonarRecurrente(actualizado);
+  return aRecurrentePublico(actualizado);
 }
 
 export function esRecurrenteValidoParaRespaldo(entrada) {
@@ -313,36 +373,30 @@ export function esRecurrenteValidoParaRespaldo(entrada) {
   }
 
   const id = typeof entrada.id === 'string' ? entrada.id.trim() : '';
-  const nombre = typeof entrada.nombre === 'string' ? entrada.nombre : '';
-  const tipo = entrada.tipo;
-  const monto = entrada.monto;
   const banco = typeof entrada.banco === 'string' ? entrada.banco.trim() : '';
-  const iconoValido =
-    entrada.icono === undefined ||
-    entrada.icono === '' ||
-    (typeof entrada.icono === 'string' && Boolean(obtenerIcono(entrada.icono)));
-  const categoriaValida = entrada.categoria === undefined || typeof entrada.categoria === 'string';
-  const frecuencia = entrada.frecuencia;
-  const proximaFecha = entrada.proximaFecha;
-  const diaMes = entrada.diaMes;
-  const activo = entrada.activo;
+  const campos = normalizarCamposRecurrente(entrada);
+  const montoValido =
+    (Number.isSafeInteger(entrada.montoCentavos) &&
+      entrada.montoCentavos > 0 &&
+      entrada.montoCentavos <= LIMITE_MONTO_CENTAVOS) ||
+    (typeof entrada.monto === 'number' &&
+      Number.isFinite(entrada.monto) &&
+      entrada.monto > 0 &&
+      entrada.monto <= LIMITE_MONTO_RECURRENTE);
 
   return (
     Boolean(id) &&
-    typeof nombre === 'string' &&
-    (tipo === 'gasto' || tipo === 'ingreso') &&
-    typeof monto === 'number' &&
-    Number.isFinite(monto) &&
-    monto > 0 &&
-    monto <= LIMITE_MONTO_RECURRENTE &&
+    typeof entrada.nombre === 'string' &&
+    Boolean(campos.tipo) &&
+    montoValido &&
     Boolean(banco) &&
-    iconoValido &&
-    categoriaValida &&
-    FRECUENCIAS_VALIDAS.includes(frecuencia) &&
-    esFechaISOValida(proximaFecha) &&
-    Number.isInteger(diaMes) &&
-    diaMes >= 1 &&
-    diaMes <= 31 &&
-    typeof activo === 'boolean'
+    esIconoRecurrenteValido(entrada.icono) &&
+    esCategoriaRecurrenteValida(entrada.categoria) &&
+    Boolean(campos.frecuencia) &&
+    Boolean(campos.proximaFecha) &&
+    Number.isInteger(entrada.diaMes) &&
+    entrada.diaMes >= 1 &&
+    entrada.diaMes <= 31 &&
+    typeof entrada.activo === 'boolean'
   );
 }

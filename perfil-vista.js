@@ -224,9 +224,15 @@ function solicitarRestablecerPerfil() {
     textoConfirmar: 'Restablecer',
     claseConfirmar: 'boton-peligro',
     alConfirmar: () => {
+      try {
+        restablecerPerfil();
+      } catch (error) {
+        perfilError.textContent =
+          error && error.message ? error.message : 'No se pudo restablecer el perfil.';
+        return;
+      }
       perfilFotoProcesoId += 1;
       perfilFotoProcesando = false;
-      restablecerPerfil();
       perfilActual = obtenerPerfil();
       perfilBorrador = { ...perfilActual };
       perfilNombreInput.value = '';

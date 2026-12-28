@@ -10,7 +10,7 @@ export const STORAGE_KEY_PERSONALIZADOS = 'bancos.personalizados.v1';
 export const PREFIJO_BANCO_PERSONALIZADO = 'personalizado:';
 export const PATRON_ID_PERSONALIZADO = /^personalizado:[a-z0-9-]{4,64}$/;
 export const COLOR_BANCO_PREDETERMINADO = '#004a99';
-export const LIMITE_MONTO = 900_000_000;
+export { LIMITE_MONTO } from './dinero.js';
 export const MAX_NOMBRE_BANCO = 30;
 export const MAX_LOGO_DATA_URL = 300_000;
 

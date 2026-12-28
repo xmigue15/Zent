@@ -5,6 +5,7 @@
 
 import { obtenerMetas, esMetaValidaParaRespaldo } from './metas.js';
 import { LIMITE_MONTO_PRESUPUESTO } from './presupuestos.js';
+import { LIMITE_MONTO_CENTAVOS } from './dinero.js';
 import { esPlantillaValidaParaRespaldo } from './plantillas.js';
 import { esRecurrenteValidoParaRespaldo } from './recurrentes.js';
 import { limpiarEstadoAlertas } from './alertas.js';
@@ -124,10 +125,13 @@ export function validarRespaldoAjustes(valor) {
             esObjetoPlanoAjustes(entrada) &&
             typeof entrada.categoria === 'string' &&
             entrada.categoria.trim() !== '' &&
-            typeof entrada.limite === 'number' &&
-            Number.isFinite(entrada.limite) &&
-            entrada.limite > 0 &&
-            entrada.limite <= LIMITE_MONTO_PRESUPUESTO
+            ((Number.isSafeInteger(entrada.limiteCentavos) &&
+              entrada.limiteCentavos > 0 &&
+              entrada.limiteCentavos <= LIMITE_MONTO_CENTAVOS) ||
+              (typeof entrada.limite === 'number' &&
+                Number.isFinite(entrada.limite) &&
+                entrada.limite > 0 &&
+                entrada.limite <= LIMITE_MONTO_PRESUPUESTO))
         );
 
       if (!presupuestosValidos) {
@@ -185,14 +189,38 @@ export function validarRespaldoAjustes(valor) {
   return { ok: true, datos: valor.datos, resumen: { movimientos, categorias, personalizados } };
 }
 
-export function aplicarRespaldoAjustes(datos) {
-  for (const clave of CLAVES_RESPALDO_AJUSTES) {
-    const valor = datos[clave];
-    if (valor === null || valor === undefined) {
-      localStorage.removeItem(clave);
-    } else {
-      localStorage.setItem(clave, JSON.stringify(valor));
+function restaurarClavesPreviasAjustes(copiaPrevia) {
+  for (const [clave, crudo] of copiaPrevia) {
+    try {
+      if (crudo === null) {
+        localStorage.removeItem(clave);
+      } else {
+        localStorage.setItem(clave, crudo);
+      }
+    } catch (error) {
+      console.error(`Zent: no se pudo restaurar «${clave}» tras fallar la importación del respaldo.`, error);
     }
+  }
+}
+
+export function aplicarRespaldoAjustes(datos) {
+  const copiaPrevia = new Map();
+  try {
+    for (const clave of CLAVES_RESPALDO_AJUSTES) {
+      copiaPrevia.set(clave, localStorage.getItem(clave));
+    }
+    for (const clave of CLAVES_RESPALDO_AJUSTES) {
+      const valor = datos[clave];
+      if (valor === null || valor === undefined) {
+        localStorage.removeItem(clave);
+      } else {
+        localStorage.setItem(clave, JSON.stringify(valor));
+      }
+    }
+  } catch (error) {
+    restaurarClavesPreviasAjustes(copiaPrevia);
+    console.error('Zent: no se pudo importar el respaldo. Se restauraron los datos anteriores.', error);
+    throw new Error('No se pudo importar el respaldo. Se dejaron los datos como estaban.');
   }
   limpiarEstadoAlertas();
 }

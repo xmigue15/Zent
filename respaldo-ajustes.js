@@ -48,8 +48,8 @@ function esDispositivoIOS() {
   return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 
-function descargarRespaldoAjustes(contenido, nombreArchivo) {
-  const blob = new Blob([contenido], { type: 'application/json' });
+function descargarArchivoAjustes(contenido, nombreArchivo, tipoMime) {
+  const blob = new Blob([contenido], { type: tipoMime });
   const url = URL.createObjectURL(blob);
   const enlace = document.createElement('a');
   enlace.href = url;
@@ -62,7 +62,56 @@ function descargarRespaldoAjustes(contenido, nombreArchivo) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function exportarRespaldoAjustes() {
+function exportarArchivoAjustes({
+  contenido,
+  nombreArchivo,
+  tipoMime,
+  boton,
+  mostrarEstado,
+  mensajeExito,
+  mensajeError,
+  mensajeSinCompartir,
+}) {
+  // En iPhone/iPad el anchor con download y blob: no guarda en WKWebView.
+  // Se usa la hoja de compartir nativa para ofrecer "Guardar en Archivos".
+  if (esDispositivoIOS()) {
+    const archivo = new File([contenido], nombreArchivo, { type: tipoMime });
+    const puedeCompartir =
+      typeof navigator.share === 'function' &&
+      typeof navigator.canShare === 'function' &&
+      navigator.canShare({ files: [archivo] });
+
+    if (puedeCompartir) {
+      boton.disabled = true;
+      mostrarEstado('');
+      const compartir = navigator.share({ files: [archivo] });
+
+      Promise.resolve(compartir)
+        .then(() => {
+          mostrarEstado(mensajeExito);
+        })
+        .catch((error) => {
+          if (error && error.name === 'AbortError') {
+            mostrarEstado('Exportación cancelada.');
+            return;
+          }
+          mostrarEstado(mensajeError, true);
+        })
+        .finally(() => {
+          boton.disabled = false;
+        });
+      return;
+    }
+
+    mostrarEstado(mensajeSinCompartir, true);
+    return;
+  }
+
+  descargarArchivoAjustes(contenido, nombreArchivo, tipoMime);
+  mostrarEstado(mensajeExito);
+}
+
+export function exportarRespaldoAjustes() {
   try {
     const respaldo = crearRespaldoAjustes();
     const contenido = JSON.stringify(respaldo, null, 2);
@@ -72,46 +121,16 @@ function exportarRespaldoAjustes() {
     ).padStart(2, '0')}`;
     const nombreArchivo = `respaldo-gastos-${fecha}.json`;
 
-    // En iPhone/iPad el anchor con download y blob: no guarda en WKWebView.
-    // Se usa la hoja de compartir nativa para ofrecer "Guardar en Archivos".
-    if (esDispositivoIOS()) {
-      const archivo = new File([contenido], nombreArchivo, { type: 'application/json' });
-      const puedeCompartir =
-        typeof navigator.share === 'function' &&
-        typeof navigator.canShare === 'function' &&
-        navigator.canShare({ files: [archivo] });
-
-      if (puedeCompartir) {
-        botonExportarAjustes.disabled = true;
-        mostrarEstadoRespaldoAjustes('');
-        const compartir = navigator.share({ files: [archivo] });
-
-        Promise.resolve(compartir)
-          .then(() => {
-            mostrarEstadoRespaldoAjustes('Copia de seguridad exportada.');
-          })
-          .catch((error) => {
-            if (error && error.name === 'AbortError') {
-              mostrarEstadoRespaldoAjustes('Exportación cancelada.');
-              return;
-            }
-            mostrarEstadoRespaldoAjustes('No se pudo exportar la copia de seguridad.', true);
-          })
-          .finally(() => {
-            botonExportarAjustes.disabled = false;
-          });
-        return;
-      }
-
-      mostrarEstadoRespaldoAjustes(
-        'No se pudo abrir la opción para guardar la copia de seguridad.',
-        true
-      );
-      return;
-    }
-
-    descargarRespaldoAjustes(contenido, nombreArchivo);
-    mostrarEstadoRespaldoAjustes('Copia de seguridad exportada.');
+    exportarArchivoAjustes({
+      contenido,
+      nombreArchivo,
+      tipoMime: 'application/json',
+      boton: botonExportarAjustes,
+      mostrarEstado: mostrarEstadoRespaldoAjustes,
+      mensajeExito: 'Copia de seguridad exportada.',
+      mensajeError: 'No se pudo exportar la copia de seguridad.',
+      mensajeSinCompartir: 'No se pudo abrir la opción para guardar la copia de seguridad.',
+    });
   } catch (error) {
     botonExportarAjustes.disabled = false;
     mostrarEstadoRespaldoAjustes('No se pudo exportar la copia de seguridad.', true);
@@ -121,20 +140,6 @@ function exportarRespaldoAjustes() {
 function mostrarEstadoExcelAjustes(texto, esError = false) {
   ajustesExcelEstado.textContent = texto;
   ajustesExcelEstado.classList.toggle('ajustes-estado-error', Boolean(esError) && Boolean(texto));
-}
-
-function descargarArchivoExcelAjustes(contenido, nombreArchivo) {
-  const blob = new Blob([contenido], { type: MIME_EXCEL });
-  const url = URL.createObjectURL(blob);
-  const enlace = document.createElement('a');
-  enlace.href = url;
-  enlace.download = nombreArchivo;
-  enlace.rel = 'noopener';
-  enlace.style.display = 'none';
-  document.body.appendChild(enlace);
-  enlace.click();
-  enlace.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function exportarMovimientosExcelAjustes() {
@@ -152,42 +157,16 @@ function exportarMovimientosExcelAjustes() {
         ? 'Archivo de Excel exportado con 1 movimiento.'
         : `Archivo de Excel exportado con ${movimientos.length} movimientos.`;
 
-    // En iPhone/iPad se usa la hoja de compartir nativa para ofrecer "Guardar en Archivos".
-    if (esDispositivoIOS()) {
-      const archivo = new File([contenido], nombreArchivo, { type: MIME_EXCEL });
-      const puedeCompartir =
-        typeof navigator.share === 'function' &&
-        typeof navigator.canShare === 'function' &&
-        navigator.canShare({ files: [archivo] });
-
-      if (puedeCompartir) {
-        botonExportarExcelAjustes.disabled = true;
-        mostrarEstadoExcelAjustes('');
-        const compartir = navigator.share({ files: [archivo] });
-
-        Promise.resolve(compartir)
-          .then(() => {
-            mostrarEstadoExcelAjustes(mensajeExito);
-          })
-          .catch((error) => {
-            if (error && error.name === 'AbortError') {
-              mostrarEstadoExcelAjustes('Exportación cancelada.');
-              return;
-            }
-            mostrarEstadoExcelAjustes('No se pudo exportar el archivo de Excel.', true);
-          })
-          .finally(() => {
-            botonExportarExcelAjustes.disabled = false;
-          });
-        return;
-      }
-
-      mostrarEstadoExcelAjustes('No se pudo abrir la opción para guardar el archivo de Excel.', true);
-      return;
-    }
-
-    descargarArchivoExcelAjustes(contenido, nombreArchivo);
-    mostrarEstadoExcelAjustes(mensajeExito);
+    exportarArchivoAjustes({
+      contenido,
+      nombreArchivo,
+      tipoMime: MIME_EXCEL,
+      boton: botonExportarExcelAjustes,
+      mostrarEstado: mostrarEstadoExcelAjustes,
+      mensajeExito,
+      mensajeError: 'No se pudo exportar el archivo de Excel.',
+      mensajeSinCompartir: 'No se pudo abrir la opción para guardar el archivo de Excel.',
+    });
   } catch (error) {
     botonExportarExcelAjustes.disabled = false;
     mostrarEstadoExcelAjustes('No se pudo exportar el archivo de Excel.', true);
@@ -234,7 +213,16 @@ function procesarArchivoRespaldoAjustes(archivo) {
       textoConfirmar: 'Importar',
       claseConfirmar: 'boton-peligro',
       alConfirmar: () => {
-        aplicarRespaldoAjustes(resultado.datos);
+        try {
+          aplicarRespaldoAjustes(resultado.datos);
+        } catch (error) {
+          ajustesImportarArchivo.value = '';
+          mostrarEstadoRespaldoAjustes(
+            error && error.message ? error.message : 'No se pudo importar el respaldo.',
+            true
+          );
+          return;
+        }
         window.location.reload();
       },
       alCancelar: () => {

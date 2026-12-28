@@ -24,7 +24,6 @@ import {
 
 export { STORAGE_KEY_ALERTAS, limpiarEstadoAlertas } from './alertas-estado.js';
 
-let procesandoAlertasPresupuestos = false;
 let procesandoAlertasMetas = false;
 
 function mensajePresupuesto(entrada, nivel) {
@@ -78,13 +77,17 @@ async function procesarAlertasPresupuestosInterno(fecha) {
   const entradas = calcularPresupuestosDelMes(movimientos, categorias, fecha);
   const estado = leerEstadoAlertas();
   const mes = claveMes(fecha);
-  let cambioEstado = false;
+  let estadoLimpiado = false;
 
   for (const clave of Object.keys(estado.presupuestos)) {
     if (!clave.startsWith(`${mes}|`)) {
       delete estado.presupuestos[clave];
-      cambioEstado = true;
+      estadoLimpiado = true;
     }
+  }
+
+  if (estadoLimpiado) {
+    guardarEstadoAlertas(estado);
   }
 
   let enviadas = 0;
@@ -107,35 +110,25 @@ async function procesarAlertasPresupuestosInterno(fecha) {
     try {
       await enviarNotificacionAlerta({ identificador, titulo, cuerpo });
     } catch (error) {
+      console.error('Zent: no se pudo enviar una alerta de presupuesto.', error);
       break;
     }
 
     estado.presupuestos[claveEstado] = nivel;
     guardarEstadoAlertas(estado);
-    cambioEstado = false;
     enviadas += 1;
-  }
-
-  if (cambioEstado) {
-    guardarEstadoAlertas(estado);
   }
 
   return enviadas;
 }
 
 export function procesarAlertasPresupuestos({ fecha = new Date() } = {}) {
-  if (procesandoAlertasPresupuestos) {
-    return Promise.resolve(0);
-  }
-
-  procesandoAlertasPresupuestos = true;
   const fechaConsulta = fecha instanceof Date && !Number.isNaN(fecha.getTime()) ? fecha : new Date();
 
-  return encolarAlerta(() => procesarAlertasPresupuestosInterno(fechaConsulta))
-    .catch(() => 0)
-    .finally(() => {
-      procesandoAlertasPresupuestos = false;
-    });
+  return encolarAlerta(() => procesarAlertasPresupuestosInterno(fechaConsulta)).catch((error) => {
+    console.error('Zent: no se pudieron procesar las alertas de presupuestos.', error);
+    return 0;
+  });
 }
 
 function cuerpoRecurrente(evento) {
@@ -205,6 +198,7 @@ async function notificarEventosRecurrentesInterno(eventos) {
         cuerpo: mensaje.cuerpo,
       });
     } catch (error) {
+      console.error('Zent: no se pudo enviar una alerta de recurrente.', error);
       break;
     }
 
@@ -221,7 +215,15 @@ async function notificarEventosRecurrentesInterno(eventos) {
 }
 
 export function notificarEventosRecurrentes(eventos = []) {
-  return encolarAlerta(() => notificarEventosRecurrentesInterno(eventos)).catch(() => 0);
+  return encolarAlerta(() => notificarEventosRecurrentesInterno(eventos)).catch((error) => {
+    console.error('Zent: no se pudieron procesar las alertas de recurrentes.', error);
+    return 0;
+  });
+}
+
+export function manejarErrorAvisos(error) {
+  console.error('Zent: no se pudieron procesar los avisos automáticos.', error);
+  return 0;
 }
 
 
@@ -270,6 +272,7 @@ async function procesarAlertasMetasInterno(fecha) {
             cuerpo: `Completaste tu meta "${meta.nombre}".`,
           });
         } catch (error) {
+          console.error('Zent: no se pudo enviar la alerta de meta completada.', error);
           break;
         }
         estado.metas.completadas[meta.id] = true;
@@ -296,6 +299,7 @@ async function procesarAlertasMetasInterno(fecha) {
         cuerpo: cuerpoMetaFecha(meta, calc),
       });
     } catch (error) {
+      console.error('Zent: no se pudo enviar la alerta de fecha límite de meta.', error);
       break;
     }
     estado.metas.fechas[clave] = true;
@@ -317,7 +321,10 @@ export function procesarAlertasMetas({ fecha = new Date() } = {}) {
   procesandoAlertasMetas = true;
   const fechaValida = fecha instanceof Date && !Number.isNaN(fecha.getTime()) ? fecha : new Date();
   return encolarAlerta(() => procesarAlertasMetasInterno(fechaValida))
-    .catch(() => 0)
+    .catch((error) => {
+      console.error('Zent: no se pudieron procesar las alertas de metas.', error);
+      return 0;
+    })
     .finally(() => {
       procesandoAlertasMetas = false;
     });

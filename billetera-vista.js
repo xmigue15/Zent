@@ -261,7 +261,9 @@ export function limpiarBilleteraSuspendida() {
       const estado = { ...history.state };
       delete estado.billetera;
       history.replaceState(Object.keys(estado).length > 0 ? estado : null, '');
-    } catch (error) {}
+    } catch (error) {
+      console.error('Zent: no se pudo actualizar el estado del historial.', error);
+    }
   }
 }
 

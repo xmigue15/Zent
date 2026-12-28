@@ -4,8 +4,11 @@
  * Sin interfaz.
  */
 
+import { respaldarDatoDanado } from './datos-danados.js';
+import { LIMITE_MONTO, LIMITE_MONTO_CENTAVOS, aCentavos } from './dinero.js';
+
 export const STORAGE_KEY_PRESUPUESTOS = 'presupuestos.v1';
-export const LIMITE_MONTO_PRESUPUESTO = 900_000_000;
+export const LIMITE_MONTO_PRESUPUESTO = LIMITE_MONTO;
 export const UMBRAL_RIESGO_PRESUPUESTO = 0.8;
 
 function normalizarTexto(texto) {
@@ -21,21 +24,23 @@ export function claveCategoriaPresupuesto(categoria) {
   return normalizarTexto(categoria);
 }
 
-function normalizarLimite(valor) {
+// Convierte un límite en pesos a centavos enteros; devuelve 0 si no es válido.
+function limiteACentavos(valor) {
   const numero = typeof valor === 'number' ? valor : Number(valor);
 
   if (!Number.isFinite(numero) || numero <= 0) {
     return 0;
   }
 
-  const centavos = Math.round(numero * 100);
-  if (centavos <= 0 || centavos > Math.round(LIMITE_MONTO_PRESUPUESTO * 100)) {
+  const centavos = aCentavos(numero);
+  if (centavos <= 0 || centavos > LIMITE_MONTO_CENTAVOS) {
     return 0;
   }
 
-  return centavos / 100;
+  return centavos;
 }
 
+// Forma interna: { categoria, limiteCentavos }. Acepta el formato anterior ({ categoria, limite } en pesos).
 function normalizarEntrada(item) {
   if (!item || typeof item !== 'object') {
     return null;
@@ -43,35 +48,86 @@ function normalizarEntrada(item) {
 
   const categoria =
     typeof item.categoria === 'string' ? claveCategoriaPresupuesto(item.categoria) : '';
-  const limite = normalizarLimite(item.limite);
-
-  if (!categoria || !limite) {
+  if (!categoria) {
     return null;
   }
 
-  return { categoria, limite };
+  let limiteCentavos = 0;
+  if (item.limiteCentavos !== undefined) {
+    if (
+      Number.isSafeInteger(item.limiteCentavos) &&
+      item.limiteCentavos > 0 &&
+      item.limiteCentavos <= LIMITE_MONTO_CENTAVOS
+    ) {
+      limiteCentavos = item.limiteCentavos;
+    }
+  } else {
+    limiteCentavos = limiteACentavos(item.limite);
+  }
+
+  if (!limiteCentavos) {
+    return null;
+  }
+
+  return { categoria, limiteCentavos };
+}
+
+function aPresupuestoPublico(entrada) {
+  return { categoria: entrada.categoria, limite: entrada.limiteCentavos / 100 };
 }
 
 function leerPresupuestos() {
   const crudo = localStorage.getItem(STORAGE_KEY_PRESUPUESTOS);
   if (!crudo) return [];
 
+  let datos = null;
   try {
-    const datos = JSON.parse(crudo);
-    if (!Array.isArray(datos)) return [];
+    datos = JSON.parse(crudo);
+  } catch {
+    datos = null;
+  }
 
-    const mapa = new Map();
+  if (!Array.isArray(datos)) {
+    respaldarDatoDanado(STORAGE_KEY_PRESUPUESTOS, crudo);
+    return [];
+  }
+
+  const mapa = new Map();
+  try {
     for (const item of datos) {
       const entrada = normalizarEntrada(item);
       if (entrada) {
         mapa.set(entrada.categoria, entrada);
       }
     }
-
-    return Array.from(mapa.values());
   } catch {
+    respaldarDatoDanado(STORAGE_KEY_PRESUPUESTOS, crudo);
     return [];
   }
+
+  const presupuestos = Array.from(mapa.values());
+  const huboDescarte = presupuestos.length !== datos.length;
+  if (huboDescarte) {
+    respaldarDatoDanado(STORAGE_KEY_PRESUPUESTOS, crudo);
+  }
+
+  const necesitaMigracion = datos.some(
+    (dato) =>
+      dato &&
+      typeof dato === 'object' &&
+      (!Number.isSafeInteger(dato.limiteCentavos) ||
+        Object.prototype.hasOwnProperty.call(dato, 'limite'))
+  );
+
+  if (necesitaMigracion && !huboDescarte) {
+    try {
+      escribirPresupuestos(presupuestos);
+    } catch (error) {
+      console.warn('Zent: no se pudieron migrar los presupuestos al formato en centavos.', error);
+    }
+  }
+
+  return presupuestos;
 }
 
 function escribirPresupuestos(presupuestos) {
@@ -88,7 +144,7 @@ function escribirPresupuestos(presupuestos) {
  * @returns {Array<{categoria: string, limite: number}>}
  */
 export function obtenerPresupuestos() {
-  return leerPresupuestos().map((entrada) => ({ ...entrada }));
+  return leerPresupuestos().map(aPresupuestoPublico);
 }
 
 /**
@@ -114,12 +170,24 @@ export function guardarPresupuestos(presupuestos) {
       throw new Error('La categoría del presupuesto no es válida.');
     }
 
-    const limite = normalizarLimite(item.limite);
-    if (!limite) {
+    let limiteCentavos = 0;
+    if (item.limiteCentavos !== undefined) {
+      if (
+        Number.isSafeInteger(item.limiteCentavos) &&
+        item.limiteCentavos > 0 &&
+        item.limiteCentavos <= LIMITE_MONTO_CENTAVOS
+      ) {
+        limiteCentavos = item.limiteCentavos;
+      }
+    } else {
+      limiteCentavos = limiteACentavos(item.limite);
+    }
+
+    if (!limiteCentavos) {
       throw new Error('El límite del presupuesto debe ser mayor que cero.');
     }
 
-    mapa.set(categoria, { categoria, limite });
+    mapa.set(categoria, { categoria, limiteCentavos });
   }
 
   const resultado = Array.from(mapa.values());
@@ -130,7 +198,7 @@ export function guardarPresupuestos(presupuestos) {
     throw new Error('No se pudo guardar los presupuestos en este dispositivo.');
   }
 
-  return resultado.map((entrada) => ({ ...entrada }));
+  return resultado.map(aPresupuestoPublico);
 }
 
 /**
@@ -143,8 +211,18 @@ export function obtenerLimitePresupuesto(categoria, presupuestos = leerPresupues
   const clave = claveCategoriaPresupuesto(categoria);
   if (!clave) return 0;
 
-  const entrada = presupuestos.find((item) => item.categoria === clave);
-  return entrada ? entrada.limite : 0;
+  const entrada = (Array.isArray(presupuestos) ? presupuestos : []).find(
+    (item) => item && item.categoria === clave
+  );
+  if (!entrada) return 0;
+
+  // Acepta entradas internas ({ limiteCentavos }) y públicas ({ limite } en pesos).
+  if (Number.isSafeInteger(entrada.limiteCentavos)) {
+    return entrada.limiteCentavos / 100;
+  }
+
+  const limite = Number(entrada.limite);
+  return Number.isFinite(limite) ? limite : 0;
 }
 
 /**
@@ -183,7 +261,7 @@ export function migrarPresupuestoCategoria(nombreAnterior, nombreNuevo) {
   const restantes = actuales.filter(
     (entrada) => entrada.categoria !== anterior && entrada.categoria !== nuevo
   );
-  restantes.push({ categoria: nuevo, limite: entradaAnterior.limite });
+  restantes.push({ categoria: nuevo, limiteCentavos: entradaAnterior.limiteCentavos });
 
   try {
     escribirPresupuestos(restantes);
@@ -195,7 +273,7 @@ export function migrarPresupuestoCategoria(nombreAnterior, nombreNuevo) {
 function centavosDeMonto(monto) {
   const numero = Number(monto);
   if (!Number.isFinite(numero) || numero <= 0) return 0;
-  return Math.round(numero * 100);
+  return aCentavos(numero);
 }
 
 /**
@@ -218,8 +296,11 @@ export function calcularPresupuestosDelMes(
   const limitesPorCategoria = new Map();
 
   for (const entrada of presupuestos) {
+    if (!entrada || typeof entrada !== 'object') continue;
     const clave = claveCategoriaPresupuesto(entrada.categoria);
-    const limiteCentavos = centavosDeMonto(entrada.limite);
+    const limiteCentavos = Number.isSafeInteger(entrada.limiteCentavos)
+      ? entrada.limiteCentavos
+      : centavosDeMonto(entrada.limite);
     if (clave && limiteCentavos > 0 && !limitesPorCategoria.has(clave)) {
       limitesPorCategoria.set(clave, limiteCentavos);
     }
@@ -264,7 +345,9 @@ export function calcularPresupuestosDelMes(
     const clave = claveCategoriaPresupuesto(movimiento.categoria);
     if (!clave || !limitesPorCategoria.has(clave)) continue;
 
-    const montoCentavos = centavosDeMonto(movimiento.monto);
+    const montoCentavos = Number.isSafeInteger(movimiento.montoCentavos)
+      ? movimiento.montoCentavos
+      : centavosDeMonto(movimiento.monto);
     if (montoCentavos > 0) {
       gastadoPorClave.set(clave, (gastadoPorClave.get(clave) || 0) + montoCentavos);
     }
